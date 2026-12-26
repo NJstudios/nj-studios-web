@@ -1,0 +1,39 @@
+{
+  "name": "Verdant",
+  "logo": "mark.svg",
+  "color": "#224737",
+  "accent": "#dfff94",
+  "font": "Georgia, serif",
+  "hero": "Gardens to grow into.",
+  "summary": "Landscape planning and seasonal care for North Georgia.",
+  "image": "p7.jpg",
+  "location": "Canton, Georgia",
+  "hours": "Tuesday – Saturday, 9 AM – 6 PM",
+  "phone": "404-555-0142",
+  "email": "studio@example.test",
+  "socials": [],
+  "services": [
+    {
+      "title": "Garden design",
+      "detail": "A planting plan suited to your soil and light.",
+      "price": "From $350",
+      "image": "p34.jpg"
+    },
+    {
+      "title": "Seasonal care",
+      "detail": "Pruning, edging and freshening beds.",
+      "price": "From $65",
+      "image": "p6.jpg"
+    }
+  ],
+  "title": "Verdant | Landscape Design",
+  "domain": "https://example.test",
+  "cta": "Plan a visit",
+  "sections": ["services", "contact"],
+  "integrations": {
+    "booking": "",
+    "form": "",
+    "analytics": ""
+  },
+  "concept": true
+}
