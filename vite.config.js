@@ -1,0 +1,13 @@
+import {submit} from './worker/index.js'
+import fs from 'node:fs'
+import {DatabaseSync} from 'node:sqlite'
+export default {plugins:[{name:'local-inquiries',configureServer(server){
+ fs.mkdirSync('.local',{recursive:true})
+ const db=new DatabaseSync('.local/test.db')
+ if(!db.prepare("SELECT 1 FROM sqlite_master WHERE name='inquiries'").get())db.exec(fs.readFileSync('drizzle/'+fs.readdirSync('drizzle').find(x=>x.endsWith('.sql')),'utf8'))
+ server.middlewares.use('/api/inquiry',async(req,res)=>{
+ let body=''; for await(const chunk of req)body+=chunk
+ const r=await submit(new Request('http://'+req.headers.host+'/api/inquiry',{method:req.method,headers:req.headers,body:req.method==='POST'?body:undefined}),{prepare:q=>({bind:(...args)=>({run:()=>({meta:db.prepare(q).run(...args)})})})})
+ res.writeHead(r.status,{'Content-Type':'application/json'});res.end(await r.text())
+ })
+}}]}
