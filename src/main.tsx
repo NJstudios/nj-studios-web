@@ -38,7 +38,7 @@ function Header() {
     <header className="wrap">
       <a className="word" href="/">
         <img src="/mark.svg" alt="" />
-        Pace
+        Brim
       </a>
       <nav className={open ? "open" : ""}>
         {nav.map(([n, l]) => (
@@ -186,7 +186,7 @@ const faq = [
   ],
   [
     "Do you work with existing websites?",
-    "Yes. Send your link and the change you have in mind for a separate estimate.",
+    "Yes. Send me your site and the step you want to make easier. I can sketch one change for free. A small update to a compatible form, menu or call to action is $99 once, after I confirm the scope.",
   ],
 ];
 const services = [
@@ -231,6 +231,7 @@ function Pricing() {
     [pages, add] = useState(0),
     [book, toggle] = useState(false);
   const store = pack === "Online store",
+    fix = pack === "Single website fix",
     plus = pack === "Website Plus",
     custom = pack === "Custom software";
   const cost = (store ? 900 : plus ? 495 : 150) + pages * 75 + (book ? 350 : 0);
@@ -239,6 +240,8 @@ function Pricing() {
       <div>
         <h2>Build your estimate.</h2>
         <p>
+          Single website fix · $99 once
+          <br />
           Managed · $150 setup + $75/month
           <br />
           Plus · $495 setup + $125/month
@@ -261,7 +264,7 @@ function Pricing() {
             ))}
           </select>
         </label>
-        {!custom && (
+        {!custom && !fix && (
           <>
             <label>
               Extra pages · $75 each
@@ -282,7 +285,7 @@ function Pricing() {
           </>
         )}
         <h3>
-          {custom
+          {fix ? "$99 once · no subscription" : custom
             ? "From $750 · request a quote"
             : (store ? "From " : "") +
               "$" +
@@ -291,7 +294,8 @@ function Pricing() {
               (store || plus ? 125 : 75) +
               "/month"}
         </h3>
-        {!custom && (
+        {fix && <small>One change to a compatible page or form, one revision and a mobile check. Keep your current host. I’ll confirm access and scope before any payment. New integrations, paid tools and ongoing maintenance are separate.</small>}
+        {!custom && !fix && (
           <small>
             {store ? "Starting at " : ""}$
             {(cost + 12 * (store || plus ? 125 : 75)).toLocaleString("en-US")}{" "}
@@ -302,7 +306,7 @@ function Pricing() {
         {start(
           "?package=" +
             encodeURIComponent(pack) +
-            (custom ? "" : "&pages=" + pages + "&booking=" + book),
+            (custom || fix ? "" : "&pages=" + pages + "&booking=" + book),
         )}
       </div>
     </section>
@@ -313,6 +317,7 @@ const packages = [
   "Website Plus",
   "Online store",
   "Custom software",
+  "Single website fix",
 ];
 function Inquiry() {
   const [busy, set] = useState(false),
@@ -395,6 +400,7 @@ function Inquiry() {
                 "Setup budget",
                 [
                   "$150–$499",
+                  "$99 · single fix",
                   "$500–$999",
                   "$1,000–$3,000",
                   "$3,000+",
@@ -413,7 +419,7 @@ function Inquiry() {
               <select
                 name={name}
                 defaultValue={
-                  name === "project"
+                  name === "budget" && params.get("package")==="Single website fix" ? "$99 · single fix" : name === "project"
                     ? params.get("package") || (params.get("style")==="shop"?"Online store":packages[0])
                     : name === "style"
                       ? opts[
@@ -473,7 +479,7 @@ function Home() {
         </h1>
         <div>
           <p>
-            I design, build and manage websites for small businesses.{" "}
+              I build websites that help customers choose a service, request a quote or book a visit.{" "}
             <strong>$150 to build, $75/month</strong> for hosting, support and
             updates.
           </p>
@@ -562,7 +568,7 @@ function Agency() {
           Meet <em>Noah.</em>
         </h1>
         <div>
-          <h3>Independent developer · Pace</h3>
+          <h3>Independent developer · Brim</h3>
           <p>
             I’m Noah Morris, a mechanical engineering student at Georgia Tech
             and a professional full-stack developer in Atlanta.
@@ -574,7 +580,7 @@ function Agency() {
             calls each month.
           </p>
           <p>
-            With Pace, you work directly with the person building your
+            With Brim, you work directly with the person building your
             site. When you need a change, you know exactly who to ask.
           </p>
 

@@ -30,7 +30,7 @@ export function Feature() {
         </h2>
         <p>
           From a first conversation to a paid invoice. Explore the software I
-          built to run Pace.
+          built to run Brim.
         </p>
         <a className="btn" href="/studioos">
           Explore StudioOS

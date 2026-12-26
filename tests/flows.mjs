@@ -41,6 +41,12 @@ try {
   await open("/pricing");
   await p.locator("input[type=checkbox]").check();
   await p.getByText("$500 setup", { exact: false }).waitFor();
+  await p.locator(".panel select").first().selectOption({label:"Single website fix"});
+  await p.getByText("$99 once · no subscription").waitFor();
+  await p.locator(".panel a[href*='package=']").first().click();
+  await p.locator("select[name=project]").waitFor();
+  assert.equal(await p.locator("select[name=project]").inputValue(),"Single website fix");
+  assert.equal(await p.locator("select[name=budget]").inputValue(),"$99 · single fix");
   await open("/start");
   await p.locator("form button").click();
   assert.ok(await p.locator(":invalid").count());
