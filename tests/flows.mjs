@@ -44,7 +44,8 @@ try {
   await p.locator(".panel select").first().selectOption({label:"Single website fix"});
   await p.getByText("$99 once · no subscription").waitFor();
   await p.locator(".panel a[href*='package=']").first().click();
-  await p.locator("select[name=project]").waitFor();
+  // The static form appears before the query-aware browser render.
+  await p.waitForFunction(()=>document.querySelector("select[name=project]")?.value==="Single website fix",null,{timeout:12000});
   assert.equal(await p.locator("select[name=project]").inputValue(),"Single website fix");
   assert.equal(await p.locator("select[name=budget]").inputValue(),"$99 · single fix");
   await open("/start");
