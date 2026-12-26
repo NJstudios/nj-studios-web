@@ -14,6 +14,7 @@ for (const path of [
   "pricing",
   "services",
   "contact",
+  "review",
   "start",
   "studioos",
   ...sites.map((x) => "concept/" + x.key),

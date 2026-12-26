@@ -65,10 +65,10 @@ try {
           await p.locator("dialog select").selectOption({ index: 1 });
           await p.locator("dialog form button").click();
           await p.getByText("Checkout", { exact: true }).click();
-        } else await p.locator("dialog .filters button").click();
+        } else await p.locator("dialog").getByRole("button",{name:i===7?"Subscribe":i===6?"Request a quote":"Book a shoot",exact:true}).click();
         if (i === 5 || i === 6)
           await p.locator("dialog textarea").fill("Test site");
-        await p.locator("dialog form button").click();
+        await p.locator("dialog form button.btn").click();
         await p.getByRole("status").waitFor();
       }
       await sharp({

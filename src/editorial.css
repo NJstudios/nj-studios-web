@@ -1,0 +1,298 @@
+.conceptnav button,
+.editionhead,
+.storylabel,
+.concept .signoff,
+.signoff button,
+.reader .filters > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.editionhead,
+.storylabel,
+.concept .signoff {
+  justify-content: space-between;
+}
+.editionhead h2,
+.signoff h2 {
+  margin: 0;
+}
+.editionhead > small,
+.signoff small,
+.storylabel small,
+.storytext > small {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font:
+    550 12px/1.6 "DM Sans Variable",
+    sans-serif;
+  letter-spacing: 0.09em;
+}
+.storysearch {
+  position: relative;
+  min-width: 260px;
+}
+.storysearch svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+}
+.storysearch input[type="search"] {
+  margin: 0;
+  padding: 13px 16px 13px 40px;
+  border-radius: 50px;
+  background: transparent;
+  border: 1px solid #85897e;
+  font:
+    16px "DM Sans Variable",
+    sans-serif;
+}
+.editorial .filters {
+  font:
+    15px "DM Sans Variable",
+    sans-serif;
+  gap: 8px;
+}
+.storylabel {
+  margin: 16px 0 0;
+}
+.editorial .storylabel h3 {
+  line-height: 1.13;
+  margin-top: 6px;
+}
+.storylabel svg {
+  flex: none;
+}
+.storyphoto {
+  overflow: hidden;
+}
+.editorial .shelf .storyphoto img {
+  margin: 0;
+}
+.editorial .shelf a:hover {
+  text-decoration: none;
+}
+.editorial .shelf a:hover img {
+  transform: scale(1.035);
+}
+.editorial .shelf a p {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  margin: 12px 0 0;
+  color: inherit;
+  opacity: 0.85;
+}
+.journal .editorial .shelf a:first-child h3 {
+  font-size: clamp(30px, 3.3vw, 56px);
+}
+.journal .editorial .shelf a:not(:first-child) p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.journal .shelf:has(a:only-child),
+.build .shelf:has(a:only-child) {
+  grid-template-columns: minmax(0, 650px);
+}
+.journal .filters [aria-pressed="true"] {
+  background: #2e3329;
+}
+.build .editorial .storylabel h3 {
+  font: 500 clamp(23px, 2.5vw, 40px)/1.2 Oswald;
+  text-transform: uppercase;
+}
+.build .editorial .filters > * {
+  border-radius: 0;
+}
+.build .editorial .filters [aria-pressed="true"],
+.build .signoff button {
+  background: #ffc84d;
+  color: #162230;
+  border-color: transparent;
+}
+.photo .shelf .storyphoto img {
+  aspect-ratio: 1.95;
+}
+.photo .filters [aria-pressed="true"],
+.photo .signoff button {
+  background: #f4eee5;
+  color: #151515;
+}
+.photo .editorial h3 {
+  font:
+    italic 400 clamp(30px, 3vw, 50px) "Bodoni Moda",
+    Georgia;
+  letter-spacing: -0.055em;
+}
+.photo .storylabel {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #fff3;
+}
+.photo .editorial .shelf a:last-child {
+  margin-bottom: 0;
+}
+.concept section.signoff {
+  border-block: 1px solid #8887;
+  gap: 28px;
+}
+.signoff h2 {
+  margin-top: 12px;
+  font-size: clamp(34px, 4vw, 64px);
+  line-height: 1.07;
+}
+.signoff button {
+  padding: 16px 24px;
+  background: #2e3329;
+  color: white;
+  flex: none;
+  border-radius: 60px;
+}
+.build .signoff button {
+  border-radius: 0;
+}
+.emptylist button {
+  text-decoration: underline;
+  margin-left: 10px;
+}
+.concept dialog:has(.reader) {
+  padding: 0;
+  width: min(94vw, 830px);
+  background: #fff;
+  max-height: 92dvh;
+  border-radius: 14px;
+}
+.reader > img {
+  display: block;
+  width: 100%;
+  height: clamp(150px, 33dvh, 410px);
+  object-fit: cover;
+}
+.storytext {
+  padding: clamp(22px, 3vw, 48px);
+}
+.reader h2 {
+  line-height: 1.06;
+  margin: 10px 0 16px;
+}
+.reader p {
+  font-size: 18px;
+  margin: 0 0 14px;
+  color: inherit;
+}
+.reader .filters {
+  margin: 26px 0 0;
+  gap: 8px;
+  font:
+    550 15px "DM Sans Variable",
+    Arial;
+}
+.reader .filters > * {
+  padding: 12px 16px;
+  justify-content: center;
+}
+.reader .filters button:first-of-type {
+  background: #151518;
+  color: white;
+}
+.reader .filters a {
+  margin-right: auto;
+}
+.reader .specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 30px;
+  padding: 14px 0;
+  margin-bottom: 18px;
+  border-block: 1px solid #ccd0d5;
+  font-size: 15px;
+}
+.build .reader .filters > * {
+  border-radius: 0;
+}
+.build .reader .filters button:first-of-type {
+  background: #ffc84d;
+  color: #121b2b;
+  border-color: transparent;
+}
+.journal .reader {
+  background: #faf7ee;
+  color: #272e21;
+}
+.journal .reader p {
+  font: 18px/1.55 Georgia;
+  letter-spacing: 0;
+}
+.photo .reader {
+  background: #151619;
+  color: #f6f3ee;
+}
+.photo .reader > img {
+  height: auto;
+  max-height: 54dvh;
+  object-fit: contain;
+}
+.photo .reader .filters button:first-of-type {
+  background: #f6f3ee;
+  color: #171718;
+}
+.photo .reader p {
+  font-size: 16px;
+  color: #dddedf;
+}
+.concept dialog:has(.reader) .close {
+  position: sticky;
+  display: grid;
+  float: right;
+  top: 12px;
+  right: 12px;
+  margin: 12px 12px -50px 0;
+}
+.concept dialog > form > small {
+  padding-right: 40px;
+}
+.concept footer a {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 760px) {
+  .editionhead,
+  .concept section.signoff {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 17px;
+  }
+  .storysearch {
+    width: 100%;
+    min-width: 0;
+  }
+  .editorial .filters > * {
+    padding: 9px 14px;
+  }
+  .photo .shelf .storyphoto img {
+    aspect-ratio: 1.25;
+  }
+  .journal .editorial .shelf a h3 {
+    font-size: 30px;
+  }
+  .reader .filters > * {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+  .reader h2 {
+    font-size: 32px;
+  }
+  .storytext p {
+    font-size: 16px;
+  }
+  .reader .filters {
+    margin-top: 18px;
+  }
+  .concept .conceptnav button {
+    gap: 3px;
+  }
+  .concept footer {
+    font-size: 14px;
+  }
+}

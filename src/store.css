@@ -1,0 +1,654 @@
+.concept.shop {
+  background: #fff;
+  color: #151515;
+}
+.storetop,
+.spotlabel,
+.spotlabel a,
+.spotlabel div,
+.storebag,
+.formemark,
+.explore,
+.typecode,
+.stocktop,
+.producttype,
+.productpic span,
+.features,
+.specname,
+.promise,
+.step,
+.costs > div,
+.bagline button {
+  display: flex;
+  align-items: center;
+}
+.storetop {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  gap: 32px;
+  padding: 14px 5%;
+  font-size: 15px;
+  font-weight: 550;
+  background: #fff;
+  border-bottom: 1px solid #e7e7e4;
+}
+.formemark {
+  font-size: 32px;
+  font-weight: 740;
+  letter-spacing: -0.08em;
+  gap: 2px;
+  margin-right: auto;
+}
+.formemark svg {
+  height: 1.1em;
+  width: 1.1em;
+  background: #d4ff38;
+  border-radius: 50%;
+  padding: 3px;
+}
+.storebag,
+.explore {
+  gap: 10px;
+  border-radius: 40px;
+  background: #161615;
+  color: white;
+  padding: 12px 22px;
+  font-weight: 600;
+}
+.concept.shop .spot.scene {
+  display: grid;
+  grid-template-columns: 43% 57%;
+  height: auto;
+  background: #f1f2ee;
+  padding: 0;
+  scroll-margin-top: 80px;
+  align-items: stretch;
+}
+.spot.scene:after {
+  display: none;
+}
+.spotcopy {
+  padding: clamp(54px, 5vw, 100px) 3vw clamp(54px, 5vw, 100px) 6vw;
+  align-self: center;
+}
+.typecode {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  gap: 10px;
+  font-weight: 650;
+}
+.typecode i {
+  width: 10px;
+  height: 10px;
+  background: #131411;
+  border-radius: 50%;
+}
+.spotcopy h1 {
+  font-weight: 620;
+  font-size: clamp(70px, 9.2vw, 164px);
+  letter-spacing: -0.09em;
+  line-height: 0.87;
+  margin: 30px 0;
+}
+.spotcopy p {
+  font-size: clamp(17px, 1.4vw, 24px);
+  max-width: 33ch;
+  margin: 22px 0 30px;
+  line-height: 1.4;
+  color: #454843;
+}
+.explore {
+  background: #d4ff38;
+  color: #111;
+  gap: 24px;
+  padding: 16px 24px;
+}
+.spotframe {
+  position: relative;
+  isolation: isolate;
+}
+.heroimg,
+.heroimg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.spotlabel {
+  position: absolute;
+  bottom: 5%;
+  left: 5%;
+  right: 5%;
+  justify-content: space-between;
+  gap: 8px;
+}
+.spotlabel a,
+.spotlabel button {
+  padding: 0 17px;
+  gap: 12px;
+  height: 46px;
+  background: #fffc;
+  backdrop-filter: blur(8px);
+  border-radius: 80px;
+  font-weight: 650;
+}
+.spotlabel button {
+  width: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.spotlabel div {
+  gap: 6px;
+}
+.spotlabel span {
+  color: #51524d;
+  font-weight: 450;
+}
+.shop #collection,
+.shop #dispatch {
+  scroll-margin-top: 76px;
+}
+.concept .stock {
+  padding: clamp(36px, 4vw, 75px) 0;
+  width: min(90%, 1520px);
+}
+.stocktop,
+.producttype,
+.specname,
+.costs > div {
+  justify-content: space-between;
+  gap: 12px;
+}
+.stocktop {
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+.stocktop h2 {
+  margin: 0;
+}
+.shop .stocktop h2,
+.shop .dispatch h2 {
+  font-size: clamp(34px, 3.4vw, 62px);
+  letter-spacing: -0.06em;
+}
+.stocktop .filters {
+  gap: 6px;
+  margin: 0;
+}
+.stocktop .filters button {
+  font-size: 14px;
+  padding: 9px 15px;
+}
+.shop .stock .shelf {
+  gap: 28px 16px;
+}
+.productpic {
+  overflow: hidden;
+  background: #eee;
+  position: relative;
+}
+.shop .productpic img {
+  margin: 0;
+  aspect-ratio: 1;
+  transition: transform 0.45s;
+}
+.shop .shelf a:hover .productpic img {
+  transform: scale(1.045);
+}
+.productpic span {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: white;
+  color: #111;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  border-radius: 50%;
+}
+.producttype {
+  margin-top: 16px;
+  font-size: 18px;
+  align-items: start;
+}
+.producttype h3 {
+  font-size: clamp(17px, 1.45vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.producttype small {
+  display: block;
+  opacity: 0.8;
+  margin-top: 4px;
+}
+.shop .producttype {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.shop .producttype strong {
+  font-weight: 550;
+}
+@media (max-width: 550px) {
+  .shop .producttype {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+  }
+  .shop .producttype h3 {
+    font-size: clamp(14px, 4.1vw, 18px);
+  }
+  .shop .producttype small {
+    margin: 1px 0 3px;
+  }
+  .shop .stocktop .filters {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto auto auto auto auto;
+    gap: 4px;
+  }
+  .shop .stocktop .filters button {
+    padding: 10px 2px;
+    font-size: clamp(11px, 3.15vw, 14px);
+  }
+}
+.cafe .stock .shelf a {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 0;
+  border-top: 1px solid #ffe7ce66;
+}
+.cafe .productpic {
+  border-radius: 50%;
+  flex: 0 0 26%;
+}
+.cafe .productpic img {
+  width: 100%;
+  float: none;
+  margin: 0;
+}
+.cafe .productpic span {
+  display: none;
+}
+.cafe .producttype {
+  flex: 1;
+  margin: 0;
+}
+.cafe .stock .filters [aria-pressed="true"],
+.cafe .dispatch .btn {
+  background: #ffe7ce;
+  color: #692515;
+}
+.cafe .stock > p {
+  margin: 0;
+  font-size: 16px;
+}
+.concept .dispatch {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 5vw;
+  border-block: 1px solid #8885;
+}
+.dispatch details {
+  border-top: 0;
+}
+.dispatch p {
+  margin-top: 0;
+  font-size: 17px;
+}
+.dispatch summary {
+  font-size: 19px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.concept dialog {
+  overscroll-behavior: contain;
+  max-height: 94dvh;
+}
+.concept dialog .close {
+  z-index: 3;
+  color: #111;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #16161626;
+}
+.concept dialog .close svg {
+  width: 19px;
+}
+.concept dialog :focus:not(:focus-visible) {
+  outline: none;
+}
+.concept :is(.purchase, .spec) h2 {
+  font:
+    600 clamp(28px, 3vw, 43px)/1.05 "DM Sans Variable",
+    Arial;
+  letter-spacing: -0.055em;
+}
+.concept dialog:has(.productview, .purchase) {
+  background: #fff;
+  padding: 0;
+  border-radius: 16px;
+  font-family: "DM Sans Variable", Arial;
+}
+.concept dialog:has(.productview) {
+  width: min(94vw, 930px);
+  max-width: none;
+}
+.productview {
+  display: grid;
+  grid-template-columns: 1fr 1.03fr;
+}
+.detailpic {
+  position: relative;
+}
+.detailpic img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  inset: 0;
+}
+.spec,
+.purchase {
+  padding: clamp(24px, 3.2vw, 46px);
+  min-width: 0;
+}
+.spec {
+  padding-top: 52px;
+}
+.specname {
+  margin: 18px 0 0;
+  font-size: 24px;
+}
+.specname h2 {
+  margin: 0;
+}
+.spec p,
+.purchase p {
+  font-size: 16px;
+  letter-spacing: -0.015em;
+  margin: 14px 0 18px;
+}
+.features {
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 24px;
+}
+.features span {
+  font-size: 13px;
+  line-height: 1.2;
+  background: #f3f4f1;
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+.productview form,
+.purchase form {
+  gap: 14px;
+}
+.productview select,
+.purchase select {
+  font-size: 16px;
+  padding: 11px;
+  margin-top: 6px;
+}
+.concept :is(.spec, .purchase) .btn {
+  width: 100%;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 12px;
+}
+.shop .spec .btn {
+  background: #d4ff38;
+  color: #101210;
+}
+.cafe :is(.spec, .purchase) .btn {
+  background: #802d1b;
+}
+.promise {
+  justify-content: center;
+  gap: 8px;
+  color: #545548;
+  font-size: 13px;
+  margin-top: 16px;
+}
+.purchase h2 {
+  margin: 14px 0 18px;
+}
+.purchase form h2 {
+  margin: 0;
+}
+.bagline {
+  display: grid;
+  grid-template-columns: 82px 1fr auto;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid #ddd;
+}
+.bagline img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.bagline small {
+  display: block;
+  color: #646468;
+}
+.bagline > div:last-child {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.bagline > div:last-child button {
+  font-size: 13px;
+  color: #545457;
+}
+.step {
+  gap: 8px;
+  width: fit-content;
+  border: 1px solid #ddd;
+  border-radius: 30px;
+  margin-top: 7px;
+  font-size: 14px;
+}
+.step button {
+  height: 32px;
+  width: 32px;
+  justify-content: center;
+}
+.step button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.costs {
+  padding: 14px 0;
+}
+.costs > div {
+  padding: 5px 0;
+  font-size: 15px;
+}
+.costs > div:last-child {
+  font-size: 21px;
+  border-top: 1px solid #ddd;
+  margin-top: 10px;
+  padding-top: 13px;
+}
+.purchase .keep {
+  display: block;
+  margin: 14px auto 0;
+  font-size: 15px;
+  text-decoration: underline;
+}
+.purchase form .keep {
+  margin-top: 0;
+}
+.packline {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 790px) {
+  .storetop {
+    gap: 14px;
+    padding: 12px 4%;
+    font-size: 14px;
+  }
+  .formemark {
+    font-size: 26px;
+  }
+  .storetop a[href="#dispatch"] {
+    display: none;
+  }
+  .storebag {
+    padding: 10px 14px;
+    gap: 6px;
+  }
+  .concept.shop .spot.scene {
+    grid-template-columns: 1fr;
+  }
+  .spotcopy {
+    padding: 28px 6vw;
+  }
+  .spotcopy h1 {
+    font-size: clamp(45px, 12vw, 84px);
+    margin: 14px 0;
+    line-height: 1;
+  }
+  .spotcopy h1 br {
+    display: none;
+  }
+  .spotcopy p {
+    margin: 12px 0 20px;
+    font-size: 16px;
+    max-width: 38ch;
+  }
+  .spotcopy .typecode {
+    font-size: 10px;
+  }
+  .explore {
+    padding: 12px 20px;
+    font-size: 15px;
+  }
+  .spotframe {
+    height: clamp(248px, 74vw, 405px);
+  }
+  .spotlabel a,
+  .spotlabel button {
+    height: 36px;
+    font-size: 13px;
+    gap: 6px;
+    padding: 0 12px;
+  }
+  .spotlabel button {
+    width: 36px;
+    padding: 0;
+  }
+  .stocktop {
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+  .stocktop .filters button {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  .concept .dispatch {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .producttype {
+    font-size: 15px;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .shop .stock .shelf {
+    gap: 22px 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .productpic span {
+    right: 8px;
+    bottom: 8px;
+    width: 30px;
+    height: 30px;
+  }
+  .cafe .stock .shelf {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+@media (max-width: 680px) {
+  .productview {
+    grid-template-columns: 1fr;
+  }
+  .detailpic {
+    height: clamp(110px, 30dvh, 300px);
+  }
+  .spec,
+  .purchase {
+    padding: 20px;
+  }
+  .specname {
+    margin-top: 10px;
+    font-size: 21px;
+  }
+  .spec p {
+    font-size: 15px;
+    line-height: 1.4;
+    margin: 10px 0;
+  }
+  .features {
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .features span {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .promise {
+    font-size: 12px;
+    margin-top: 12px;
+  }
+  .purchase {
+    padding-top: 40px;
+  }
+  .bagline {
+    grid-template-columns: 56px 1fr auto;
+    gap: 9px;
+    font-size: 15px;
+  }
+}
+@media (max-height: 620px) {
+  .concept dialog:has(.productview) .detailpic {
+    height: 24dvh;
+  }
+  .spec {
+    padding: 16px;
+  }
+  .spec p {
+    margin: 8px 0;
+  }
+  .features {
+    display: none;
+  }
+  .promise {
+    margin-top: 9px;
+  }
+  .productview form {
+    gap: 10px;
+  }
+}
+@media (min-width: 681px) and (max-height: 620px) {
+  .concept dialog:has(.productview) .detailpic {
+    height: 100%;
+  }
+  .spec {
+    padding: 30px;
+  }
+}

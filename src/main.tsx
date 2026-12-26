@@ -1,4 +1,5 @@
 import { Plans } from "./plans";
+import {Review} from "./review";
 import { Studio, Feature } from "./studio";
 import React, { useState, useEffect } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
@@ -413,7 +414,7 @@ function Inquiry() {
                 name={name}
                 defaultValue={
                   name === "project"
-                    ? params.get("package") || packages[0]
+                    ? params.get("package") || (params.get("style")==="shop"?"Online store":packages[0])
                     : name === "style"
                       ? opts[
                           sites.findIndex(
@@ -483,6 +484,10 @@ function Home() {
         </div>
       </section>
       <Work home />
+      <aside className="reviewbanner">
+        <div><small>For local service businesses</small><h2>What happens after hours?</h2></div>
+        <a className="btn blue" href="/review">Try a quote request</a>
+      </aside>
       <Feature />
       <section className="split space">
         <h2>
@@ -578,6 +583,7 @@ function Agency() {
       </section>
     ),
     "/start": <Inquiry />,
+    "/review": <Review trade={params.get("trade")}/>,
     "/contact": <Inquiry />,
   };
   return (
