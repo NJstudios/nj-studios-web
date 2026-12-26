@@ -37,7 +37,7 @@ function Header() {
     <header className="wrap">
       <a className="word" href="/">
         <img src="/mark.svg" alt="" />
-        Branchlift
+        Pace
       </a>
       <nav className={open ? "open" : ""}>
         {nav.map(([n, l]) => (
@@ -557,7 +557,7 @@ function Agency() {
           Meet <em>Noah.</em>
         </h1>
         <div>
-          <h3>Independent developer · Branchlift</h3>
+          <h3>Independent developer · Pace</h3>
           <p>
             I’m Noah Morris, a mechanical engineering student at Georgia Tech
             and a professional full-stack developer in Atlanta.
@@ -569,7 +569,7 @@ function Agency() {
             calls each month.
           </p>
           <p>
-            With Branchlift, you work directly with the person building your
+            With Pace, you work directly with the person building your
             site. When you need a change, you know exactly who to ask.
           </p>
 
