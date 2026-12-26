@@ -9,7 +9,12 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   let submissions = 0;
   p.on("request", (r) => {
-    if (r.method() === "POST") submissions++;
+    if (r.method() !== "POST") return;
+    // Hosted previews can run a Cloudflare browser check before any interaction.
+    const url = new URL(r.url());
+    if (process.env.BASE && url.origin === new URL(base).origin &&
+        url.pathname.startsWith("/cdn-cgi/challenge-platform/")) return;
+    submissions++;
   });
   const choice = (name) => p.getByRole("button", { name, exact: true });
   for (const [width, height] of [
