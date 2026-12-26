@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test tests/*.mjs",
-    "build": "tsc --noEmit && vite build --outDir dist/client && node build.mjs",
+    "build": "tsc --noEmit && vite build --outDir dist/client && vite build --ssr src/main.tsx --outDir .local/render && node build.mjs",
     "dev": "vite --port 4173"
   },
   "repository": {

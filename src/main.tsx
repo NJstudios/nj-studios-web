@@ -1,6 +1,6 @@
 import { Studio, Feature } from "./studio";
 import React, { useState, useEffect } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import {
   Menu,
   X,
@@ -19,8 +19,9 @@ import "@fontsource/bodoni-moda/latin-400-italic.css";
 import "./style.css";
 import { sites, findSite, type Site } from "./catalog";
 import { Cover, Dialog, Concept } from "./concept";
-const route = location.pathname.replace(/\/$/, "") || "/";
-const params = new URLSearchParams(location.search);
+let route =
+  (import.meta.env.SSR ? "/" : location.pathname).replace(/\/$/, "") || "/";
+const params = new URLSearchParams(import.meta.env.SSR ? "" : location.search);
 const nav = [
   ["Work", "/work"],
   ["Services", "/services"],
@@ -573,8 +574,16 @@ function Agency() {
     </>
   );
 }
-let s = route.startsWith("/concept/") && findSite(route.split("/")[2]);
-if (s) document.title = s.name + " · NJ Studios concept";
-createRoot(document.getElementById("root")!).render(
-  s ? <Concept s={s} /> : <Agency />,
-);
+
+export function page(path: string) {
+  route = path;
+  const s = route.startsWith("/concept/") && findSite(route.split("/")[2]);
+  return s ? <Concept s={s} /> : <Agency />;
+}
+export { sites };
+if (!import.meta.env.SSR) {
+  const root = document.getElementById("root")!;
+  const component = page(route);
+  if (root.hasChildNodes() && !location.search) hydrateRoot(root, component);
+  else createRoot(root).render(component);
+}
