@@ -346,7 +346,7 @@ export function Concept({ s }: { s: Site }) {
     <main className={"concept " + s.key} style={theme(s)}>
       <div className="demohead">
         <a href="/work">
-          <ChevronLeft size={16} /> NJ Studios
+          <ChevronLeft size={16} /> Branchlift
         </a>
         Concept site · All actions simulated
       </div>

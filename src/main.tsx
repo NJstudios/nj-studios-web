@@ -1,3 +1,4 @@
+import { Plans } from "./plans";
 import { Studio, Feature } from "./studio";
 import React, { useState, useEffect } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
@@ -36,7 +37,7 @@ function Header() {
     <header className="wrap">
       <a className="word" href="/">
         <img src="/mark.svg" alt="" />
-        NJ Studios
+        Branchlift
       </a>
       <nav className={open ? "open" : ""}>
         {nav.map(([n, l]) => (
@@ -172,7 +173,7 @@ const faq = [
   ],
   [
     "When can we go live?",
-    "The target for a standard site is five business days once your deposit, approved copy, logo and photos are in. You get one consolidated revision round. Timing depends on feedback and domain access.",
+    "The target for the Managed plan is five business days once your setup payment, approved copy, logo and photos are in. You get one consolidated revision round. Timing depends on feedback and domain access.",
   ],
   [
     "What do I own?",
@@ -180,7 +181,7 @@ const faq = [
   ],
   [
     "Can I cancel?",
-    "Yes. Hosting is month to month starting at launch. Give notice before renewal and service ends at the end of that paid period. Request a copy of your content and data before service ends. A static site export costs $450 less $37.50 per paid month, reaching $0 after 12 months. Server features and third-party licenses are separate.",
+    "Yes. Hosting is month to month starting at launch. Email before renewal and service ends at the end of that paid period. Request a copy of your content and data before service ends or within 30 days afterward. A static site export costs $450 less $37.50 per paid month, reaching $0 after 12 months. Server features and third-party licenses are separate.",
   ],
   [
     "Do you work with existing websites?",
@@ -229,23 +230,25 @@ function Pricing() {
     [pages, add] = useState(0),
     [book, toggle] = useState(false);
   const store = pack === "Online store",
+    plus = pack === "Website Plus",
     custom = pack === "Custom software";
-  const cost = (store ? 900 : 150) + pages * 75 + (book ? 350 : 0);
+  const cost = (store ? 900 : plus ? 495 : 150) + pages * 75 + (book ? 350 : 0);
   return (
     <section className="split">
       <div>
         <h2>Build your estimate.</h2>
         <p>
-          Managed website · $150 setup + $75/month
+          Managed · $150 setup + $75/month
+          <br />
+          Plus · $495 setup + $125/month
           <br />
           Online store · from $900 + $125/month
           <br />
           Custom software · from $750, support quoted separately
         </p>
         <p>
-          Setup is due upfront for standard sites. Monthly service starts at
-          launch and continues until canceled. Domain and third-party fees are
-          separate.
+          Managed setup is due upfront. Monthly service starts at launch and
+          continues until canceled. Domain and third-party fees are separate.
         </p>
       </div>
       <div className="panel">
@@ -284,9 +287,17 @@ function Pricing() {
               "$" +
               cost +
               " setup + $" +
-              (store ? 125 : 75) +
+              (store || plus ? 125 : 75) +
               "/month"}
         </h3>
+        {!custom && (
+          <small>
+            {store ? "Starting at " : ""}$
+            {(cost + 12 * (store || plus ? 125 : 75)).toLocaleString("en-US")}{" "}
+            for setup and 12 months of service. Pay monthly after launch. No
+            annual commitment.
+          </small>
+        )}
         {start(
           "?package=" +
             encodeURIComponent(pack) +
@@ -296,7 +307,12 @@ function Pricing() {
     </section>
   );
 }
-const packages = ["Managed website", "Online store", "Custom software"];
+const packages = [
+  "Managed website",
+  "Website Plus",
+  "Online store",
+  "Custom software",
+];
 function Inquiry() {
   const [busy, set] = useState(false),
     [msg, tell] = useState(""),
@@ -432,7 +448,7 @@ function Inquiry() {
             />
           </label>
           <small>
-            NJ Studios stores this brief to respond to your inquiry. Please
+            Noah Morris stores this brief to respond to your inquiry. Please
             leave out passwords, payment details and sensitive data. Managed
             websites require ongoing monthly service.
           </small>
@@ -482,7 +498,7 @@ function Home() {
             ],
             [
               "Review your website",
-              "Send your copy, logo and photos. Review a working preview and send one round of changes.",
+              "Send your copy, logo and photos. Review a working preview and send your changes together.",
             ],
             [
               "Go live",
@@ -517,6 +533,7 @@ function Agency() {
     ),
     "/pricing": (
       <>
+        <Plans />
         <Pricing />
         <Rows items={faq} />
       </>
@@ -528,6 +545,7 @@ function Agency() {
             What I <em>build.</em>
           </h1>
           <p>Websites for your customers. Tools for your team.</p>
+
           {start()}
         </div>
         <Rows items={services} />
@@ -539,7 +557,7 @@ function Agency() {
           Meet <em>Noah.</em>
         </h1>
         <div>
-          <h3>Founder & developer, NJ Studios</h3>
+          <h3>Independent developer · Branchlift</h3>
           <p>
             I’m Noah Morris, a mechanical engineering student at Georgia Tech
             and a professional full-stack developer in Atlanta.
@@ -551,9 +569,10 @@ function Agency() {
             calls each month.
           </p>
           <p>
-            With NJ Studios, you work directly with the person building your
+            With Branchlift, you work directly with the person building your
             site. When you need a change, you know exactly who to ask.
           </p>
+
           {start()}
         </div>
       </section>
@@ -568,7 +587,7 @@ function Agency() {
         {pages[route] || <h1>Page not found</h1>}
       </main>
       <footer className="wrap bottom">
-        <b>NJ Studios · Atlanta, GA</b>
+        <b>Noah Morris · Atlanta, GA</b>
         <a href="/contact">Contact Noah</a>
       </footer>
     </>

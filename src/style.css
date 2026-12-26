@@ -611,3 +611,48 @@ iframe {
     padding: 9px 12px;
   }
 }
+.plans {
+  margin-bottom: 80px;
+}
+.planGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.planGrid > div {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(22px, 3vw, 50px);
+}
+.planGrid > div:nth-child(2) {
+  background: #f1f4ff;
+}
+.planGrid ul {
+  padding-left: 1.1em;
+  margin-bottom: 2em;
+  line-height: 1.85;
+}
+.planGrid li::marker {
+  color: var(--blue);
+}
+.planGrid .btn {
+  margin-top: auto;
+}
+.planPrice {
+  font-size: clamp(20px, 2vw, 33px);
+  letter-spacing: -0.04em;
+}
+.planPrice b {
+  color: var(--blue);
+}
+.plans > p {
+  font-size: 16px;
+  max-width: 92ch;
+}
+@media (max-width: 750px) {
+  .planGrid {
+    grid-template-columns: 1fr;
+  }
+}
