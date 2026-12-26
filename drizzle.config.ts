@@ -1,1 +1,1 @@
-export default {out:'./drizzle',schema:'./schema.ts',dialect:'sqlite'}
+export default { out: "./drizzle", schema: "./schema.ts", dialect: "sqlite" };
