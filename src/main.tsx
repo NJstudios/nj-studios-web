@@ -169,12 +169,12 @@ function Work({ home = false }) {
 }
 const faq = [
   [
-    "What does the $75 monthly fee cover?",
-    "Hosting, SSL, routine maintenance, and up to 30 minutes of small edits each month. Unused time expires monthly. New pages, redesigns and integrations are quoted separately.",
+    "What does the $79 Launch plan cover?",
+    "Up to three pages, one inquiry form, hosting, SSL, routine maintenance and up to 30 minutes of small edits each month. Unused time expires monthly. New pages, redesigns and integrations are quoted separately.",
   ],
   [
     "When can we go live?",
-    "The target for the Managed plan is five business days once your setup payment, approved copy, logo and photos are in. You get one consolidated revision round. Timing depends on feedback and domain access.",
+    "The target for a first Launch preview is five business days once your first $79 payment, approved copy, logo and photos are in. You get one consolidated revision round. Timing depends on feedback and domain access.",
   ],
   [
     "What do I own?",
@@ -182,7 +182,7 @@ const faq = [
   ],
   [
     "Can I cancel?",
-    "Yes. Hosting is month to month starting at launch. Email before renewal and service ends at the end of that paid period. Request a copy of your content and data before service ends or within 30 days afterward. A static site export costs $450 less $37.50 per paid month, reaching $0 after 12 months. Server features and third-party licenses are separate.",
+    "Launch runs for six months from publication ($474 total). Your first $79 at kickoff covers month one. Before launch, you can cancel by email and pay only for time worked, capped at $79 plus agreed extras. After launch, the six-month commitment applies. Service ends after month six unless you opt in to monthly service. Email before renewal to stop at the end of a paid month. Request your content and a static copy within 30 days of service ending. Launch includes that copy after six paid months. Plus starts month to month at launch, with an optional static export for $450 less $37.50 per paid month, down to $0. Server features and third-party licenses are separate.",
   ],
   [
     "Do you work with existing websites?",
@@ -192,7 +192,7 @@ const faq = [
 const services = [
   [
     "Managed websites",
-    "Up to five pages shaped around your business. Mobile layouts, your photos and branding, contact forms, basic search optimization, analytics setup and launch.",
+    "Start with up to three pages on Launch or eight on Plus. Mobile layouts, your photos and branding, contact forms, basic search optimization, analytics setup and launch.",
   ],
   [
     "Hosting & maintenance",
@@ -227,14 +227,15 @@ function Rows({ items }: { items: string[][] }) {
   );
 }
 function Pricing() {
-  const [pack, set] = useState("Managed website"),
+  const [pack, set] = useState("Launch website"),
     [pages, add] = useState(0),
     [book, toggle] = useState(false);
   const store = pack === "Online store",
     fix = pack === "Single website fix",
     plus = pack === "Website Plus",
     custom = pack === "Custom software";
-  const cost = (store ? 900 : plus ? 495 : 150) + pages * 75 + (book ? 350 : 0);
+  const launch = pack === "Launch website";
+  const cost = (store ? 900 : plus ? 495 : 0) + pages * 75 + (book ? 350 : 0);
   return (
     <section className="split">
       <div>
@@ -242,7 +243,7 @@ function Pricing() {
         <p>
           Single website fix · $99 once
           <br />
-          Managed · $150 setup + $75/month
+          Launch · $0 setup + $79/month for six months ($474)
           <br />
           Plus · $495 setup + $125/month
           <br />
@@ -251,8 +252,7 @@ function Pricing() {
           Custom software · from $750, support quoted separately
         </p>
         <p>
-          Managed setup is due upfront. Monthly service starts at launch and
-          continues until canceled. Domain and third-party fees are separate.
+          Launch includes up to three pages. Pay the first $79 at kickoff, then five monthly payments starting one month after launch. Continue monthly only if you opt in. Plus and store setup are due upfront with monthly service from launch. Domains and paid tools are separate.
         </p>
       </div>
       <div className="panel">
@@ -291,14 +291,17 @@ function Pricing() {
               "$" +
               cost +
               " setup + $" +
-              (store || plus ? 125 : 75) +
+              (launch ? 79 : 125) +
               "/month"}
         </h3>
         {fix && <small>One change to a compatible page or form, one revision and a mobile check. Keep your current host. I’ll confirm access and scope before any payment. New integrations, paid tools and ongoing maintenance are separate.</small>}
-        {!custom && !fix && (
+        {launch && <small aria-live="polite">
+          {(79 + cost).toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0})} due at kickoff including selected extras. Six-month minimum ${(474 + cost).toLocaleString("en-US")}. Twelve months ${(948 + cost).toLocaleString("en-US")} if continued. Static export included after six paid months.
+        </small>}
+        {(store || plus) && (
           <small>
             {store ? "Starting at " : ""}$
-            {(cost + 12 * (store || plus ? 125 : 75)).toLocaleString("en-US")}{" "}
+            {(cost + 12 * 125).toLocaleString("en-US")}{" "}
             for setup and 12 months of service. Pay monthly after launch. No
             annual commitment.
           </small>
@@ -313,7 +316,7 @@ function Pricing() {
   );
 }
 const packages = [
-  "Managed website",
+  "Launch website",
   "Website Plus",
   "Online store",
   "Custom software",
@@ -397,8 +400,9 @@ function Inquiry() {
               ],
               [
                 "budget",
-                "Setup budget",
+                "Initial budget",
                 [
+                  "$79 · Launch ($474 minimum)",
                   "$150–$499",
                   "$99 · single fix",
                   "$500–$999",
@@ -419,7 +423,7 @@ function Inquiry() {
               <select
                 name={name}
                 defaultValue={
-                  name === "budget" && params.get("package")==="Single website fix" ? "$99 · single fix" : name === "project"
+                  name === "budget" && params.get("package")==="Single website fix" ? "$99 · single fix" : name === "budget" && (params.has("package") && params.get("package")!=="Launch website" || params.get("style")==="shop") ? "Need guidance" : name === "project"
                     ? params.get("package") || (params.get("style")==="shop"?"Online store":packages[0])
                     : name === "style"
                       ? opts[
@@ -457,7 +461,7 @@ function Inquiry() {
           <small>
             Noah Morris stores this brief to respond to your inquiry. Please
             leave out passwords, payment details and sensitive data. Managed
-            websites require ongoing monthly service.
+            websites require monthly service. Launch has a six-month minimum ($474).
           </small>
           <button className="btn blue" disabled={busy}>
             {busy ? "Saving…" : "Send inquiry"}
@@ -480,8 +484,7 @@ function Home() {
         <div>
           <p>
               I build websites that help customers choose a service, request a quote or book a visit.{" "}
-            <strong>$150 to build, $75/month</strong> for hosting, support and
-            updates.
+            <strong>$0 setup, $79/month</strong> for a three-page site. Six months, $474 total.
           </p>
           <div className="cta">
             {start()}

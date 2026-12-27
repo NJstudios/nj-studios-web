@@ -39,8 +39,18 @@ try {
     await p.getByRole("status").waitFor();
   }
   await open("/pricing");
+  await p.getByText("Six-month minimum $474. Twelve months $948", {exact:false}).waitFor();
   await p.locator("input[type=checkbox]").check();
-  await p.getByText("$500 setup", { exact: false }).waitFor();
+  await p.getByText("$350 setup", { exact: false }).waitFor();
+  await p.locator(".panel select").nth(1).selectOption("1");
+  await p.getByText("$504 due at kickoff including selected extras. Six-month minimum $899. Twelve months $1,373", {exact:false}).waitFor();
+  await p.locator(".panel a[href*='package=']").first().click();
+  await p.waitForFunction(()=>document.querySelector("textarea")?.value.includes("Extra pages: 1"),null,{timeout:12000});
+  assert.equal(await p.locator("select[name=project]").inputValue(),"Launch website");
+  assert.equal(await p.locator("select[name=budget]").inputValue(),"$79 · Launch ($474 minimum)");
+  await open("/pricing",390);
+  await p.locator(".panel select").first().selectOption({label:"Website Plus"});
+  await p.getByText("$1,995 for setup", {exact:false}).waitFor();
   await p.locator(".panel select").first().selectOption({label:"Single website fix"});
   await p.getByText("$99 once · no subscription").waitFor();
   await p.locator(".panel a[href*='package=']").first().click();

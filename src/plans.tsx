@@ -1,12 +1,14 @@
 const plans = [
   {
-    name: "Managed website",
-    label: "Managed",
+    name: "Launch website",
+    label: "Launch",
     who: "For a local business that needs calls and quote requests.",
-    price: 150,
-    monthly: 75,
+    price: 0,
+    monthly: 79,
     features: [
-      "Up to 5 pages",
+      "Six months · $474 total",
+      "Up to 3 pages and one inquiry form",
+      "Static export after six paid months",
       "One revision round",
       "30 minutes of small edits each month",
       "Target first preview in 5 business days",
@@ -56,8 +58,7 @@ export function Plans() {
         ))}
       </div>
       <p>
-        Both plans include hosting, SSL, contact forms and maintenance. Monthly
-        service starts at launch and continues until canceled. Edit time expires
+        Launch starts with $79 at kickoff for the first month of hosting from publication. Five more monthly payments follow. After six months, continue monthly only by opting in. Plus bills setup upfront and runs month to month from launch. Both include hosting, SSL, a contact form and upkeep. Edit time expires
         each month. Additional approved work costs $60/hour in 15-minute
         increments. Domains and paid tools are separate. Timing starts after
         payment, materials and access are in place.
