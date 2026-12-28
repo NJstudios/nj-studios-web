@@ -1,3 +1,4 @@
+import {track,visitInfo} from './traffic'
 import { DesignAssistant } from "./DesignAssistant";
 import { columns, rows, feedback } from "./feedback";
 import { compose, DraftFrame, Tuner, type Edits, type Findings } from "./tune";
@@ -101,6 +102,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
     manual = useRef(!!preset),
     last = useRef("");
   useEffect(() => {
+    if(step<4)track(['open','goal','design','review'][step]);
     if (step) focus.current?.focus({ preventScroll: true });
     if (step) window.scrollTo(0, 0);
   }, [step]);
@@ -283,6 +285,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: "Website contact",
+          visit:visitInfo(),
           company: shortcut
             ? company.trim() ||
               (url ? new URL(url).hostname : "Business to confirm")
@@ -314,13 +317,16 @@ export function Journey({ params }: { params: URLSearchParams }) {
         setReference(receipt?.reference || "");
         next(4);
         window.dispatchEvent(new Event("brim:inquiry-saved"));
-      } else
+      } else {
+        track("error");
         tell(
           r.status === 429
             ? "Please wait before trying again."
             : "Couldn’t save this request. Check the fields or email Noah.",
         );
+      }
     } catch {
+      track("error");
       tell(
         "No confirmation received. Please check with Noah before resending.",
       );
@@ -580,6 +586,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   data={data}
                   edits={edits}
                   apply={(result) => {
+                      track('edit');
                     edit(result);
                     show(false);
                     place(false);
@@ -718,7 +725,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                 <button
                   type="button"
                   aria-pressed={view}
-                  onClick={() => show(true)}
+                  onClick={() => {track('compare');show(true)}}
                 >
                   Current site
                 </button>
@@ -839,7 +846,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
               </>
             ) : (
               <>
-                <button type="button" onClick={() => expand(true)}>
+                <button type="button" onClick={() => {track('expand');expand(true)}}>
                   Explore preview <ExternalLink size={16} />
                 </button>
                 {step === 2 && (

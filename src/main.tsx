@@ -439,6 +439,7 @@ export function page(path: string) {
 }
 if (!import.meta.env.SSR) {
   const path = location.pathname.replace(/\/$/, "") || "/";
+  startTraffic(path);
   const root = document.getElementById("root")!;
   const app = page(path);
   if (
@@ -450,3 +451,4 @@ if (!import.meta.env.SSR) {
   else createRoot(root).render(app);
 }
 import "./inside.css";
+import {startTraffic} from './traffic'

@@ -16,6 +16,8 @@ export function Legal({ privacy }: { privacy: boolean }) {
             choices, sample orders and calculator entries are simulations. Use
             fictional data.
           </p>
+          <h2>Website analytics</h2>
+          <p>On public pages we use Cloudflare Web Analytics for page views, referral and performance reports. Brim also uses a random ID in this tab’s session storage to count visits, traffic sources, entry pages, preview steps and successful requests. It resets after 30 minutes of inactivity. Our separate analytics records exclude form contents, typed website addresses and contact details. We report the last 30 days and remove older records as visits or reports arrive. We skip these measurements when your browser signals Do Not Track or Global Privacy Control.</p>
           <h2>When you preview a site</h2>
           <p>
             When you continue with a website, we send its domain to our server,

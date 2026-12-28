@@ -4,6 +4,7 @@ fs.writeFileSync(
   "dist/server/index.js",
   fs
     .readFileSync("worker/index.js", "utf8")
+    .replace("import {recordTraffic,trafficReport,trafficLabels,saveTraffic} from './traffic.js'",()=>fs.readFileSync("worker/traffic.js","utf8"))
     .replace("import {design} from './design.js'",()=>fs.readFileSync("worker/design.js","utf8"))
     .replace("import {commerce} from './commerce.js'",()=>fs.readFileSync("worker/commerce.js","utf8"))
     .replace("import {inspectSite} from './preview.js'", () =>
@@ -51,6 +52,7 @@ for (const path of [
     '<div id="root"></div>',
     () => '<div id="root">' + content + "</div>",
   );
+  if(!path) doc=doc.replace("<head>",'<head><meta name="google-site-verification" content="_WX78Uxt30VYNEcHIUqCBLJ9noV30S9D_Az2k81Zx1s" />')
   if (["payment","billing","offer","delivery"].includes(path)) doc=doc.replace("<head>",'<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">')
   if (title)
     doc = doc.replace("<title>", "<title>" + escapeHtml(title) + " · ");

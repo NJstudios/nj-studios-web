@@ -1,3 +1,4 @@
+import {recordTraffic,trafficReport,trafficLabels,saveTraffic} from './traffic.js'
 import {design} from './design.js'
 import {commerce} from './commerce.js'
 import {inspectSite} from './preview.js'
@@ -74,6 +75,8 @@ export async function submit(req, db, env = {}, ctx) {
     if (+req.headers.get("content-length") > 12000)
       return answer(413, "Please shorten your message.");
     const data = await req.json().catch(() => null);
+    const labels=trafficLabels(data?.visit);
+    if(data && typeof data==='object')delete data.visit;
     if (
       !data ||
       typeof data !== "object" ||
@@ -115,6 +118,11 @@ export async function submit(req, db, env = {}, ctx) {
       )
       .run();
     if (!result.meta.changes) return answer(429, "Too many requests. Please try again later.");
+    if(labels) {
+      const event=data.project==='Preview request'?'quick':data.project==='One free website review'?'audit':'full';
+      const saved=saveTraffic(db,labels,event).catch(()=>{});
+      if(ctx?.waitUntil)ctx.waitUntil(saved);else await saved;
+    }
     await notifyOwner(env,ctx).catch(() => {});
     return Response.json({msg:"Your brief is in. Noah will reply by email.",reference:inquiryRef(id)},
       {status:201,headers:{"Cache-Control":"no-store"}});
@@ -128,7 +136,9 @@ export default {
     if (["/api/desk","/api/share","/api/receipt","/api/stripe/webhook"].includes(u.pathname))return commerce(req,env);
     if (u.pathname === "/api/design") return design(req);
     if (u.pathname === "/api/preview") return inspectSite(req);
-    if (u.pathname === "/api/inbox") {
+    if (u.pathname === "/api/traffic") return recordTraffic(req,env.DB);
+    const reporting=u.pathname==='/api/analytics';
+    if (u.pathname === "/api/inbox" || reporting) {
       const t = req.headers.get("x-nj-time"),
         sig = req.headers.get("x-nj-signature");
       if (
@@ -154,13 +164,14 @@ export default {
             "Ed25519",
             key,
             bytes(sig),
-            new TextEncoder().encode("NJ-inbox/" + t),
+            new TextEncoder().encode((reporting?"Brim-analytics/":"NJ-inbox/") + t),
           ))
         )
           return answer(403, "Denied");
       } catch {
         return answer(403, "Denied");
       }
+      if(reporting)return trafficReport(env.DB);
       await notifyOwner(env,ctx).catch(() => {});
       const ret = await env.DB.prepare(
         "SELECT id,email,received,brief FROM inquiries ORDER BY received DESC LIMIT 100",

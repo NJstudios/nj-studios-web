@@ -48,7 +48,8 @@ try {
     "Give it a luxury style, lime buttons on the top right. Write a headline and subtitle.",
   );
   await click("Apply changes");
-  await p.getByText(/Updated/).waitFor();
+  // The automatic edit can finish before the manual click, especially on mobile.
+  await p.getByText(/Updated|Your preview is up to date/).waitFor();
   await f
     .locator(
       '[data-layout="Editorial"] section[data-row=top] [data-align=right]',

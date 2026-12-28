@@ -1,3 +1,4 @@
+import {visitInfo} from './traffic'
 import { useState } from "react";
 import { ArrowRight, RotateCcw, Inbox, Check } from "lucide-react";
 import "./review.css";
@@ -218,6 +219,7 @@ export function Review({ trade }: { trade: string | null }) {
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
                     ...data,
+                    visit:visitInfo(),
                     project: "One free website review",
                     budget: "No charge",
                     timeline: "Flexible",
