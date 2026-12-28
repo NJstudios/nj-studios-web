@@ -1,0 +1,37 @@
+.brimB .toolDemoB{display:block;margin-top:16px;border-radius:22px;overflow:hidden;background:#f3f1ea;color:#1e2031;box-shadow:0 24px 60px #0a0a1445;overflow-wrap:anywhere;color-scheme:light}
+.trialBar,.trialFoot,.trialOptions>div,.trialTag,.trialPair{display:flex;align-items:center;gap:8px}
+.trialBar{padding:18px 5%;background:#e0dafa;justify-content:space-between}
+.trialBar strong{font-size:21px;letter-spacing:-.055em;line-height:1.1}
+.trialBar span,.trialFoot{font-size:13px;font-weight:600}
+.trialBar span{white-space:nowrap}
+.trialFoot{padding:14px 5%;border-top:1px solid #d2cfcb;color:#52515c}
+.trialBody{padding:5%;display:grid;gap:20px}
+.brimB .toolDemoB h2{font-size:clamp(27px,2.65vw,40px);font-weight:680;line-height:1.06}
+.trialBody :is(label,b){font-size:15px;font-weight:650;color:#454455}
+.brimB .trialBody p{font-size:16px;margin:5px 0 0;color:#343446}
+.trialOptions>div{flex-wrap:wrap;margin-top:8px}
+.trialOptions button,.trialPair input{font:500 15px/1.2 'DM Sans Variable',sans-serif;border:1px solid #c6c4c3;background:#fffcf7;color:#252436;border-radius:10px;padding:11px 14px;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.trialOptions button:hover{border-color:#7669c2}
+.trialOptions button[aria-pressed=true]{background:#2b2841;color:#fff;border-color:#2b2841}
+.trialPair label{min-width:0;flex:1}.trialPair input{display:block;width:100%;min-width:0;margin-top:7px;font-size:16px}
+.trialBody .trialRun{background:#28243d;color:#fcfbf8;border-radius:12px;padding:15px;font-weight:650;justify-content:center}
+.trialBody .trialRun:hover{background:#4e477a}
+.trialNote{background:#e4e3da;padding:14px;border-radius:10px}
+.trialNote button{display:block;margin-top:6px;color:#423772;font-weight:700;text-decoration:underline}
+.trialTag{font-weight:650;color:#554d7f}
+.brimB .trySmallB{display:none}
+.demoImage{border:1px solid #ffffff33;border-radius:15px;overflow:hidden;aspect-ratio:1.68}
+.demoImage img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .4s}
+.brimB .pitchB h1{font-size:clamp(44px,min(7.4vw,10.4vh),116px)}
+.brimB .pitchB p{max-width:44ch;text-wrap:balance;line-height:1.32;margin-inline:auto}
+.brimB .benefitB{color:#e3dff9;line-height:1.5;margin:0}
+.brimB .compareB.step2{scroll-margin-top:16px}
+@media(max-width:860px){
+.brimB .trySmallB{display:none}
+.brimB .pitchB h1{font-size:clamp(40px,9.8vw,68px);text-wrap:balance}
+.brimB .pitchB p{max-width:33ch;font-size:17px}
+.brimB .pitchB small{max-width:36ch;text-wrap:balance}
+.trialOptions button{font-size:14px;padding:10px}
+.trialBody{gap:16px}
+}
+@media(max-width:390px){.brimB .railHead h2{font-size:14px}.brimB .railHead{gap:5px}.trialBar strong{font-size:18px}}

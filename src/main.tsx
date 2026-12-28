@@ -52,7 +52,8 @@ function Compass() {
         <Dialog close={() => toggle(false)}>
           <div className="jumpB">
             {[
-              ["Portfolio", "/"],
+              ["Customer tools", "/showcase/"],
+              ["Free preview", "/preview/"],
               ["What we offer", "/offers/"],
               ["Growth CRM", "/growth/"],
               ["Contact", "/contact/"],
@@ -234,7 +235,7 @@ function Gallery() {
   return (
     <div className="shelfB">
       <div className="railHead">
-        <h2>Explore the demos</h2>
+        <h2>Try a customer tool</h2>
         <div className="stepB">
           <a className="watchSpot" href="/showcase/" aria-label="Watch the 19 second Brim showcase"><span aria-hidden="true">▶</span> Watch<span className="durationSpot"> 0:19</span></a>
           <button
@@ -260,6 +261,14 @@ function Gallery() {
         aria-label="Website concepts"
         role="region"
       >
+        {[
+          ["paint","Wall color preview","Try a paint color"],
+          ["buffet","Lunch planner","Stay under budget"],
+          ["detail","Visit finder","Fit two cars into one visit"],
+        ].map(([key,title,alt])=><a key={key} className="tileB demoCard" href={"/examples/"+key+".html"}>
+            <div className="demoImage"><img src={"/examples/"+key+"-tool.webp"} alt={alt} /></div>
+            <div className="captionB"><strong>{title}</strong><span>Try it ↗</span></div>
+        </a>)}
         {order.map((s) => (
           <button
             key={s.key}
@@ -377,7 +386,7 @@ function Showcase() {
     <div>
       <h1>Let customers try it.</h1>
       <p>Build a request, then open Owner view to see the job details and a suggested reply.</p>
-      <a className="primeB" href="/preview/">Preview my website free</a>
+      <a className="primeB" href="/preview/">Try it for my business</a>
       <div className="spotLinks">
         {demos.map(([id,label,task])=><a key={id} href={"/examples/"+id+".html"}>
           <img src={"/examples/"+id+".jpg"} alt="" />
@@ -392,17 +401,17 @@ function Home() {
   return (
     <>
       <div className="pitchB">
-        <h1>Your future is online.</h1>
-        <p>Custom websites from $49.99 a month.</p>
+        <h1>Turn visits into customers.</h1>
+        <p>Let people get a quote, find a time or plan an order on your site.</p>
         <div className="duoB">
           <a href="/preview/" className="primeB">
-            Preview my website
+            Preview my tool
           </a>
           <a href="/offers/" className="glassB">
             What we offer
           </a>
         </div>
-        <small>Free preview · $0 setup on Launch · Cancel anytime</small>
+        <small>Free preview · Websites from $49.99/mo · Custom tools quoted separately</small>
       </div>
       <Gallery />
     </>

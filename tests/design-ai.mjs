@@ -41,6 +41,7 @@ try {
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await click("Build my preview");
   await click("Get more quote requests");
+  await click("Website design");
   const f = p.frameLocator("iframe[title^=Personalized]");
   await f.getByText("Acme Builders").waitFor();
   const input = p.locator("textarea");

@@ -56,6 +56,7 @@ const trafficGroups = {
     "journal",
     "wash",
     "hvac",
+    "roof","tree","plumbing","electric","clean","event","project","wrap",
     "privacy",
     "terms",
   ],

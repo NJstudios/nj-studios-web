@@ -68,6 +68,14 @@ const trades = [
     "Unsure",
     "build",
   ],
+  ["roof","Roofing","What are you planning?","Inspection","Repair estimate","Replacement","Property","House","Commercial building","Multi-unit property","build","Ask for the roof type and photos taken from the ground."],
+  ["tree","Tree care","Non-urgent visit","Pruning","Removal assessment","Tree health review","Access","Front yard","Backyard with gate","Access uncertain","garden","Check gate width and request a photo before sending the crew."],
+  ["plumbing","Plumbing","Planned work","Fixture installation","Water heater estimate","Pipe replacement","Location","Bathroom","Kitchen","Whole property","build","Ask for the fixture model or a photo before quoting."],
+  ["electric","Electrical","Planned work","New installation","Lighting project","Service upgrade","Project stage","Budgeting","Plans ready","Ready for a visit","build","Ask for project plans and coordinate a walkthrough."],
+  ["clean","Cleaning","What needs cleaning?","Whole home","Carpets","Office","How often?","One time","Every two weeks","Monthly","wash","Confirm the space, surface types and site access before pricing."],
+  ["event","Event photography","What are you planning?","Headshots","Wedding","Company event","Hours of coverage","Under 2","2 to 4","Full day","photo","Ask for the date and venue before quoting coverage."],
+  ["project","Outdoor projects","What are you planning?","Landscape design","Hardscaping","Drainage","Where are you in the process?","Collecting ideas","Ready for an estimate","Have plans","garden","Ask for a site photo or existing drawings before scheduling."],
+  ["wrap","Vehicle graphics","Project type","Full wrap","Partial wrap","Fleet lettering","Vehicle count","One","2 to 5","6 or more","detail","Ask for model years, vehicle photos and available logo files."],
 ];
 export function Review({ trade }: { trade: string | null }) {
   const [index, setIndex] = useState(
@@ -96,7 +104,7 @@ export function Review({ trade }: { trade: string | null }) {
             request, then see what your team would receive.
           </p>
           <div className="trades">
-            {trades.map(([key, name], i) => (
+            {trades.map(([key, name], i) => i<5||i===index ? (
               <button
                 key={key}
                 aria-pressed={index === i}
@@ -107,10 +115,10 @@ export function Review({ trade }: { trade: string | null }) {
               >
                 {name}
               </button>
-            ))}
+            ):null)}
           </div>
-          <a className="fulldemo" href={"/concept/" + t[10]}>
-            Explore a related website <ArrowRight size={17} />
+          <a className="fulldemo" href="/preview/">
+            Try it with my services <ArrowRight size={17} />
           </a>
         </div>
         <div className="previewbox" key={t[0]}>
@@ -134,8 +142,7 @@ export function Review({ trade }: { trade: string | null }) {
                   ))}
                 </dl>
                 <p>
-                  Confirm availability and price on the call. No message was
-                  sent.
+                  {t[11] || "Confirm availability and price on the call."} No message was sent.
                 </p>
                 <button className="btn" onClick={() => save([])}>
                   <RotateCcw size={16} /> Try again

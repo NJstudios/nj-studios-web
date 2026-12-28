@@ -53,13 +53,14 @@ try {
     return r.fulfill({ status: 201, json: { reference: "DAD01234" } });
   });
   await p.goto(base + "/");
-  await p.getByRole("link", { name: "Preview my website" }).click();
+  await p.getByRole("link", { name: "Preview my tool" }).click();
   await p.getByRole("button", { name: "Build my preview" }).waitFor();
   assert.equal(await p.locator("[name=email]").count(), 0);
   await p.locator("[name=website]").fill(domain);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await click("Build my preview");
   await click("Get more quote requests");
+  await click("Website design");
   const mini = p.frameLocator("iframe[title^=Personalized]");
   await mini.getByText("Cherokee Landscaping", { exact: true }).waitFor();
   await mini.getByText(/Paving the Carolinas/).waitFor();

@@ -84,6 +84,7 @@ function context() {
       "build",
       "wash",
       "hvac",
+      "roof","tree","plumbing","electric","clean","event","project","wrap",
     ].includes(trade)
       ? trade
       : path[0] === "concept"

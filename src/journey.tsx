@@ -1,4 +1,5 @@
 import {track,visitInfo} from './traffic'
+import {CustomerTool,defaultsFor,suggest,tools,type Kind} from './customerTool'
 import { DesignAssistant } from "./DesignAssistant";
 import { columns, rows, feedback } from "./feedback";
 import { compose, DraftFrame, Tuner, type Edits, type Findings } from "./tune";
@@ -12,7 +13,7 @@ const goals = [
   "Take bookings",
   "Sell online",
   "Improve one thing",
-  "Publish my work",
+  "Turn portfolio views into inquiries",
   "Build software or data tools",
 ];
 const styles: Record<string, string> = {
@@ -72,6 +73,11 @@ export function Journey({ params }: { params: URLSearchParams }) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const live = params.get("live") === "1";
+  const [toolTab,setToolTab]=useState(true)
+  const [override,pickTool]=useState<Kind>()
+  const [services,setServices]=useState<string | undefined>()
+  const [rate,setRate]=useState("18"), [minutes,setMinutes]=useState("45")
+  const [problem,setProblem]=useState("")
   const needsDomain = params.get("domain") === "yes";
   const preferred = options.findIndex((o) => o.name === params.get("package")),
     preset = findSite(params.get("style") || "")?.key;
@@ -211,7 +217,14 @@ export function Journey({ params }: { params: URLSearchParams }) {
     edits,
   );
   const stage = useRef<HTMLDivElement>(null);
-  const picking = step === 2 && !view && (placing ?? point);
+  const kind=override||suggest(goal,problem)
+  const tool=tools[kind]
+  const demo=step===2&&toolTab&&!view
+  const serviceDefaults=data.topics||defaultsFor(site.key,data.preview).join("|")
+  const servicesList=[...new Set((services??serviceDefaults).split(/[,|]/).map(v=>v.trim().slice(0,48)).filter(Boolean))].slice(0,4)
+  const unit=Number(rate)
+  const invalidRate=kind==="budget"&&(!Number.isFinite(unit)||unit<0.01||unit>100000||Math.abs(unit*100-Math.round(unit*100))>0.00001)
+  const picking = step === 2 && !toolTab && !view && (placing ?? point);
   function changeNotes(value: string) {
     const oldText = ignoreHints ? "" : notes;
     const before = compose(site, brand, goal, source, oldText, {}),
@@ -302,13 +315,16 @@ export function Journey({ params }: { params: URLSearchParams }) {
             ? "Quick request. Confirm the scope and preview deadline before starting."
             : "Goal: " +
               goals[goal] +
+              ". Customer tool: "+tool.title+" · "+servicesList.join(", ")+
+              (kind==="budget"?" · Example unit price $"+rate:kind==="book"?" · Example duration "+minutes+" min":"")+
+              ". Measure: "+tool.metric+". "+problem.trim()+
               ". " +
               (needsDomain && plan > 0 && plan < 4
                 ? "Needs a .com domain. "
                 : "") +
               notes.trim() +
               "\nDesign: " +
-              brief,
+              brief.slice(0,Math.max(100,1330-notes.trim().length-problem.trim().length-servicesList.join(", ").length)),
           fax: String(new FormData(ev.currentTarget).get("fax") || ""),
         }),
       });
@@ -386,10 +402,10 @@ export function Journey({ params }: { params: URLSearchParams }) {
             <h1 ref={focus} tabIndex={-1}>
               {
                 [
-                  live ? "See your redesign." : "Where should we start?",
-                  "What should your site do?",
-                  "Make it yours.",
-                  "Look good?",
+                  live ? "Try a tool for your business." : "Where do you lose customers?",
+                  "What would help you grow?",
+                  demo ? "Try it as a customer." : "Shape your website.",
+                  "Plan your project.",
                 ][step]
               }
             </h1>
@@ -432,6 +448,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     value={website}
                     onChange={(ev) => {
                       w(ev.target.value);
+                      setServices(undefined);
                       place(undefined);
                       setPlaced(false);
                       edit({});
@@ -451,8 +468,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                 {live ? (
                   <>
                     <small>
-                      Enter a site you manage. Starting fresh? Just add your
-                      business name. Try the design before sharing your email.
+                      Add a site you manage or just a business name. Test an estimate, booking or order before sharing your email.
                     </small>
                     <button type="submit" className="primeB" disabled={!ready}>
                       Build my preview
@@ -500,6 +516,8 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     aria-pressed={goal === i}
                     type="button"
                     onClick={() => {
+                      setToolTab(true);show(false);pickTool(undefined);
+                      if(i!==goal)setServices(undefined)
                       g(i);
                       p(
                         i === 5
@@ -524,7 +542,25 @@ export function Journey({ params }: { params: URLSearchParams }) {
                 ))}
               </div>
             )}
-            {step === 2 && (
+            {step===2 && toolTab && <>
+              <label>Customer tool
+                <select aria-label="Customer tool" value={kind} onChange={ev=>{pickTool(ev.target.value as Kind);show(false)}}>
+                  {Object.entries(tools).map(([key,x])=><option key={key} value={key}>{x.title}</option>)}
+                </select>
+              </label>
+              <p className="benefitB">{tool.benefit}</p>
+              <label>Your services <span>Separate with commas · up to four</span>
+                <input maxLength={192} value={services??serviceDefaults.split("|").slice(0,4).join(", ")} onChange={ev=>setServices(ev.target.value)}/>
+              </label>
+              {kind==="budget"&&<label>Sample price per item ($)<input type="number" min=".01" step=".01" max="100000" value={rate} onChange={ev=>setRate(ev.target.value)}/></label>}
+              {kind==="book"&&<label>Minutes per person<select value={minutes} onChange={ev=>setMinutes(ev.target.value)}>{[15,30,45,60,90,120].map(x=><option key={x}>{x}</option>)}</select></label>}
+              <label>What gets in the way of a sale? <span>Optional</span>
+                <input placeholder="We miss calls after closing" maxLength={300} value={problem} onChange={ev=>setProblem(ev.target.value)}/>
+              </label>
+              <small>Track progress with {tool.metric.toLowerCase()}. Custom tools are quoted separately.</small>
+              
+            </>}
+            {step === 2 && !toolTab && (
               <>
                 <label>
                   Style direction
@@ -619,19 +655,19 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     "Try “Give it a magazine feel” or “Two buttons at the top right”."
                   )}
                 </div>
-                <button
-                  type="button"
-                  className="primeB"
-                  onClick={() => next(3)}
-                >
-                  Review my project
-                </button>
               </>
             )}
+            {step===2&&<button type="button" className="primeB" onClick={()=>{
+              if(invalidRate||!servicesList.length){setToolTab(true);show(false);tell(invalidRate?"Enter a price from $0.01 to $100,000 with up to two decimals.":"Add at least one service.");return}
+              next(3)
+            }}>Review my project</button>}
             {step === 3 && (
               <>
                 <p>
                   {data.preview} · {goals[goal]} · {time}
+                  <small>{tool.title} · {servicesList.join(" / ")}</small>
+                  <small>{problem}</small>
+                  <small>Custom tools require a separate quote. Your selected plan is a starting point.</small>
                   <small>
                     {data.layout} ·{" "}
                     {data.buttons === "hidden"
@@ -714,12 +750,13 @@ export function Journey({ params }: { params: URLSearchParams }) {
         {step > 0 && (
           <div className={"compareB step" + step}>
             <div className="choicesB">
+              {step===2&&<button type="button" aria-pressed={demo} onClick={()=>{setToolTab(true);show(false)}}>Customer tool</button>}
               <button
                 type="button"
-                aria-pressed={!view}
-                onClick={() => show(false)}
+                aria-pressed={!view&&!demo}
+                onClick={() => {if(step===2)setToolTab(false);show(false)}}
               >
-                Brim concept
+                Website design
               </button>
               {url && (
                 <button
@@ -731,7 +768,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                 </button>
               )}
             </div>
-            {step === 2 && !view && (
+            {step === 2 && !view && !toolTab && (
               <button
                 type="button"
                 className="placeToggleB"
@@ -744,6 +781,9 @@ export function Journey({ params }: { params: URLSearchParams }) {
                 {picking ? "Cancel placement" : "Place buttons"}
               </button>
             )}
+            {demo?<CustomerTool kind={kind} key={kind} brand={data.preview} city={data.city}
+              services={servicesList.length?servicesList:["Choose a service"]} rate={invalidRate?0:unit}
+              minutes={Number(minutes)} onTry={()=>track("expand")}/>:<>
             <div className="placementStageB" ref={stage}>
               <Miniature>
                 {view ? (
@@ -876,6 +916,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                 </small>
               </>
             )}
+            </>}
           </div>
         )}
       </div>

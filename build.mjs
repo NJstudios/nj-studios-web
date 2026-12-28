@@ -73,7 +73,7 @@ for (const path of [
       "Compare Brim’s website plans, a $19.99 single fix and local pricing. See how many new customers would cover your investment.",
     growth:
       "Explore Growth CRM with interactive sales charts, project tracking and invoices using fictional sample records.",
-    preview: "Turn your public homepage into a free, editable website concept. Adjust the layout, colors and services before you share your email.",
+    preview: "Try a customer tool with your own services. Test an estimate, booking or order and see the inquiry you would receive before sharing your email.",
     start:
       "Preview a direction for your business website. Request a custom scope from Noah Morris in Atlanta with no payment today.",
     review:

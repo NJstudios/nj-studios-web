@@ -17,7 +17,7 @@ export const options = [
     period: "once",
     cost: 19.99,
     details:
-      "One small update to an existing page or form, one revision and a phone and desktop check. We confirm compatibility first.",
+      "Make a phone number tappable or simplify a quote form. One small change, one revision and testing on phone and desktop. We confirm compatibility first.",
     terms: "One payment. Keep your current hosting.",
   },
   {
@@ -27,7 +27,7 @@ export const options = [
     period: "/ month",
     cost: 49.99,
     details:
-      "Up to three pages, an inquiry form, hosting and 30 minutes of edits a month. One revision round.",
+      "Give visitors a way to ask for a quote. Up to three pages, an inquiry form, hosting, one revision round and 30 minutes of monthly edits. Custom tools cost extra.",
     terms:
       "No setup fee. Pay monthly from launch. Cancel before renewal and keep a static copy.",
   },
@@ -60,7 +60,7 @@ export const options = [
     period: "custom build",
     cost: 750,
     details:
-      "From a CRM to a custom app, AWS data pipeline or analytics dashboard. We scope the work and risks with you.",
+      "Build a custom estimator, scheduling tool, CRM or reporting dashboard. We agree on the customer task, integrations and how to measure results before work starts.",
     terms: "Project and support quoted separately after a walkthrough.",
   },
 ];
@@ -88,6 +88,7 @@ export function Offers() {
       <div className="routeB">
         <div>
           <h1>What we offer</h1>
+          <p className="dimB"><a href="/preview/" style={{textDecoration:"underline"}}>Try a tool with your services ↗</a></p>
           <div className="choicesB">
             {options.map((x, j) => (
               <button
