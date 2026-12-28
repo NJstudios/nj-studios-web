@@ -1,3 +1,5 @@
+import Draft from "./draft"
+import {ClientPage} from "./client";
 import { Legal } from "./legal";
 import React, { useState, useRef, useEffect } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
@@ -392,9 +394,10 @@ export function page(path: string) {
           .get("preview")
           ?.trim()
           .slice(0, 60);
+    if(brand)return <Draft site={{...concept,name:brand}} params={new URLSearchParams(location.hash.slice(1))}/>;
     return (
       <Concept
-        s={brand ? { ...concept, name: brand } : concept}
+        s={concept}
         embedded={!!brand || params.has("sample")}
       />
     );
@@ -410,21 +413,7 @@ export function page(path: string) {
         <Home />
       ) : path === "/terms" || path === "/privacy" ? (
         <Legal privacy={path === "/privacy"} />
-      ) : path === "/payment" ? (
-        <article className="bodyB thanksB">
-          <h1>
-            {params.has("cancelled") ? "Checkout closed" : "Back from Stripe"}
-          </h1>
-          <p>
-            {params.has("cancelled")
-              ? "Contact Noah if you need a new checkout link."
-              : "Noah will confirm your payment status in Stripe and email your next steps. Please check with him before paying again."}
-          </p>
-          <a className="primeB" href="mailto:noah@madebybrim.com">
-            Contact Noah
-          </a>
-        </article>
-      ) : review ? (
+      ) : ["/payment","/billing","/offer","/delivery"].includes(path) ? (<ClientPage path={path}/>) : review ? (
         <div className="wrap agency">
           <Review trade={params.get("trade")} />
         </div>

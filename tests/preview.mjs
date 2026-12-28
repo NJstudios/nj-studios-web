@@ -48,6 +48,7 @@ test("Read only a public homepage and respect framing policy", async () => {
     url: "https://www.example.com/",
     title: "Willow Cafe Bakery",
     category: "cafe",
+    insights:{city:"",services:["Lunch"],action:"",form:false,phone:false,accent:""},
     embeddable: false,
   });
 });

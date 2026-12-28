@@ -4,6 +4,7 @@ fs.writeFileSync(
   "dist/server/index.js",
   fs
     .readFileSync("worker/index.js", "utf8")
+    .replace("import {commerce} from './commerce.js'",()=>fs.readFileSync("worker/commerce.js","utf8"))
     .replace("import {inspectSite} from './preview.js'", () =>
       fs.readFileSync("worker/preview.js", "utf8"),
     ),
@@ -17,7 +18,7 @@ import { page, sites } from "./.local/render/main.js";
 for (const path of [
   "",
   "work",
-  "payment",
+  "payment","billing","offer","delivery",
   "privacy",
   "terms",
   "offers",
@@ -48,6 +49,7 @@ for (const path of [
     '<div id="root"></div>',
     () => '<div id="root">' + content + "</div>",
   );
+  if (["payment","billing","offer","delivery"].includes(path)) doc=doc.replace("<head>",'<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">')
   if (title)
     doc = doc.replace("<title>", "<title>" + escapeHtml(title) + " · ");
   const primary =

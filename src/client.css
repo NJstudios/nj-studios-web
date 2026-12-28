@@ -1,0 +1,270 @@
+.clientB {
+  margin: auto;
+  width: min(92%, 980px);
+  padding: 12px 0 32px;
+}
+.sealB,
+.sealB span,
+.sealB a,
+.rowC,
+.paidline,
+.refB,
+.sheetB small,
+.sheetB li,
+.fileB {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.sealB,
+.rowC {
+  justify-content: space-between;
+}
+.sealB {
+  color: #ddd9f1;
+  margin: 0 5px 16px;
+  font-size: 14px;
+}
+.slipB,
+.receivedB {
+  border: 1px solid #ffffff23;
+  box-shadow: 0 24px 90px #03041666;
+  border-radius: 28px;
+  background: #1c1d2b;
+  overflow: hidden;
+}
+.slipB {
+  display: grid;
+  grid-template-columns: 1fr 1.04fr;
+}
+.stampB {
+  padding: clamp(28px, 3.5vw, 54px);
+  background:
+    linear-gradient(#0f0f2177, #0e102366 57%, #10111bf5),
+    url(/horizon.webp) center / cover;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+.refB {
+  align-items: center;
+  letter-spacing: 0.07em;
+  font-weight: 540;
+  font-size: 14px;
+}
+.refB img {
+  width: 30px;
+}
+.stampB span,
+.stampB small {
+  font-size: 15px;
+  color: #eee9ff;
+}
+.stampB h1 {
+  font-size: clamp(38px, 4vw, 58px);
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.clientB p {
+  font-size: 1rem;
+  color: #cccddd;
+  margin: 12px 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.stampB p {
+  color: #fff;
+}
+.sheetB {
+  padding: clamp(24px, 3.7vw, 54px);
+  min-width: 0;
+  align-self: center;
+}
+.sheetB h2 {
+  font-size: 34px;
+}
+.sheetB small {
+  font-size: 14px;
+  color: #c3c1d5;
+  line-height: 1.4;
+  margin-top: 10px;
+}
+.sheetB small:first-child {
+  margin: 0;
+  font-size: 16px;
+}
+.sheetB h2.amountB {
+  font-size: clamp(48px, 5vw, 67px);
+  margin: 9px 0 20px;
+  letter-spacing: -0.065em;
+}
+.amountB span {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+  color: #c5bddf;
+}
+.rowC,
+.fileB {
+  border-top: 1px solid #ffffff24;
+  padding: 14px 0;
+}
+.rowC span {
+  color: #d4d3e4;
+}
+.fileB b {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.fileB svg,
+.sheetB li svg {
+  color: #c8bbff;
+  flex-shrink: 0;
+}
+.clientB .primeB {
+  margin-top: 18px;
+  background: #e0d7ff;
+  width: 100%;
+  color: #1a1630;
+  min-height: 50px;
+}
+.clientB .primeB:hover {
+  background: #eeeaff;
+}
+.sheetB ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.sheetB .choicesB {
+  justify-content: center;
+  margin-top: 12px;
+}
+.sheetB .choicesB button {
+  font-size: 14px;
+  padding: 7px 12px;
+}
+.sheetB .replyB {
+  margin-top: 18px;
+  color: #aef4c6;
+}
+.clientB:has(.receivedB) {
+  max-width: 600px;
+}
+.receivedB {
+  text-align: center;
+  padding: 46px clamp(24px, 4vw, 60px);
+  background:
+    radial-gradient(ellipse at 50% -40%, #544773, transparent 70%), #1c1d2b;
+}
+.coinB {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  margin: 12px auto 34px;
+  background: #d9ceff;
+  color: #161321;
+  width: 76px;
+  height: 76px;
+  box-shadow:
+    0 0 0 10px #c6c3ff12,
+    0 0 0 22px #c6c3ff08;
+}
+.coinB.paid {
+  background: #bcf9d4;
+  color: #183b29;
+}
+.receivedB h1 {
+  font-size: clamp(36px, 4vw, 52px);
+}
+.receivedB p {
+  max-width: 370px;
+  margin: 16px auto 24px;
+}
+.paidline {
+  padding: 18px;
+  border-radius: 16px;
+  text-align: left;
+  background: #ffffff08;
+  border: 1px solid #ffffff23;
+  gap: 14px;
+}
+.paidline div {
+  flex: 1;
+}
+.paidline small {
+  display: block;
+  color: #c8bfdc;
+}
+.paidline strong {
+  font-size: 20px;
+}
+@media (max-width: 720px) {
+  .slipB {
+    grid-template-columns: 1fr;
+  }
+  .sealB {
+    font-size: 13px;
+  }
+  .stampB {
+    gap: 16px;
+    padding: 22px;
+  }
+  .stampB > span,
+  .paidline > svg {
+    display: none;
+  }
+  .stampB h1 {
+    font-size: 35px;
+  }
+  .sheetB {
+    padding: 22px;
+  }
+  .refB {
+    font-size: 12px;
+  }
+  .stampB p {
+    margin: 0;
+  }
+  .clientB {
+    max-width: 500px;
+  }
+  .sheetB .amountB {
+    margin-bottom: 12px;
+  }
+  .receivedB {
+    padding: 32px 18px;
+  }
+  .paidline {
+    padding: 14px;
+  }
+  .clientB .primeB {
+    margin-top: 12px;
+  }
+}
+.brimB .receivedB h1 {
+  font-size: clamp(32px, 3.85vw, 50px);
+  margin: 0;
+}
+.brimB .receivedB p {
+  margin: 14px auto 24px;
+}
+.brimB .stampB h1 {
+  font-size: clamp(34px, 4vw, 56px);
+  margin: 14px 0;
+}
+.brimB .sheetB > p {
+  margin: 12px 0;
+}
+.brimB .stampB p {
+  margin: 10px 0;
+}
+.clientB .fileB b {
+  overflow-wrap: anywhere;
+}
+.stampB {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

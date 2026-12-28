@@ -21,7 +21,7 @@ export function Legal({ privacy }: { privacy: boolean }) {
             When you continue with a website, we send its domain to our server,
             check public DNS through Cloudflare and request the public homepage.
             A small automated classifier uses an excerpt of its text to suggest
-            a design category. You can change it. Brim does not save the fetched
+            a design category, service names, a city, brand color and a primary action for a sample layout. You can change it. Brim does not save the fetched
             HTML to the inquiry database or use it to train the model.
           </p>
           <p>
@@ -31,6 +31,8 @@ export function Legal({ privacy }: { privacy: boolean }) {
             authorized site. A screenshot you select for comparison stays in
             your browser. It is not sent with your proposal.
           </p>
+          <h2>Private project links</h2>
+          <p>Anyone with an active link can view the proposal, billing details or handoff and may respond to an offer. Keep links private. We store project details, links, replies and payment references for service and recordkeeping. Contact Noah to disable a link. Access to files on other services follows their own sharing settings. Offer responses request a follow-up and do not create a contract.</p>
           <h2>When you send a request</h2>
           <p>
             We store the contact details, business, website and project

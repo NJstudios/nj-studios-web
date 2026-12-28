@@ -5,3 +5,10 @@ export const inquiries = sqliteTable("inquiries", {
   email: text("email").notNull(),
   brief: text("brief").notNull(),
 });
+
+export const shares=sqliteTable('shares',{
+  id:text('id').primaryKey(),payload:text('payload').notNull(),expires:integer('expires').notNull(),response:text('response').notNull()
+})
+export const events=sqliteTable('stripe_events',{
+  id:text('id').primaryKey(),payload:text('payload').notNull(),received:integer('received').notNull(),session:text('session').notNull()
+})

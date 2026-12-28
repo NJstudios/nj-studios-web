@@ -40,6 +40,7 @@ const normalize = (s: string) => {
   }
 };
 type Scan = {
+ insights?:{services:string[],city:string,action:string,accent:string,form:boolean,phone:boolean};
   url: string;
   title: string;
   category: string;
@@ -180,7 +181,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
     "/concept/" +
     site.key +
     "/#preview=" +
-    encodeURIComponent(company.trim().slice(0, 60));
+    encodeURIComponent((company.trim()||scan?.title.split(/[|–—]/)[0]||site.name).slice(0,60))+"&"+new URLSearchParams({city:scan?.insights?.city||"",accent:scan?.insights?.accent||"",action:scan?.category===site.key?scan?.insights?.action||"":"",topics:scan?.category===site.key?scan?.insights?.services.join("|")||"":"",goal:String(goal)}).toString();
   const next = (j: number) => {
     tell("");
     go(j);
@@ -625,6 +626,8 @@ export function Journey({ params }: { params: URLSearchParams }) {
                       : scan
                         ? "Based on your goal. "
                         : state + " "}
+                  {scan?.insights && (scan.insights.services.length && scan.category===site.key ? "Featuring "+scan.insights.services.slice(0,2).join(" and ")+". " : "")}
+                  {scan?.insights && (scan.insights.action && scan.category===site.key ? "We brought “"+scan.insights.action+"” forward. " : scan.insights.phone&&!scan.insights.form ? "Added a way to inquire after hours. " : "One clear next step up front. ")}
                   {goal === 2
                     ? "Sample products. Hosted checkout included in Store. Processing fees extra."
                     : "Sample content. Custom tools cost extra."}
