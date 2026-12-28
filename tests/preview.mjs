@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classify, inspectSite, homepage } from "../worker/preview.js";
+import {
+  industry,
+  classify,
+  inspectSite,
+  homepage,
+} from "../worker/preview.js";
 const request = (website) =>
   new Request("https://madebybrim.com/api/preview", {
     method: "POST",
@@ -48,7 +53,14 @@ test("Read only a public homepage and respect framing policy", async () => {
     url: "https://www.example.com/",
     title: "Willow Cafe Bakery",
     category: "cafe",
-    insights:{city:"",services:["Lunch"],action:"",form:false,phone:false,accent:""},
+    insights: {
+      city: "",
+      services: ["Lunch"],
+      action: "",
+      form: false,
+      phone: false,
+      accent: "",
+    },
     embeddable: false,
   });
 });
@@ -75,4 +87,19 @@ test("Classifier suggests categories and stays undecided with no evidence", () =
     ["Welcome home", ""],
   ])
     assert.equal(classify(terms), key);
+});
+
+test("Homepage trade outranks navigation and gift shop words", () => {
+  assert.equal(
+    industry(
+      "Professional Tree Services by Certified Arborists",
+      "shop gift cards shopping cart",
+    ),
+    "garden",
+  );
+  assert.equal(
+    industry("Willow Coffee Company", "order shop online cart"),
+    "cafe",
+  );
+  assert.equal(industry("House Plumbing", "buy products"), "build");
 });

@@ -174,11 +174,12 @@ export async function inspectSite(req, send = fetch) {
         !/frame-ancestors/i.test(
           r.headers.get("content-security-policy") || "",
         );
-      const category=classify(title)||classify(title+' '+copy)
+      const category = industry(title, copy);
       return res({
         url: current,
         title,
-        category, insights:signals(html,copy,category),
+        category,
+        insights: signals(html, copy, category),
         embeddable,
       });
     }
@@ -251,22 +252,79 @@ export function classify(text) {
   return scores[0].score - scores[1].score > 0.6 ? scores[0].key : "";
 }
 
-const topics={
- garden:"Tree service|Tree removal|Hardscaping|Lawn care|Irrigation|Landscape design|Maintenance|Planting|Mowing|Pruning|Drainage|Sod|Landscaping",
- build:"Roofing|Painting|Kitchen remodeling|Remodeling|HVAC|Construction|Plumbing|Flooring|Electrical|Renovations|Repairs|Installation",
- cafe:"Catering|Espresso|Breakfast|Lunch|Dinner|Pastries|Custom cakes|Sandwiches|Coffee|Brunch|Pickup|Delivery",
- detail:"Ceramic coating|Paint correction|Interior detailing|Exterior detailing|Window tint|Mobile detailing|Hand wash",
- barber:"Haircuts|Beard trim|Color|Styling|Massage|Facials|Grooming|Consultation",
- photo:"Weddings|Portraits|Events|Elopements|Families|Photography|Architecture|Engagements",
- shop:"Accessories|Footwear|Clothing|Furniture|Home goods|Skincare|Jewelry|New arrivals|Best sellers|Gift cards",
- journal:"News|Interviews|Recipes|Travel|Guides|Research|Stories|Essays|Tutorials|Reviews"
+const topics = {
+  garden:
+    "Tree services|Tree service|Tree care|Tree removal|Hardscaping|Lawn care|Irrigation|Landscape design|Maintenance|Planting|Mowing|Pruning|Drainage|Sod|Landscaping",
+  build:
+    "Roofing|Painting|Kitchen remodeling|Remodeling|HVAC|Construction|Plumbing|Flooring|Electrical|Renovations|Repairs|Installation",
+  cafe: "Coffee|Catering|Espresso|Breakfast|Lunch|Dinner|Pastries|Custom cakes|Sandwiches|Brunch|Pickup|Delivery",
+  detail:
+    "Ceramic coating|Paint correction|Interior detailing|Exterior detailing|Window tint|Mobile detailing|Hand wash",
+  barber:
+    "Haircuts|Beard trim|Color|Styling|Massage|Facials|Grooming|Consultation",
+  photo:
+    "Weddings|Portraits|Events|Elopements|Families|Photography|Architecture|Engagements",
+  shop: "Accessories|Footwear|Clothing|Furniture|Home goods|Skincare|Jewelry|New arrivals|Best sellers|Gift cards",
+  journal:
+    "News|Interviews|Recipes|Travel|Guides|Research|Stories|Essays|Tutorials|Reviews",
+};
+export function signals(html, copy, category) {
+  const city =
+    html
+      .match(/"addressLocality"\s*:\s*"([A-Za-z .'-]{2,36})"/i)?.[1]
+      ?.trim() || "";
+  const services = (topics[category] || "")
+    .split("|")
+    .filter((t) => t && new RegExp("\\b" + t + "\\b", "i").test(copy))
+    .slice(0, 4);
+  const actions = [
+    ...html.matchAll(/<(?:a|button)\b[^>]{0,700}>([^<]{2,60})</gi),
+  ]
+    .slice(0, 120)
+    .map((m) => m[1].trim());
+  const action =
+    actions.find(
+      (t) =>
+        !/\b(in|a|an|the|to|for|your|our|my|by|on|at|with)$/i.test(t) &&
+        /^(?:get|request|book|schedule|shop|order|reserve|read|view|contact|call|browse|see|start|buy)\b/i.test(
+          t,
+        ) &&
+        /^[\w ’'&-]{3,32}$/.test(t),
+    ) || "";
+  const form = /<form\b/i.test(html),
+    phone = /href\s*=\s*["']tel:/i.test(html);
+  const accent =
+    html.match(
+      /<meta\b[^>]{0,150}name=["']theme-color["'][^>]{0,100}content=["'](#[a-f\d]{6})["']/i,
+    )?.[1] || "";
+  return { city, services, action, form, phone, accent };
 }
-export function signals(html,copy,category){
- const city=html.match(/"addressLocality"\s*:\s*"([A-Za-z .'-]{2,36})"/i)?.[1]?.trim()||""
- const services=(topics[category]||"").split("|").filter(t=>t&&new RegExp("\\b"+t+"\\b","i").test(copy)).slice(0,4)
- const actions=[...html.matchAll(/<(?:a|button)\b[^>]{0,700}>([^<]{2,60})</gi)].slice(0,120).map(m=>m[1].trim())
- const action=actions.find(t=>/^(?:get|request|book|schedule|shop|order|reserve|read|view|contact|call|browse|see|start|buy)\b/i.test(t)&&/^[\w ’'&-]{3,32}$/.test(t))||""
- const form=/<form\b/i.test(html),phone=/href\s*=\s*["']tel:/i.test(html)
- const accent=html.match(/<meta\b[^>]{0,150}name=["']theme-color["'][^>]{0,100}content=["'](#[a-f\d]{6})["']/i)?.[1]||""
- return {city,services,action,form,phone,accent}
+
+// Trust explicit trade names before generic navigation like "shop" or "account".
+export function industry(title, copy) {
+  const direct = [
+    [
+      "garden",
+      /\b(arborists?|tree (?:services?|care|removal)|lawn care|landscap(?:ing|ers?)|horticulture|garden design)\b/i,
+    ],
+    ["detail", /\b((?:car|auto|mobile) detailing|ceramic coating|car wash)\b/i],
+    ["barber", /\b(barber(?:shop)?|hair salon|haircuts?|day spa)\b/i],
+    [
+      "cafe",
+      /\b(coffee|bakery|caf[eé]|pizzeria|pastries|restaurant|bistro|catering)\b/i,
+    ],
+    [
+      "build",
+      /\b(construction|contractors?|roofing|plumb(?:ers?|ing)|hvac|remodeling|renovations?)\b/i,
+    ],
+    ["photo", /\b(photography|photographers?|wedding films?)\b/i],
+    ["journal", /\b(journal|magazine|blog)\b/i],
+  ];
+  const from = (s) => direct.find(([, pattern]) => pattern.test(s))?.[0];
+  return (
+    from(title) ||
+    classify(title) ||
+    from(copy.slice(0, 420)) ||
+    classify(title + " " + copy)
+  );
 }

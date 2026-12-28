@@ -342,7 +342,12 @@ export function ClientPage({ path }: { path: string }) {
                       {d.demo && (
                         <a
                           className="visitB"
-                          href={"/concept/" + encodeURIComponent(d.demo) + "/"}
+                          href={
+                            "/concept/" +
+                            encodeURIComponent(d.demo) +
+                            "/#preview=" +
+                            encodeURIComponent(d.client)
+                          }
                           target="_blank"
                           rel="noreferrer"
                         >
