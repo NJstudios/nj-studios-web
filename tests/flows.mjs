@@ -41,21 +41,23 @@ try {
   }
 
   await open("/offers");
-  await p.getByText("$26 left after the fee").waitFor();
+  await p.getByText("$76.01 less per month").waitFor();
+  await p.getByRole("button", { name: "See plans & sources" }).click();
+  await p.getByText("Wise Guys").waitFor();
+  await p.keyboard.press("Escape");
+  await p.getByRole("button", { name: "Break-even" }).click();
+  await p.getByText("$450.01 left after the fee").waitFor();
   await p.getByRole("button", { name: "One fix" }).click();
   await p.getByText("$401 left after the fee").waitFor();
-  await p.getByText("Compare website prices", { exact: false }).click();
-  await p.getByText("Wise Guys").waitFor();
   await p.getByRole("link", { name: "Start a project" }).click();
-  await p.getByRole("button", { name: "Continue" }).click();
+  await p.getByRole("button", { name: "Customize my preview instead" }).click();
   assert.ok(await p.locator(":invalid").count());
   for (const [field, value] of Object.entries({
-    name: "QA",
     company: "Example",
     email: "test@example.com",
   }))
     await p.locator("[name=" + field + "]").fill(value);
-  await p.getByRole("button", { name: "Continue" }).click();
+  await p.getByRole("button", { name: "Customize my preview instead" }).click();
   await p.getByRole("button", { name: "Improve one thing" }).click();
   await p.getByRole("button", { name: "Review my project" }).click();
   assert.equal(await p.locator("select[name=project]").inputValue(), "0");

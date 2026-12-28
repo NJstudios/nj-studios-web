@@ -1,7 +1,22 @@
-import { commerce } from "../worker/commerce.js";
+import { commerce, slimEvent } from "../worker/commerce.js";
 import { signals } from "../worker/preview.js";
 import test from "node:test";
 import assert from "node:assert/strict";
+test("timestamp-only portal cancellation, reactivation and actual end are distinct", () => {
+  const sub = (fields) => slimEvent({
+    type: "customer.subscription.updated",
+    data: { object: { id: "sub_example", status: "active", ...fields } },
+  });
+  const scheduled = sub({ cancel_at: 1800000000, cancel_at_period_end: false });
+  assert.equal(scheduled.status, "cancellation scheduled");
+  assert.equal(scheduled.cancelAt, 1800000000);
+  assert.equal(sub({ cancel_at_period_end: true }).cancelAtEnd, true);
+  assert.equal(sub({ cancel_at: null, canceled_at: 1700000000 }).status, "active");
+  const ended = sub({ status: "canceled", cancel_at: 1800000000, cancel_at_period_end: true });
+  assert.equal(ended.cancelAtEnd, false);
+  assert.equal(ended.status, "canceled");
+  assert.equal(sub({ status: "past_due", cancel_at: 1800000000 }).status, "past_due");
+});
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { generateKeyPairSync, sign, createHash, createHmac } from "node:crypto";

@@ -52,6 +52,15 @@ export function slimEvent(ev) {
     id = (x) => (typeof x === "string" ? x : x?.id || "");
   const session = type.startsWith("checkout.session.") ? o.id : "";
   const invoice = type.startsWith("invoice.") ? o.id : id(o.invoice);
+  // Portal cancellations may specify a timestamp while the subscription is
+  // still active. canceled_at alone can refer to a past cancellation request.
+  const cancelAt =
+    type.startsWith("customer.subscription.") &&
+    o.status !== "canceled" &&
+    Number.isSafeInteger(o.cancel_at) &&
+    o.cancel_at > 0
+      ? o.cancel_at
+      : null;
   return {
     id: ev.id,
     type,
@@ -79,8 +88,9 @@ export function slimEvent(ev) {
     agreement:
       o.metadata?.agreement ||
       o.parent?.subscription_details?.metadata?.agreement,
-    status: o.payment_status || o.status,
-    cancelAtEnd: !!o.cancel_at_period_end,
+    status: cancelAt && o.status === "active" ? "cancellation scheduled" : o.payment_status || o.status,
+    cancelAt,
+    cancelAtEnd: o.status !== "canceled" && !!o.cancel_at_period_end,
     mode: o.mode,
   };
 }
