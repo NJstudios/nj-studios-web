@@ -12,3 +12,5 @@ export const shares=sqliteTable('shares',{
 export const events=sqliteTable('stripe_events',{
   id:text('id').primaryKey(),payload:text('payload').notNull(),received:integer('received').notNull(),session:text('session').notNull()
 })
+
+export const stripeHooks=sqliteTable("stripe_hooks",{mode:text("mode").primaryKey(),box:text("box").notNull()})

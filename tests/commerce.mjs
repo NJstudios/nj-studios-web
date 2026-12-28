@@ -148,8 +148,112 @@ test("Only selected homepage signals become draft inputs", () => {
   );
 });
 
-test("Prefer customer actions over secondary links",()=>{
- const input='<a>View Career</a><a>Contact us</a><a>Request a quote</a>'
- assert.equal(signals(input,'Tree care','garden').action,'Request a quote')
- assert.equal(signals('<a>View Career</a>','Lawn care','garden').action,'')
-})
+test("Prefer customer actions over secondary links", () => {
+  const input = "<a>View Career</a><a>Contact us</a><a>Request a quote</a>";
+  assert.equal(signals(input, "Tree care", "garden").action, "Request a quote");
+  assert.equal(signals("<a>View Career</a>", "Lawn care", "garden").action, "");
+});
+
+test("One link gates preview, Checkout and handoff on signed approval and exact payment", async () => {
+  const token = "d".repeat(64),
+    id = createHash("sha256").update(token).digest("hex"),
+    session = "cs_test_exampleapproved001";
+  const release = {
+    preview: "https://preview.example.org/",
+    links: [{ label: "Project", url: "https://example.com/hidden" }],
+    customer: "cus_review",
+    session,
+    until: Date.now() + 300000,
+  };
+  const data = {
+    kind: "billing",
+    client: "Demo",
+    release,
+    payUrl: "https://checkout.stripe.com/test",
+    live: false,
+    reference: "BR-3399",
+    amount: 4999,
+    monthly: true,
+  };
+  assert.equal(
+    (await owner({ action: "publish", id, expires: Date.now() + 600000, data }))
+      .status,
+    200,
+  );
+  const get = async (reply) => (await post("share", { token, reply })).json();
+  assert.doesNotMatch(
+    JSON.stringify(await get()),
+    /checkout.stripe|hidden|cus_review|cs_test/,
+  );
+  const approval = await get("approved");
+  assert.ok(approval.payUrl);
+  assert.ok(!approval.links);
+  const send = async (patch) => {
+    const event = {
+      id: crypto.randomUUID(),
+      livemode: false,
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          id: session,
+          customer: "cus_review",
+          metadata: { agreement: "BR-3399" },
+          mode: "subscription",
+          currency: "usd",
+          amount_total: 4999,
+          payment_status: "paid",
+          ...patch,
+        },
+      },
+    };
+    const t = Math.floor(Date.now() / 1000),
+      sig = createHmac("sha256", secret)
+        .update(t + "." + JSON.stringify(event))
+        .digest("hex");
+    assert.equal(
+      (
+        await post("stripe/webhook", event, {
+          "stripe-signature": "t=" + t + ",v1=" + sig,
+        })
+      ).status,
+      200,
+    );
+  };
+  for (const bad of [
+    { payment_status: "unpaid", status: "expired" },
+    { id: "cs_test_other" },
+    { customer: "cus_other" },
+    { metadata: { agreement: "other" } },
+    { payment_status: "unpaid" },
+    { amount_total: 4000 },
+    { currency: "eur" },
+    { mode: "payment" },
+  ]) {
+    await send(bad);
+    assert.ok(!(await get()).links);
+  }
+  await send({});
+  assert.deepEqual((await get()).links, release.links);
+  await owner({ action: "revoke", id });
+  assert.equal((await post("share", { token })).status, 404);
+});
+test("Only owner can bind encrypted signing secret. Cannot replace or echo it", async () => {
+  db.exec(readFileSync("drizzle/0002_project_review.sql", "utf8"));
+  env.BRIM_HOOK_KEK = Buffer.alloc(32, 10).toString("base64");
+  const input = {
+    action: "installHook",
+    mode: "live",
+    value: "whsec_" + "fixtureonly".repeat(3),
+  };
+  assert.equal((await post("desk", input)).status, 403);
+  assert.equal((await owner(input)).status, 200);
+  assert.equal(
+    (await owner({ ...input, value: input.value + "x" })).status,
+    409,
+  );
+  assert.ok(
+    !db.prepare("select box from stripe_hooks").get().box.includes(input.value),
+  );
+  const result = await (await owner({ action: "sync" })).json();
+  assert.ok(result.ready.live && !JSON.stringify(result).includes(input.value));
+});

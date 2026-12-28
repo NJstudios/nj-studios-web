@@ -15,6 +15,13 @@
       "when": 1798425323447,
       "tag": "0001_brim_billing",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798429030002,
+      "tag": "0002_project_review",
+      "breakpoints": true
     }
   ]
 }

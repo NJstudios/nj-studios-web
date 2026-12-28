@@ -55,12 +55,12 @@ export const options = [
   },
   {
     name: "Custom software",
-    short: "Growth",
+    short: "Software",
     price: "From $750",
     period: "custom build",
     cost: 750,
     details:
-      "A CRM built around your clients, pipeline and reporting. Try the Growth demo to choose the views you need.",
+      "From a CRM to a custom app, AWS data pipeline or analytics dashboard. We scope the work and risks with you.",
     terms: "Project and support quoted separately after a walkthrough.",
   },
 ];

@@ -1,0 +1,122 @@
+.releaseB {
+  border: 1px solid #ffffff24;
+  background: #1c1d2b;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: 0 20px 80px #08081555;
+}
+.releaseSteps,
+.releaseSteps span,
+.releaseBody small,
+.releaseTitle a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.releaseSteps {
+  justify-content: center;
+  gap: clamp(16px, 5vw, 78px);
+  padding: 20px;
+  font-size: 14px;
+  color: #abaabc;
+}
+.releaseSteps b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #ffffff36;
+  border-radius: 50%;
+}
+.releaseSteps [data-on="true"] {
+  color: #f3f3fb;
+}
+.releaseSteps [data-on="true"] b {
+  background: #d9d0ff;
+  color: #121327;
+}
+.releaseGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid #ffffff17;
+}
+.releaseTitle,
+.releaseBody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 17px;
+  padding: clamp(23px, 3.4vw, 50px);
+  overflow-wrap: anywhere;
+}
+.releaseTitle {
+  background:
+    linear-gradient(#11142795, #16162960 42%, #10121ff2),
+    url(/horizon.webp) center/cover;
+}
+.brimB .releaseB h1 {
+  font-size: clamp(42px, 4.3vw, 64px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+.brimB .releaseB h2 {
+  font-size: clamp(29px, 3vw, 43px);
+  letter-spacing: -0.05em;
+  line-height: 1.06;
+  margin: 0;
+}
+.brimB .releaseB p {
+  margin: 0;
+  color: #dfdfef;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.brimB .releaseTitle p {
+  color: white;
+}
+.releaseTitle a {
+  width: fit-content;
+}
+.releaseBody small {
+  color: #c4c5da;
+}
+.releaseBody .reviseB {
+  background: none;
+  border: none;
+  color: #ddd6ff;
+  cursor: pointer;
+  padding: 6px;
+}
+.releaseBody .fileB {
+  font-size: 16px;
+}
+.brimB .releaseBody .primeB {
+  margin: 0;
+}
+@media (max-width: 730px) {
+  .releaseGrid {
+    grid-template-columns: 1fr;
+  }
+  .releaseSteps {
+    gap: 12px;
+    padding: 15px 4px;
+    font-size: 12px;
+  }
+  .releaseSteps span {
+    gap: 4px;
+  }
+  .releaseSteps b {
+    width: 19px;
+    height: 19px;
+  }
+  .releaseTitle,
+  .releaseBody {
+    gap: 12px;
+  }
+  .releaseTitle a {
+    padding: 12px;
+    font-size: 14px;
+  }
+}

@@ -379,7 +379,7 @@ function Home() {
             What we offer
           </a>
         </div>
-        <small>Launch · $0 setup · Cancel anytime</small>
+        <small>Free preview · $0 setup on Launch · Cancel anytime</small>
       </div>
       <Gallery />
     </>

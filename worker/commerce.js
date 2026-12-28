@@ -21,9 +21,9 @@ async function verifiedEvent(req, raw, env) {
   const event = JSON.parse(raw);
   const sec =
     event.livemode === true
-      ? env.STRIPE_LIVE_WEBHOOK_SECRET
+      ? await readHook(env, "live")
       : event.livemode === false
-        ? env.STRIPE_TEST_WEBHOOK_SECRET
+        ? await readHook(env, "test")
         : null;
   if (!sec?.startsWith("whsec_")) return null;
   const key = await crypto.subtle.importKey(
@@ -142,6 +142,7 @@ export async function commerce(req, env) {
         ))
       )
         return outB({}, 403);
+      if (input.action === "installHook") return await installHook(env, input);
       if (input.action === "sync") {
         await db
           .prepare(
@@ -168,8 +169,9 @@ export async function commerce(req, env) {
           })),
           answers: answers.results,
           ready: {
-            test: !!env.STRIPE_TEST_WEBHOOK_SECRET?.startsWith("whsec_"),
-            live: !!env.STRIPE_LIVE_WEBHOOK_SECRET?.startsWith("whsec_"),
+            provision: !!env.BRIM_HOOK_KEK,
+            test: (await readHook(env, "test")).startsWith("whsec_"),
+            live: (await readHook(env, "live")).startsWith("whsec_"),
           },
         });
       }
@@ -242,6 +244,7 @@ export async function commerce(req, env) {
       .first();
     if (!row) return outB({}, 404);
     const data = JSON.parse(row.payload);
+    if (data.release) return await projectView(db, row, id, data, input.reply);
     if (input.reply) {
       if (
         data.kind !== "offer" ||
@@ -261,4 +264,134 @@ export async function commerce(req, env) {
   } catch (e) {
     return outB({}, e instanceof SyntaxError ? 400 : 503);
   }
+}
+
+const asB64 = (a) => btoa(String.fromCharCode(...a));
+const hookKey = (env) =>
+  crypto.subtle.importKey("raw", asBytes(env.BRIM_HOOK_KEK), "AES-GCM", false, [
+    "encrypt",
+    "decrypt",
+  ]);
+const hookParams = (iv, mode) => ({
+  name: "AES-GCM",
+  iv,
+  additionalData: encB.encode("brim-hook-v1/" + mode),
+});
+async function readHook(env, mode) {
+  const configured =
+    mode === "live"
+      ? env.STRIPE_LIVE_WEBHOOK_SECRET
+      : env.STRIPE_TEST_WEBHOOK_SECRET;
+  if (configured) return configured;
+  if (!env.BRIM_HOOK_KEK) return "";
+  const row = await env.DB.prepare("SELECT box FROM stripe_hooks WHERE mode=?")
+    .bind(mode)
+    .first();
+  if (!row) return "";
+  const [iv, blob] = row.box.split(".");
+  return new TextDecoder().decode(
+    await crypto.subtle.decrypt(
+      hookParams(asBytes(iv), mode),
+      await hookKey(env),
+      asBytes(blob),
+    ),
+  );
+}
+async function installHook(env, input) {
+  const { mode, value } = input;
+  if (
+    !env.BRIM_HOOK_KEK ||
+    !["test", "live"].includes(mode) ||
+    !/^whsec_[A-Za-z0-9]{12,160}$/.test(value)
+  )
+    return outB({}, 400);
+  const prior = await readHook(env, mode);
+  if (prior) return prior === value ? outB({ installed: true }) : outB({}, 409);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const box =
+    asB64(iv) +
+    "." +
+    asB64(
+      new Uint8Array(
+        await crypto.subtle.encrypt(
+          hookParams(iv, mode),
+          await hookKey(env),
+          encB.encode(value),
+        ),
+      ),
+    );
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO stripe_hooks(mode,box) VALUES(?,?)",
+  )
+    .bind(mode, box)
+    .run();
+  return (await readHook(env, mode)) === value
+    ? outB({ installed: true })
+    : outB({}, 409);
+}
+async function projectView(db, row, id, d, reply) {
+  const { release: r, reference, client, title, amount, monthly, live } = d;
+  let state = row.response;
+  if (reply) {
+    if (!["approved", "changes"].includes(reply) || r.until <= Date.now())
+      return outB({}, 400);
+    const result = await db
+      .prepare(
+        "UPDATE shares SET response=? WHERE id=? AND response='' AND expires>?",
+      )
+      .bind(reply, id, Date.now())
+      .run();
+    if (!result.meta.changes) return outB({}, 409);
+    state = reply;
+  }
+  const basic = {
+    kind: "billing",
+    reference,
+    client,
+    title,
+    amount,
+    monthly,
+    live,
+    preview: r.preview,
+    response: state,
+    expires: row.expires,
+    until: r.until,
+  };
+  if (state !== "approved") return outB(basic);
+  const rows = await db
+    .prepare(
+      "SELECT payload FROM stripe_events WHERE session=? ORDER BY rowid DESC LIMIT 12",
+    )
+    .bind(r.session)
+    .all();
+  const events = rows.results.map((row) => JSON.parse(row.payload));
+  const paid = events.some(
+    (x) =>
+      x.status === "paid" &&
+      x.live === live &&
+      x.session === r.session &&
+      x.customer === r.customer &&
+      x.agreement === reference &&
+      x.currency === "usd" &&
+      x.amount === amount &&
+      x.mode === (monthly ? "subscription" : "payment") &&
+      [
+        "checkout.session.completed",
+        "checkout.session.async_payment_succeeded",
+      ].includes(x.type),
+  );
+  if (paid) return outB({ ...basic, paid: true, links: r.links });
+  const pending = events.some((x) => x.type === "checkout.session.completed");
+  const failed = events.some(
+    (x) => x.type.endsWith("failed") || x.type.endsWith("expired"),
+  );
+  return outB({
+    ...basic,
+    pending,
+    failed,
+    resume: r.session,
+    ...(!failed && !pending && r.until > Date.now()
+      ? { payUrl: d.payUrl }
+      : {}),
+  });
 }

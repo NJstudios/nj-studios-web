@@ -1,3 +1,4 @@
+import { Project } from "./project";
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -75,6 +76,10 @@ type Data = {
   expires: number;
   demo?: string;
   invoice?: boolean;
+  preview?: string;
+  resume?: string;
+  until?: number;
+  pending?: boolean;
 };
 const safe = (s: string) => {
   try {
@@ -107,6 +112,9 @@ export function ClientPage({ path }: { path: string }) {
       example(true);
       load({
         ...samples[kind],
+        ...(kind === "billing" && args.get("review") === "1"
+          ? { preview: "https://madebybrim.com/concept/cafe/" }
+          : {}),
         client: "Cedar Bakehouse",
         reference: "BR-1024",
         kind,
@@ -136,8 +144,18 @@ export function ClientPage({ path }: { path: string }) {
         const d = await r.json();
         if (!active) return;
         if (!success && d.kind !== kind) throw Error();
+        if (success && d.paid && session) {
+          try {
+            const t = sessionStorage.getItem("brim-return-" + session);
+            if (t && /^[a-f0-9]{64}$/.test(t)) {
+              sessionStorage.removeItem("brim-return-" + session);
+              location.replace("/billing/#" + t);
+              return;
+            }
+          } catch {}
+        }
         load(d);
-        if (success && !d.paid && !d.failed && ++tries < 10)
+        if ((success || d.pending) && !d.paid && !d.failed && ++tries < 10)
           timer = window.setTimeout(run, 2400);
       } catch {
         if (active)
@@ -163,6 +181,8 @@ export function ClientPage({ path }: { path: string }) {
           body: JSON.stringify({ token: location.hash.slice(1), reply }),
         });
         if (!r.ok) throw Error();
+        load(await r.json());
+        return;
       }
       load({ ...doc, response: reply });
     } catch {
@@ -205,7 +225,19 @@ export function ClientPage({ path }: { path: string }) {
           Contact Noah <Mail size={15} />
         </a>
       </div>
-      {st ? (
+      {d?.preview && !problem ? (
+        <Project
+          data={{
+            ...d,
+            preview: d.preview,
+            until: d.until || 0,
+            live: !!d.live,
+          }}
+          sample={sample}
+          busy={pending}
+          choose={respond}
+        />
+      ) : st ? (
         <section className="receivedB">
           <div className={"coinB " + (paid ? "paid" : "")}>
             {paid ? (

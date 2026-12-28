@@ -9,7 +9,7 @@ const goals = [
   "Sell online",
   "Improve one thing",
   "Publish my work",
-  "Organize clients",
+  "Build software or data tools",
 ];
 const styles: Record<string, string> = {
   shop: "Online store",
@@ -75,7 +75,6 @@ export function Journey({ params }: { params: URLSearchParams }) {
   const preferred = options.findIndex((o) => o.name === params.get("package")),
     preset = findSite(params.get("style") || "")?.key;
   const [step, go] = useState(0),
-    [name, n] = useState(""),
     [email, e] = useState(""),
     [company, c] = useState(""),
     [website, w] = useState(""),
@@ -213,19 +212,29 @@ export function Journey({ params }: { params: URLSearchParams }) {
     go(j);
   };
   const send = async (ev: React.FormEvent<HTMLFormElement>) => {
+    const shortcut =
+      step === 0 &&
+      (ev.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
+        "quick";
     ev.preventDefault();
-    if (step === 0) {
+    if (step === 0 && !shortcut) {
       if (
-        !name.trim() ||
-        !company.trim() ||
+        (!company.trim() && !url) ||
         !/^\S+@[^@\s]+\.[^@\s]+$/.test(email.trim())
       )
-        return tell("Add your name, business and a complete email.");
+        return tell("Add your email and a business name or website.");
       if (url === null)
         return tell("Use a public website like example.com or leave it blank.");
+      if (!company.trim() && url) c(new URL(url).hostname);
       return next(1);
     }
-    if (step < 3) return;
+    if (shortcut) {
+      if (!/^\S+@[^@\s]+\.[^@\s]+$/.test(email.trim()))
+        return tell("Add an email for your preview.");
+      if (url === null)
+        return tell("Check the website address or leave it blank.");
+    }
+    if (step < 3 && !shortcut) return;
     if (busy) return;
     b(true);
     tell("");
@@ -234,22 +243,27 @@ export function Journey({ params }: { params: URLSearchParams }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: name.trim(),
-          company: company.trim(),
+          name: "Website contact",
+          company:
+            company.trim() ||
+            (url ? new URL(url).hostname : "Business to confirm"),
           email: email.trim(),
           website: url || "",
-          project: o.name,
-          style: site.name + " / " + styles[site.key],
-          budget: o.price + " " + o.period,
+          project: shortcut ? "Preview request" : o.name,
+          style: shortcut
+            ? "Choose for me"
+            : site.name + " / " + styles[site.key],
+          budget: shortcut ? "Confirm scope first" : o.price + " " + o.period,
           timeline: time,
-          notes:
-            "Goal: " +
-            goals[goal] +
-            ". " +
-            (needsDomain && plan > 0 && plan < 4
-              ? "Needs a .com domain. "
-              : "") +
-            notes.trim(),
+          notes: shortcut
+            ? "Quick request. Confirm the scope and preview deadline before starting."
+            : "Goal: " +
+              goals[goal] +
+              ". " +
+              (needsDomain && plan > 0 && plan < 4
+                ? "Needs a .com domain. "
+                : "") +
+              notes.trim(),
           fax: String(new FormData(ev.currentTarget).get("fax") || ""),
         }),
       });
@@ -274,10 +288,11 @@ export function Journey({ params }: { params: URLSearchParams }) {
     return (
       <div className="bodyB thanksB" role="status">
         <Check size={42} />
-        <h1>Thanks, {name.split(" ")[0]}.</h1>
+        <h1>Request received.</h1>
         <p>
-          Noah will confirm the scope and price by email. Nothing has been
-          charged.
+          Noah will email the scope and timing. For eligible Launch sites, we
+          agree on a 48-hour preview window before work starts. No payment
+          today.
         </p>
         <a className="glassB" href="/">
           Back to Brim
@@ -298,24 +313,30 @@ export function Journey({ params }: { params: URLSearchParams }) {
               ev.preventDefault();
           }}
         >
-          <div className="progressB">
-            <button
-              type="button"
-              disabled={!step}
-              onClick={() => next(step - 1)}
-            >
-              <ChevronLeft size={17} /> Back
-            </button>
-            <span>Step {step + 1} of 4</span>
-          </div>
-          <div className="trackB">
-            <i style={{ width: 25 * (step + 1) + "%" }} />
-          </div>
+          {step > 0 && (
+            <>
+              <div className="progressB">
+                <button
+                  type="button"
+                  disabled={!step}
+                  onClick={() => next(step - 1)}
+                >
+                  <ChevronLeft size={17} /> Back
+                </button>
+                <span>
+                  {step === 0 ? "Free preview" : "Step " + (step + 1) + " of 4"}
+                </span>
+              </div>
+              <div className="trackB">
+                <i style={{ width: 25 * (step + 1) + "%" }} />
+              </div>
+            </>
+          )}
           <div key={step} className="sceneB">
             <h1 ref={focus} tabIndex={-1}>
               {
                 [
-                  "Let’s meet.",
+                  "Where should we start?",
                   "What should your site do?",
                   "Make it yours.",
                   "Look good?",
@@ -324,32 +345,8 @@ export function Journey({ params }: { params: URLSearchParams }) {
             </h1>
             {step === 0 && (
               <>
-                <div className="pairB">
-                  <label>
-                    Your name
-                    <input
-                      required
-                      name="name"
-                      autoComplete="name"
-                      maxLength={80}
-                      value={name}
-                      onChange={(ev) => n(ev.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Business
-                    <input
-                      required
-                      name="company"
-                      autoComplete="organization"
-                      maxLength={100}
-                      value={company}
-                      onChange={(ev) => c(ev.target.value)}
-                    />
-                  </label>
-                </div>
                 <label>
-                  Work email
+                  Your email
                   <input
                     type="email"
                     name="email"
@@ -358,6 +355,16 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     value={email}
                     onChange={(ev) => e(ev.target.value)}
                     required
+                  />
+                </label>
+                <label>
+                  Business <span>Optional</span>
+                  <input
+                    name="company"
+                    autoComplete="organization"
+                    maxLength={100}
+                    value={company}
+                    onChange={(ev) => c(ev.target.value)}
                   />
                 </label>
                 <label>
@@ -383,11 +390,25 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   />
                 </label>
                 <small>
-                  Use a site you manage. We’ll check its public homepage.
-                  Contact details stay here until submission.
+                  Only email is required. Add a site you manage for a tailored
+                  draft. Eligible Launch previews take 48 hours from scope
+                  confirmation.
                 </small>
-                <button type="submit" className="primeB">
-                  Continue
+                <label style={{ display: "none" }}>
+                  Leave empty
+                  <input name="fax" autoComplete="off" tabIndex={-1} />
+                </label>
+                <button
+                  className="primeB"
+                  type="submit"
+                  value="quick"
+                  formNoValidate
+                  disabled={busy}
+                >
+                  {busy ? "Sending…" : "Request a free preview"}
+                </button>
+                <button type="submit" className="glassB" disabled={busy}>
+                  Customize my preview instead
                 </button>
               </>
             )}

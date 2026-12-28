@@ -40,7 +40,7 @@ export function Legal({ privacy }: { privacy: boolean }) {
             request into a private business workspace, reply using email
             providers and use your information to prepare a proposal or deliver
             a project. If you pay through Stripe, Stripe processes your billing
-            details and sends us payment status. A request does not sign you up
+            details and sends us payment status. For payment confirmation we may briefly store a reference to your review link in this browser tab. A request does not sign you up
             for a mailing list. We do not sell your details.
           </p>
           <p>
@@ -69,7 +69,10 @@ export function Legal({ privacy }: { privacy: boolean }) {
             site’s content. Third-party sites and trademarks belong to their
             respective owners.
           </p>
-          <h2>Proposals and payment</h2>
+          <h2>Review and launch</h2>
+ <p>For eligible Launch sites we confirm a preview deadline by email. The 48-hour window begins with that confirmation and covers the agreed preview. Publication depends on design approval, payment and any required domain access or provider verification. Custom applications and integrations have separate timelines. Review is free and a request for changes does not authorize payment.</p>
+ <p>We record your review choice. A private review link can unlock prepared project resources after Stripe confirms payment. The agreement identifies what transfers, any third-party licenses and ongoing services. A link alone does not transfer account ownership.</p>
+ <h2>Proposals and payment</h2>
           <p>
             Sending a request is free. It does not create a contract, reserve a
             delivery date or authorize a charge. We confirm compatibility and
