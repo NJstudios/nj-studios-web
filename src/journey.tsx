@@ -65,6 +65,9 @@ function Miniature({ children }: { children: React.ReactNode }) {
   );
 }
 export function Journey({ params }: { params: URLSearchParams }) {
+  // Keep the static form inert until React can capture the first keystroke.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const live = params.get("live") === "1";
   const needsDomain = params.get("domain") === "yes";
   const preferred = options.findIndex((o) => o.name === params.get("package")),
@@ -355,6 +358,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     Your email
                     <input
                       type="email"
+                      disabled={!ready}
                       name="email"
                       autoComplete="email"
                       maxLength={254}
@@ -367,6 +371,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                 <label>
                   Business <span>Optional</span>
                   <input
+                    disabled={!ready}
                     name="company"
                     autoComplete="organization"
                     maxLength={100}
@@ -377,6 +382,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                 <label>
                   Current website <span>Optional</span>
                   <input
+                    disabled={!ready}
                     name="website"
                     inputMode="url"
                     placeholder="example.com"
@@ -404,7 +410,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                       Enter a site you manage. Starting fresh? Just add your
                       business name. Try the design before sharing your email.
                     </small>
-                    <button type="submit" className="primeB">
+                    <button type="submit" className="primeB" disabled={!ready}>
                       Build my preview
                     </button>
                     <a href="/start/" className="emailB">
@@ -427,11 +433,15 @@ export function Journey({ params }: { params: URLSearchParams }) {
                       type="submit"
                       value="quick"
                       formNoValidate
-                      disabled={busy}
+                      disabled={!ready || busy}
                     >
                       {busy ? "Sending…" : "Request a free preview"}
                     </button>
-                    <button type="submit" className="glassB" disabled={busy}>
+                    <button
+                      type="submit"
+                      className="glassB"
+                      disabled={!ready || busy}
+                    >
                       Customize my preview instead
                     </button>
                   </>
@@ -588,6 +598,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     Your email
                     <input
                       type="email"
+                      disabled={!ready}
                       name="email"
                       required
                       maxLength={254}
@@ -603,7 +614,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   charge today.
                 </small>
                 <input type="hidden" name="fax" value="" />
-                <button className="primeB" disabled={busy}>
+                <button className="primeB" disabled={!ready || busy}>
                   {busy ? "Sending…" : "Request my proposal"}
                 </button>
               </>
