@@ -48,7 +48,7 @@ try {
   await p.getByRole("button", { name: "Break-even" }).click();
   await p.getByText("$450.01 left after the fee").waitFor();
   await p.getByRole("button", { name: "One fix" }).click();
-  await p.getByText("$401 left after the fee").waitFor();
+  await p.getByText("$480.01 left after the fee").waitFor();
   await p.getByRole("link", { name: "Start a project" }).click();
   await p.getByRole("button", { name: "Customize my preview instead" }).click();
   assert.ok(await p.locator(":invalid").count());

@@ -83,7 +83,7 @@ export function Legal({ privacy }: { privacy: boolean }) {
           </p>
           <h2>Changes and cancellation</h2>
           <p>
-            The $99 fix covers one agreed change and one revision. Launch costs
+            The $19.99 fix covers one agreed change and one revision. Launch costs
             $49.99 monthly with no setup fee or minimum term. Billing starts at
             publication after written approval. Cancel by email before the next
             payment. Hosting and edits end at the end of the paid month. No

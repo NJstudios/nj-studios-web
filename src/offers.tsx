@@ -13,11 +13,11 @@ export const options = [
   {
     name: "Single website fix",
     short: "One fix",
-    price: "$99",
+    price: "$19.99",
     period: "once",
-    cost: 99,
+    cost: 19.99,
     details:
-      "One change to your existing site, one revision and a phone and desktop check. We confirm compatibility first.",
+      "One small update to an existing page or form, one revision and a phone and desktop check. We confirm compatibility first.",
     terms: "One payment. Keep your current hosting.",
   },
   {
