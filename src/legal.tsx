@@ -31,6 +31,7 @@ export function Legal({ privacy }: { privacy: boolean }) {
             authorized site. A screenshot you select for comparison stays in
             your browser. It is not sent with your proposal.
           </p>
+          <p>Apply with AI runs on your device. If browser AI is unavailable, you can choose to download Qwen2.5 0.5B Instruct from Hugging Face. The download provider sees network information such as your IP address. Your prompts are processed locally. Your browser may cache the model until you clear site data. Check generated copy for accuracy before submission.</p>
           <h2>Private project links</h2>
           <p>Anyone with an active link can view the proposal, billing details or handoff and may respond to an offer. Keep links private. We store project details, links, replies and payment references for service and recordkeeping. Contact Noah to disable a link. Access to files on other services follows their own sharing settings. Offer responses request a follow-up and do not create a contract.</p>
           <h2>When you send a request</h2>

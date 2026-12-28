@@ -340,3 +340,107 @@
     max-width: 100%;
   }
 }
+
+.draftB[data-paper] {
+  background: var(--paper);
+  color: #fff;
+}
+.draftB[data-paper="light"] {
+  color: #191a1b;
+}
+.draftB[data-paper] :is(header, .draftList button) {
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.draftB[data-paper] .draftList button[aria-pressed="true"] {
+  border-color: currentColor;
+}
+.draftB[data-paper][data-layout="Bold"]:before {
+  background:
+    linear-gradient(90deg, var(--paper) 39%, transparent 85%),
+    linear-gradient(
+      var(--paper),
+      transparent 25%,
+      transparent 70%,
+      var(--paper)
+    );
+}
+.draftB[data-paper][data-layout="Full photo"]:before {
+  background:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--paper) 87%, transparent),
+      color-mix(in srgb, var(--paper) 40%, transparent)
+    ),
+    linear-gradient(
+      var(--paper),
+      transparent 34%,
+      transparent 60%,
+      var(--paper)
+    );
+}
+.draftB[data-paper][data-photo="none"]:before {
+  background: linear-gradient(
+    130deg,
+    transparent 55%,
+    color-mix(in srgb, var(--accent) 20%, transparent)
+  );
+}
+.draftB[data-font="serif"] .draftCopyB h1 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.052em;
+}
+.draftB[data-font="mono"] .draftCopyB h1 {
+  font-family: "Space Mono", monospace;
+  font-size: clamp(32px, 5.3vw, 72px);
+  letter-spacing: -0.055em;
+}
+.draftB[data-font="sans"] .draftCopyB h1 {
+  font-family: "DM Sans Variable", sans-serif;
+  font-weight: 750;
+}
+.draftB .sublineB {
+  margin: 15px 0 0;
+  max-width: 46%;
+  font-size: clamp(17px, 1.8vw, 26px);
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+}
+.draftB[data-copy="center"] .draftCopyB {
+  text-align: center;
+}
+.draftB[data-copy="right"] .draftCopyB {
+  text-align: right;
+}
+.draftB[data-copy="center"] .draftCopyB :is(h1, p) {
+  margin-inline: auto;
+}
+.draftB[data-copy="right"] .draftCopyB :is(h1, p) {
+  margin-left: auto;
+}
+@media (min-width: 721px) {
+  .draftB:not([data-photo="none"]):is(
+      [data-layout="Editorial"],
+      [data-layout="Bold"]
+    ):is([data-copy="right"], [data-copy="center"])
+    .draftCopyB {
+    width: 53%;
+  }
+  .draftB:not([data-photo="none"]):is(
+      [data-layout="Editorial"],
+      [data-layout="Bold"]
+    ):is([data-copy="right"], [data-copy="center"])
+    .draftCopyB
+    :is(h1, p) {
+    max-width: 100%;
+  }
+  .draftB:has(.sublineB) .draftCopyB h1 {
+    font-size: clamp(40px, 5.25vw, 80px);
+    line-height: 1;
+  }
+}
+@media (max-width: 720px) {
+  .draftB .sublineB {
+    max-width: 100%;
+  }
+}

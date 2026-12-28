@@ -3,6 +3,10 @@ import { useEffect, useRef } from "react";
 import type { Site } from "./catalog";
 export type Edits = Partial<
   Record<
+    | "subtitle"
+    | "alignment"
+    | "font"
+    | "background"
     | "layout"
     | "accent"
     | "headline"
@@ -33,6 +37,14 @@ export type Findings = {
   number?: string;
 };
 const colors: Record<string, string> = {
+  lime: "#c2fa38",
+  emerald: "#088762",
+  cyan: "#00cddd",
+  burgundy: "#8a2443",
+  coral: "#ff795e",
+  lavender: "#bda7ff",
+  mint: "#86e6bd",
+  turquoise: "#29cbb1",
   blue: "#408aff",
   green: "#68cd90",
   red: "#ee4545",
@@ -104,7 +116,7 @@ export function compose(
         : "Full photo");
   if (inferred && !edits.layout) changes.push(layout);
   const color = words.match(
-    /#[a-f0-9]{6}\b|\b(?:blue|green|red|gold|yellow|orange|purple|pink|navy|black|white|teal)\b/i,
+    /#[a-f0-9]{6}\b|\b(?:lime|emerald|cyan|burgundy|coral|lavender|mint|turquoise|blue|green|red|gold|yellow|orange|purple|pink|navy|black|white|teal)\b/i,
   )?.[0];
   const accent =
     edits.accent ||
@@ -184,7 +196,17 @@ export function compose(
         .join(" · "),
     );
 
+  const {
+    subtitle = "",
+    alignment = "left",
+    font = "auto",
+    background = "auto",
+  } = edits;
   const data = {
+    subtitle,
+    alignment,
+    font,
+    background,
     preview: edits.brand?.trim() || brand,
     layout,
     accent,
@@ -213,6 +235,10 @@ export function compose(
       ? "Hide buttons"
       : [secondary, position, size, shape].filter(Boolean).join(" / "),
     city,
+    subtitle,
+    alignment,
+    font,
+    background,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -350,6 +376,47 @@ export function Tuner({
               value={edits.headline ?? data.headline}
               onChange={(e) => update({ headline: e.target.value })}
             />
+          </label>
+          <label className="wideB">
+            Supporting line
+            <input
+              maxLength={115}
+              value={data.subtitle}
+              placeholder="Optional"
+              onChange={(e) => update({ subtitle: e.target.value })}
+            />
+          </label>
+          <label>
+            Headline font
+            <select
+              value={data.font}
+              onChange={(e) => update({ font: e.target.value })}
+            >
+              {["auto", "sans", "serif", "mono"].map((k) => (
+                <option key={k}>{k}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Background
+            <select
+              value={data.background}
+              onChange={(e) => update({ background: e.target.value })}
+            >
+              {[
+                "auto",
+                "midnight",
+                "ink",
+                "wine",
+                "forest",
+                "ivory",
+                "sand",
+                "sky",
+                "blush",
+              ].map((k) => (
+                <option key={k}>{k}</option>
+              ))}
+            </select>
           </label>
           <label className="wideB">
             Services or products · up to four

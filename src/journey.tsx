@@ -1,3 +1,4 @@
+import { DesignAssistant } from "./DesignAssistant";
 import { columns, rows, feedback } from "./feedback";
 import { compose, DraftFrame, Tuner, type Edits, type Findings } from "./tune";
 import { useState, useRef, useEffect } from "react";
@@ -556,7 +557,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   </div>
                 </div>
                 <label>
-                  What would you change? <span>Live edits</span>
+                  What would you change? <span>Instant edits + AI</span>
                   <textarea
                     rows={2}
                     placeholder={
@@ -573,6 +574,17 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     }}
                   />
                 </label>
+                <DesignAssistant
+                  text={notes}
+                  data={data}
+                  edits={edits}
+                  apply={(result) => {
+                    edit(result);
+                    show(false);
+                    place(false);
+                    setPlaced(false);
+                  }}
+                />
                 <div className="liveHelpB" role="status">
                   {picking ? (
                     <button
@@ -593,10 +605,10 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     changes.length ? (
                       "Preview · " + changes.join(" · ")
                     ) : (
-                      "Saved as a note for Noah. Try “Move buttons to top right” for a live edit."
+                      "Saved as a note for Noah. Try AI for a new design or headline."
                     )
                   ) : (
-                    "Try “Two buttons at the top right” or “Hide the photo”."
+                    "Try “Give it a magazine feel” or “Two buttons at the top right”."
                   )}
                 </div>
                 <button

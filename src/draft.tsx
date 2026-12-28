@@ -93,6 +93,18 @@ export default function Draft({
       (v, n, i) => v + n * parseInt(tone.slice(1 + 2 * i, 3 + 2 * i), 16),
       0,
     ) > 148;
+  const palettes: Record<string, string> = {
+    midnight: "#101931",
+    forest: "#0b352b",
+    wine: "#421726",
+    ink: "#131419",
+    ivory: "#faf6eb",
+    sand: "#e6d7c1",
+    sky: "#dcecff",
+    blush: "#f6e4e3",
+  };
+  const bg = live?.get("background") || "auto";
+  const light = ["ivory", "sand", "sky", "blush"].includes(bg);
   if (tour)
     return (
       <>
@@ -112,9 +124,15 @@ export default function Draft({
     <div
       className={"draftB " + s.key}
       data-layout={layout}
+      data-paper={
+        Object.hasOwn(palettes, bg) ? (light ? "light" : "dark") : undefined
+      }
+      data-font={live?.get("font")}
+      data-copy={live?.get("alignment")}
       data-photo={live?.get("media")}
       style={
         {
+          "--paper": palettes[bg],
           "--accent": tone,
           "--ink": bright ? "#121211" : "#fff",
         } as CSSProperties
@@ -162,6 +180,9 @@ export default function Draft({
           >
             {heading}
           </h1>
+          {!index && live?.get("subtitle") && (
+            <p className="sublineB">{live.get("subtitle")}</p>
+          )}
         </div>
         {links.length > 0 && (
           <div
