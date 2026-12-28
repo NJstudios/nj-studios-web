@@ -1,3 +1,4 @@
+import { compose, DraftFrame, Tuner, type Edits, type Findings } from "./tune";
 import { useState, useRef, useEffect } from "react";
 import { Check, ChevronLeft, ExternalLink, ChevronDown } from "lucide-react";
 import { sites, findSite } from "./catalog";
@@ -40,14 +41,7 @@ const normalize = (s: string) => {
   }
 };
 type Scan = {
-  insights?: {
-    services: string[];
-    city: string;
-    action: string;
-    accent: string;
-    form: boolean;
-    phone: boolean;
-  };
+  insights?: Findings;
   url: string;
   title: string;
   category: string;
@@ -71,9 +65,12 @@ function Miniature({ children }: { children: React.ReactNode }) {
   );
 }
 export function Journey({ params }: { params: URLSearchParams }) {
+  const live = params.get("live") === "1";
   const needsDomain = params.get("domain") === "yes";
   const preferred = options.findIndex((o) => o.name === params.get("package")),
     preset = findSite(params.get("style") || "")?.key;
+  const [edits, edit] = useState<Edits>({}),
+    [ignoreHints, ignore] = useState(false);
   const [step, go] = useState(0),
     [reference, setReference] = useState(""),
     [email, e] = useState(""),
@@ -178,6 +175,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
             : "";
   const formStyle =
     (manual.current && style) ||
+    (scan?.insights?.services.length && scan.category) ||
     (goal === 1 && ["garden", "build", "photo", "cafe"].includes(style)
       ? style
       : "") ||
@@ -187,27 +185,22 @@ export function Journey({ params }: { params: URLSearchParams }) {
     (goal === -1 ? "photo" : "build");
   const site = findSite(formStyle)!,
     o = options[plan] || options[1];
-  const demo =
-    "/concept/" +
-    site.key +
-    "/#preview=" +
-    encodeURIComponent(
-      (company.trim() || scan?.title.split(/[|–—]/)[0] || site.name).slice(
-        0,
-        60,
-      ),
-    ) +
-    "&" +
-    new URLSearchParams({
-      city: scan?.insights?.city || "",
-      accent: scan?.insights?.accent || "",
-      action: scan?.category === site.key ? scan?.insights?.action || "" : "",
-      topics:
-        scan?.category === site.key
-          ? scan?.insights?.services.join("|") || ""
-          : "",
-      goal: String(goal),
-    }).toString();
+  const source =
+    scan?.insights && (!scan.category || scan.category === site.key)
+      ? scan.insights
+      : undefined;
+  const brand =
+    company.trim() ||
+    scan?.insights?.brand ||
+    (url ? new URL(url).hostname : site.name);
+  const { data, brief, changes } = compose(
+    site,
+    brand,
+    goal,
+    source,
+    ignoreHints ? "" : notes,
+    edits,
+  );
   const next = (j: number) => {
     tell("");
     go(j);
@@ -221,12 +214,16 @@ export function Journey({ params }: { params: URLSearchParams }) {
     if (step === 0 && !shortcut) {
       if (
         (!company.trim() && !url) ||
-        !/^\S+@[^@\s]+\.[^@\s]+$/.test(email.trim())
+        (!live && !/^\S+@[^@\s]+\.[^@\s]+$/.test(email.trim()))
       )
-        return tell("Add your email and a business name or website.");
+        return tell(
+          live
+            ? "Add a website or business name."
+            : "Add your email and a business name or website.",
+        );
       if (url === null)
         return tell("Use a public website like example.com or leave it blank.");
-      if (!company.trim() && url) c(new URL(url).hostname);
+
       return next(1);
     }
     if (shortcut) {
@@ -236,6 +233,8 @@ export function Journey({ params }: { params: URLSearchParams }) {
         return tell("Check the website address or leave it blank.");
     }
     if (step < 3 && !shortcut) return;
+    if (!/^\S+@[^@\s]+\.[^@\s]+$/.test(email.trim()))
+      return tell("Enter your email to request a proposal.");
     if (busy) return;
     b(true);
     tell("");
@@ -245,9 +244,10 @@ export function Journey({ params }: { params: URLSearchParams }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: "Website contact",
-          company:
-            company.trim() ||
-            (url ? new URL(url).hostname : "Business to confirm"),
+          company: shortcut
+            ? company.trim() ||
+              (url ? new URL(url).hostname : "Business to confirm")
+            : data.preview,
           email: email.trim(),
           website: url || "",
           project: shortcut ? "Preview request" : o.name,
@@ -264,7 +264,9 @@ export function Journey({ params }: { params: URLSearchParams }) {
               (needsDomain && plan > 0 && plan < 4
                 ? "Needs a .com domain. "
                 : "") +
-              notes.trim(),
+              notes.trim() +
+              "\nDesign: " +
+              brief,
           fax: String(new FormData(ev.currentTarget).get("fax") || ""),
         }),
       });
@@ -339,7 +341,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
             <h1 ref={focus} tabIndex={-1}>
               {
                 [
-                  "Where should we start?",
+                  live ? "See your redesign." : "Where should we start?",
                   "What should your site do?",
                   "Make it yours.",
                   "Look good?",
@@ -348,18 +350,20 @@ export function Journey({ params }: { params: URLSearchParams }) {
             </h1>
             {step === 0 && (
               <>
-                <label>
-                  Your email
-                  <input
-                    type="email"
-                    name="email"
-                    autoComplete="email"
-                    maxLength={254}
-                    value={email}
-                    onChange={(ev) => e(ev.target.value)}
-                    required
-                  />
-                </label>
+                {!live && (
+                  <label>
+                    Your email
+                    <input
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      maxLength={254}
+                      value={email}
+                      onChange={(ev) => e(ev.target.value)}
+                      required
+                    />
+                  </label>
+                )}
                 <label>
                   Business <span>Optional</span>
                   <input
@@ -380,6 +384,8 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     value={website}
                     onChange={(ev) => {
                       w(ev.target.value);
+                      edit({});
+                      ignore(false);
                       last.current = "";
                       save(undefined);
                       show(false);
@@ -392,27 +398,44 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     }}
                   />
                 </label>
-                <small>
-                  Only email is required. Add a site you manage for a tailored
-                  draft. Eligible Launch previews take 48 hours from scope
-                  confirmation.
-                </small>
-                <label style={{ display: "none" }}>
-                  Leave empty
-                  <input name="fax" autoComplete="off" tabIndex={-1} />
-                </label>
-                <button
-                  className="primeB"
-                  type="submit"
-                  value="quick"
-                  formNoValidate
-                  disabled={busy}
-                >
-                  {busy ? "Sending…" : "Request a free preview"}
-                </button>
-                <button type="submit" className="glassB" disabled={busy}>
-                  Customize my preview instead
-                </button>
+                {live ? (
+                  <>
+                    <small>
+                      Enter a site you manage. Starting fresh? Just add your
+                      business name. Try the design before sharing your email.
+                    </small>
+                    <button type="submit" className="primeB">
+                      Build my preview
+                    </button>
+                    <a href="/start/" className="emailB">
+                      Prefer to leave your email for Noah?
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <small>
+                      Only email is required. Add a site you manage for a
+                      tailored draft. Eligible Launch previews take 48 hours
+                      from scope confirmation.
+                    </small>
+                    <label style={{ display: "none" }}>
+                      Leave empty
+                      <input name="fax" autoComplete="off" tabIndex={-1} />
+                    </label>
+                    <button
+                      className="primeB"
+                      type="submit"
+                      value="quick"
+                      formNoValidate
+                      disabled={busy}
+                    >
+                      {busy ? "Sending…" : "Request a free preview"}
+                    </button>
+                    <button type="submit" className="glassB" disabled={busy}>
+                      Customize my preview instead
+                    </button>
+                  </>
+                )}
               </>
             )}
             {step === 1 && (
@@ -457,6 +480,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                       onChange={(ev) => {
                         manual.current = true;
                         s(ev.target.value);
+                        edit({});
                         show(false);
                       }}
                     >
@@ -485,17 +509,23 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   </div>
                 </div>
                 <label>
-                  What’s missing today? <span>Optional</span>
+                  What would you change? <span>Live feedback</span>
                   <textarea
                     rows={2}
                     placeholder={
-                      goal === 2
-                        ? "I need online pickup."
-                        : "I miss calls after hours."
+                      source?.services[1]
+                        ? "Try “Lead with " +
+                          source.services[1] +
+                          ", bold, more calls”"
+                        : "Try “More bookings, blue, editorial”"
                     }
                     value={notes}
                     maxLength={1000}
-                    onChange={(ev) => note(ev.target.value)}
+                    onChange={(ev) => {
+                      note(ev.target.value);
+                      ignore(false);
+                      show(false);
+                    }}
                   />
                 </label>
                 <button
@@ -510,9 +540,10 @@ export function Journey({ params }: { params: URLSearchParams }) {
             {step === 3 && (
               <>
                 <p>
-                  {company} · {goals[goal]} · {time}
+                  {data.preview} · {goals[goal]} · {time}
                   <small>
-                    {site.name} · {url ? new URL(url).hostname : "New site"}
+                    {data.layout} · {data.action} ·{" "}
+                    {url ? new URL(url).hostname : "New site"}
                   </small>
                   {notes.trim() && (
                     <small className="briefNotes">{notes}</small>
@@ -552,9 +583,24 @@ export function Journey({ params }: { params: URLSearchParams }) {
                       : "Optional .com about $12/year.")}{" "}
                   Paid tools extra.
                 </small>
+                {live && (
+                  <label>
+                    Your email
+                    <input
+                      type="email"
+                      name="email"
+                      required
+                      maxLength={254}
+                      value={email}
+                      autoComplete="email"
+                      onChange={(ev) => e(ev.target.value)}
+                    />
+                  </label>
+                )}
                 <small>
-                  Noah will reply to {email} with scope and next steps. Approve
-                  the agreement before payment. No charge today.
+                  Noah will reply {live ? "by email" : "to " + email} with scope
+                  and next steps. Approve the agreement before payment. No
+                  charge today.
                 </small>
                 <input type="hidden" name="fax" value="" />
                 <button className="primeB" disabled={busy}>
@@ -616,13 +662,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   </p>
                 )
               ) : (
-                <iframe
-                  scrolling="no"
-                  key={demo}
-                  title="Personalized design concept"
-                  tabIndex={-1}
-                  src={demo}
-                />
+                <DraftFrame site={site} data={data} />
               )}
             </Miniature>
             {view ? (
@@ -668,29 +708,30 @@ export function Journey({ params }: { params: URLSearchParams }) {
                 <button type="button" onClick={() => expand(true)}>
                   Explore preview <ExternalLink size={16} />
                 </button>
+                {step === 2 && (
+                  <Tuner
+                    data={data}
+                    info={source}
+                    edits={edits}
+                    update={(patch) => edit({ ...edits, ...patch })}
+                    reset={() => {
+                      edit({});
+                      ignore(true);
+                    }}
+                  />
+                )}
                 <small aria-live="polite">
-                  {manual.current
-                    ? "Selected style: " + site.name + ". "
-                    : scan?.category && site.key === scan.category
-                      ? "Homepage match: " + styles[scan.category] + ". "
+                  {step === 2 && notes.trim()
+                    ? changes.length
+                      ? "Applied · " + changes.join(" · ")
+                      : "Notes included for Noah. Use the controls for exact edits."
+                    : source?.services.length
+                      ? "From your homepage · " + source.services.join(" / ")
                       : scan
-                        ? "Based on your goal. "
-                        : state + " "}
-                  {scan?.insights &&
-                    (scan.insights.services.length && scan.category === site.key
-                      ? "Featuring " +
-                        scan.insights.services.slice(0, 2).join(" and ") +
-                        ". "
-                      : "")}
-                  {scan?.insights &&
-                    (scan.insights.action && scan.category === site.key
-                      ? "We brought “" + scan.insights.action + "” forward. "
-                      : scan.insights.phone && !scan.insights.form
-                        ? "Added a way to inquire after hours. "
-                        : "One clear next step up front. ")}
-                  {goal === 2
-                    ? "Sample products. Hosted checkout included in Store. Processing fees extra."
-                    : "Sample content. Custom tools cost extra."}
+                        ? "Sample layout · Choose a direction or edit the text."
+                        : state ||
+                          "Sample design · Try a layout or edit the text."}
+                  {goal === 2 && " Sample products. Processing fees extra."}
                 </small>
               </>
             )}
@@ -700,7 +741,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
       {expanded && (
         <Dialog close={() => expand(false)}>
           <div className="lookB">Design concept</div>
-          <iframe title="Explore sample website" src={demo} />
+          <DraftFrame site={site} data={data} expanded />
         </Dialog>
       )}
     </div>

@@ -372,8 +372,8 @@ function Home() {
         <h1>Your future is online.</h1>
         <p>Custom websites from $49.99 a month.</p>
         <div className="duoB">
-          <a href="/start/" className="primeB">
-            Start a project
+          <a href="/start/?live=1" className="primeB">
+            Preview my website
           </a>
           <a href="/offers/" className="glassB">
             What we offer

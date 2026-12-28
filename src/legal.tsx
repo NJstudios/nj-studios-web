@@ -21,7 +21,7 @@ export function Legal({ privacy }: { privacy: boolean }) {
             When you continue with a website, we send its domain to our server,
             check public DNS through Cloudflare and request the public homepage.
             A small automated classifier uses an excerpt of its text to suggest
-            a design category, service names, a city, brand color and a primary action for a sample layout. You can change it. Brim does not save the fetched
+            a category, business name, headline, services, city, phone, color and button. The draft may load a photo directly from that site in your browser. Feedback changes the design locally. Submitting a custom request includes your notes and selected design details. Brim does not save the fetched
             HTML to the inquiry database or use it to train the model.
           </p>
           <p>

@@ -773,3 +773,21 @@ html:has(dialog[open]) {
 .brimB .frameB:has(iframe) {
   pointer-events: none;
 }
+
+.brimB .tuneB{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;font-size:.9rem;text-align:left}
+.tuneB .modesB{display:flex;align-items:center;background:#100f1daa;padding:4px;border:1px solid #ffffff26;border-radius:14px;gap:3px;grid-column:1/-1}
+.brimB .tuneB .modesB button{font-size:.93rem;flex:1;padding:8px 2px;border-radius:10px;color:#dad9e9}
+.brimB .tuneB .modesB button[aria-pressed=true]{background:#403b5e;color:white}
+.tuneB .modesB label{border-radius:50%;border:2px solid #ffffffad;display:block;overflow:hidden;margin-inline:7px;width:28px;height:28px}
+.tuneB .modesB label:focus-within{outline:2px solid white;outline-offset:2px}
+.tuneB input[type=color]{width:100%;height:100%;opacity:0;cursor:pointer}
+.tuneB summary{display:list-item;cursor:pointer;color:#dfdbff;padding:0;font-size:.92rem;letter-spacing:0;width:fit-content}
+.brimB .tuneB .resetB{font-size:.83rem;color:#c8c4de;grid-area:2/2;align-self:start;z-index:1}
+.tuneB details{grid-area:2/1/3/3}
+.tuneB .editB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:12px}
+.tuneB .editB label{color:#ccc9de;font-size:.8rem}
+.tuneB .wideB{grid-column:1/-1}
+.brimB .tuneB .editB :is(input,select){display:block;margin-top:4px;padding:8px 10px;background:#141422;border:1px solid #ffffff38;border-radius:9px;color:white;width:100%;font:inherit;font-size:.94rem}
+.brimB .compareB small{display:block;line-height:1.38}
+@media(max-width:450px){.brimB .tuneB .modesB button{font-size:.82rem}.brimB .tuneB .editB :is(input,select){font-size:16px}.tuneB .modesB label{margin:0 4px}}
+

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowUpRight, ArrowRight, Check, Menu } from "lucide-react";
 import { type Site, photo } from "./catalog";
 import { Concept, Dialog } from "./concept";
@@ -14,12 +14,42 @@ const heads: Record<string, string> = {
   journal: "Worth the read.",
 };
 export default function Draft({
-  site: s,
-  params: p,
+  site: base,
+  params: initial,
 }: {
   site: Site;
   params: URLSearchParams;
 }) {
+  const [live, setLive] = useState<URLSearchParams>();
+  useEffect(() => {
+    if (window.parent === window) return;
+    const receive = (e: MessageEvent) => {
+      if (
+        e.origin !== location.origin ||
+        e.source !== window.parent ||
+        e.data?.type !== "brim-design" ||
+        typeof e.data.encoded !== "string" ||
+        e.data.encoded.length > 6000
+      )
+        return;
+      setLive(new URLSearchParams(e.data.encoded));
+      pick(0);
+      toggle(false);
+      view(false);
+    };
+    window.addEventListener("message", receive);
+    window.parent.postMessage("brim-ready", location.origin);
+    return () => window.removeEventListener("message", receive);
+  }, []);
+  const p = live || initial,
+    s = { ...base, name: live?.get("preview")?.slice(0, 60) || base.name };
+  const [broken, fail] = useState("");
+  const image = live?.get("image") || "";
+  const useImage = image.startsWith("https://") && image !== broken;
+  const phone = live
+    ?.get("number")
+    ?.replace(/^\+?1?(\d{3})(\d{3})(\d{4})$/, "($1) $2-$3");
+  const layout = live?.get("layout") || "Full photo";
   const [index, pick] = useState(0),
     [open, toggle] = useState(false),
     [tour, view] = useState(false),
@@ -45,9 +75,12 @@ export default function Draft({
       } as Record<string, string>
     )[p.get("goal") || ""] ||
     s.cta;
-  const heading = parts.length
-    ? parts[index] + (city ? " in " + city : "") + "."
-    : heads[s.key] || s.title;
+  const heading =
+    !index && live?.get("headline")
+      ? live.get("headline")!.slice(0, 92)
+      : parts.length
+        ? parts[index] + (city ? " in " + city : "") + "."
+        : heads[s.key] || s.title;
   const tone = /^#[a-f0-9]{6}$/i.test(accent) ? accent : s.accent;
   const bright =
     [0.299, 0.587, 0.114].reduce(
@@ -72,6 +105,7 @@ export default function Draft({
   return (
     <div
       className={"draftB " + s.key}
+      data-layout={layout}
       style={
         {
           "--accent": tone,
@@ -80,12 +114,24 @@ export default function Draft({
       }
     >
       <img
-        key={index}
-        src={photo(index ? s.gallery[(index - 1) % s.gallery.length] : s.photo)}
+        referrerPolicy="no-referrer"
+        onError={() => {
+          if (useImage) fail(image);
+        }}
+        src={
+          useImage
+            ? image
+            : photo(
+                index && !parts.length
+                  ? s.gallery[(index - 1) % s.gallery.length]
+                  : s.photo,
+              )
+        }
         alt=""
       />
       <header>
         <b>{s.name}</b>
+        {phone && <span className="phoneB">{phone}</span>}
         <button onClick={() => view(true)}>
           Explore sample site <Menu size={19} />
         </button>
@@ -96,7 +142,12 @@ export default function Draft({
         </small>
         <h1
           style={{
-            fontSize: heading.length > 32 ? "clamp(42px,6vw,90px)" : undefined,
+            fontSize:
+              heading.length > 62
+                ? "clamp(30px,4.3vw,66px)"
+                : heading.length > 32
+                  ? "clamp(36px,5.4vw,84px)"
+                  : undefined,
           }}
         >
           {heading}
@@ -111,12 +162,13 @@ export default function Draft({
             }
           }}
         >
-          {action} <ArrowUpRight />
+          {action} {phone && /^call/i.test(action) ? phone : null}{" "}
+          <ArrowUpRight />
         </button>
       </section>
       <div className="draftList">
         {choices.map((v, i) => (
-          <button key={v} aria-pressed={i === index} onClick={() => pick(i)}>
+          <button key={i} aria-pressed={i === index} onClick={() => pick(i)}>
             <small>0{i + 1}</small>
             {v}
             <ArrowRight size={18} />

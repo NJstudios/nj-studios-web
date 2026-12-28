@@ -56,6 +56,7 @@ test("Read only a public homepage and respect framing policy", async () => {
     insights: {
       city: "",
       services: ["Lunch"],
+      brand: "Willow Cafe Bakery",
       action: "",
       form: false,
       phone: false,

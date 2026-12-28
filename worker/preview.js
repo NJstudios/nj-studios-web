@@ -174,12 +174,30 @@ export async function inspectSite(req, send = fetch) {
         !/frame-ancestors/i.test(
           r.headers.get("content-security-policy") || "",
         );
-      const category = industry(title, copy);
+      const identity = brandSignals(html, current);
+      const category = industry(
+        title,
+        copy,
+        identity.heading + " " + identity.description,
+      );
+      const insights = signals(html, copy, category);
+      if (identity.brand) insights.brand = identity.brand;
+      if (identity.heading) insights.heading = identity.heading;
+      if (identity.image) insights.image = identity.image;
+      if (identity.phone) insights.number = identity.phone;
+      if (!insights.accent && identity.color) insights.accent = identity.color;
+      if (!insights.services.length && category)
+        insights.services = signals(
+          html,
+          identity.description,
+          category,
+        ).services;
+      if (!insights.city) insights.city = identity.city;
       return res({
         url: current,
         title,
         category,
-        insights: signals(html, copy, category),
+        insights,
         embeddable,
       });
     }
@@ -256,7 +274,7 @@ const topics = {
   garden:
     "Tree services|Tree service|Tree care|Tree removal|Hardscaping|Lawn care|Irrigation|Landscape design|Maintenance|Planting|Mowing|Pruning|Drainage|Sod|Landscaping",
   build:
-    "Roofing|Painting|Kitchen remodeling|Remodeling|HVAC|Construction|Plumbing|Flooring|Electrical|Renovations|Repairs|Installation",
+    "Paving|Grading|Asphalt milling|Trucking|Sealcoating|Excavation|Concrete|Roofing|Painting|Kitchen remodeling|Remodeling|HVAC|Construction|Plumbing|Flooring|Electrical|Renovations|Repairs|Installation",
   cafe: "Coffee|Catering|Espresso|Breakfast|Lunch|Dinner|Pastries|Custom cakes|Sandwiches|Brunch|Pickup|Delivery",
   detail:
     "Ceramic coating|Paint correction|Interior detailing|Exterior detailing|Window tint|Mobile detailing|Hand wash",
@@ -282,19 +300,36 @@ export function signals(html, copy, category) {
   ]
     .slice(0, 120)
     .map((m) => m[1].trim());
-  const target = category === "cafe" ? /\b(order|menu|pickup|reserve|reservation|delivery|catering)\b/i :
-    category === "shop" ? /\b(shop|collection|browse|buy|products)\b/i :
-    ["photo","journal"].includes(category) ? /\b(portfolio|work|gallery|stories|read|articles|journal|collection)\b/i :
-    /\b(estimate|quote|consultation|contact|book|schedule|visit|appointment|request service)\b/i;
+  const target =
+    category === "cafe"
+      ? /\b(order|menu|pickup|reserve|reservation|delivery|catering)\b/i
+      : category === "shop"
+        ? /\b(shop|collection|browse|buy|products)\b/i
+        : ["photo", "journal"].includes(category)
+          ? /\b(portfolio|work|gallery|stories|read|articles|journal|collection)\b/i
+          : /\b(estimate|quote|consultation|contact|book|schedule|visit|appointment|request service)\b/i;
   const action =
-    actions.filter(t=>target.test(t)&&!/\b(careers?|jobs?|policy|legal|login|account|newsletter|employee|orders|cart|franchise|rewards|terms)\b/i.test(t)).sort((a,b)=>Number(/quote|estimate|consultation|order|book/i.test(b))-Number(/quote|estimate|consultation|order|book/i.test(a))).find(
-      (t) =>
-        !/\b(in|a|an|the|to|for|your|our|my|by|on|at|with)$/i.test(t) &&
-        /^(?:get|request|book|schedule|shop|order|reserve|read|view|contact|call|browse|see|start|buy)\b/i.test(
-          t,
-        ) &&
-        /^[\w ’'&-]{3,32}$/.test(t),
-    ) || "";
+    actions
+      .filter(
+        (t) =>
+          target.test(t) &&
+          !/\b(careers?|jobs?|policy|legal|login|account|newsletter|employee|orders|cart|franchise|rewards|terms)\b/i.test(
+            t,
+          ),
+      )
+      .sort(
+        (a, b) =>
+          Number(/quote|estimate|consultation|order|book/i.test(b)) -
+          Number(/quote|estimate|consultation|order|book/i.test(a)),
+      )
+      .find(
+        (t) =>
+          !/\b(in|a|an|the|to|for|your|our|my|by|on|at|with)$/i.test(t) &&
+          /^(?:get|request|book|schedule|shop|order|reserve|read|view|contact|call|browse|see|start|buy)\b/i.test(
+            t,
+          ) &&
+          /^[\w ’'&-]{3,32}$/.test(t),
+      ) || "";
   const form = /<form\b/i.test(html),
     phone = /href\s*=\s*["']tel:/i.test(html);
   const accent =
@@ -305,7 +340,42 @@ export function signals(html, copy, category) {
 }
 
 // Trust explicit trade names before generic navigation like "shop" or "account".
-export function industry(title, copy) {
+export function industry(title, copy, lead = "") {
+  // A trading name may describe an earlier line of business. Prefer a cluster of
+  // specific services in prominent copy over a single word in the company name.
+  const prominent = lead + " " + title + " " + copy.slice(0, 900);
+  const road = /\b(?:paving|asphalt|sealcoating|roadwork)\b/i;
+  if (
+    road.test(prominent) &&
+    /\b(?:milling|grading|resurfacing|trucking|driveways?|pavers?|parking lots?|asphalt paving)\b/i.test(
+      prominent,
+    )
+  )
+    return "build";
+  const evidence = Object.entries(topics)
+    .map(([key, words]) => {
+      const score = words.split("|").reduce((n, t) => {
+        const token = new RegExp("\\b" + t + "\\b", "i");
+        return (
+          n +
+          (token.test(lead)
+            ? 4
+            : token.test(title)
+              ? 2
+              : token.test(copy.slice(0, 1800))
+                ? 1
+                : 0)
+        );
+      }, 0);
+      return { key, score };
+    })
+    .sort((a, b) => b.score - a.score);
+  if (
+    lead.trim() &&
+    evidence[0].score >= 6 &&
+    evidence[0].score - evidence[1].score >= 3
+  )
+    return evidence[0].key;
   const direct = [
     [
       "garden",
@@ -331,4 +401,117 @@ export function industry(title, copy) {
     from(copy.slice(0, 420)) ||
     classify(title + " " + copy)
   );
+}
+
+function cleanSignal(value, limit = 90) {
+  return (value || "")
+    .replace(/<[^>]{0,1200}>/g, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&#(?:39|x27);|&apos;|&rsquo;/gi, "’")
+    .replace(/&[\w#]{1,12};/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, limit);
+}
+export function brandSignals(html, current) {
+  const read = (tag, attr) =>
+    tag.match(
+      new RegExp("\\s" + attr + "\\s*=\\s*([\"'])(.{1,512}?)\\1", "i"),
+    )?.[2] || "";
+  const head = html.slice(0, 130000);
+  const meta = new Map();
+  for (const tag of head.match(/<meta\b[^>]{1,1100}>/gi) || [])
+    meta.set(
+      (read(tag, "property") || read(tag, "name")).toLowerCase(),
+      read(tag, "content"),
+    );
+  const visible = html.replace(
+    /<(script|style|noscript|svg)\b[^>]*>[\s\S]*?<\/\1>/gi,
+    " ",
+  );
+  const heading = cleanSignal(
+    visible.match(/<h1\b[^>]*>([\s\S]{1,1500}?)<\/h1>/i)?.[1],
+    92,
+  );
+  const description = cleanSignal(
+    meta.get("description") || meta.get("og:description"),
+    320,
+  );
+  const domain = new URL(current).hostname.replace(/^www\./, "").split(".")[0];
+  const pieces = cleanSignal(head.match(/<title[^>]*>([^<]{1,500})/i)?.[1], 180)
+    .split(/\s*(?:\||–|—|\s-\s|»)\s*/)
+    .filter(
+      (x) =>
+        x.length > 1 &&
+        x.length <= 60 &&
+        !/^(home|welcome|contact us)$/i.test(x),
+    );
+  const brand = cleanSignal(
+    meta.get("og:site_name") ||
+      html.match(
+        /"@type"\s*:\s*"(?:Organization|LocalBusiness)"[^{}]{0,400}?"name"\s*:\s*"([^"]{2,60})"/i,
+      )?.[1] ||
+      pieces.find(
+        (x) => x.toLowerCase().replace(/[^a-z0-9]/g, "") === domain,
+      ) ||
+      pieces.find(
+        (x) =>
+          x.length <= 40 &&
+          !/^(?:best|top|affordable|welcome|professional)\b/i.test(x),
+      ) ||
+      "",
+    60,
+  );
+  const city = cleanSignal(
+    description.match(
+      /\b(?:in|based in|serving)\s+([A-Z][A-Za-z.'-]+(?: [A-Z][a-z]+){0,2}),\s*[A-Z]{2}\b/,
+    )?.[1],
+    36,
+  );
+  const tel =
+    visible.match(/href\s*=\s*["']tel:([+0-9 ().-]{7,24})["']/i)?.[1] || "";
+  const phone = tel.replace(/\D/g, "").length >= 7 ? tel : "";
+  // Never proxy third-party assets or forward query strings or tracking data.
+  const candidates = [
+    meta.get("og:image"),
+    meta.get("twitter:image"),
+    ...(visible.match(/<img\b[^>]{1,950}>/gi) || [])
+      .slice(0, 8)
+      .map((tag) => read(tag, "src")),
+  ];
+  let image = "";
+  for (const candidate of candidates) {
+    if (
+      !candidate ||
+      /logo|icon|pixel|tracker|spacer|avatar|favicon/i.test(candidate)
+    )
+      continue;
+    try {
+      const u = new URL(candidate, current);
+      if (
+        u.origin === new URL(current).origin &&
+        !u.username &&
+        !u.password &&
+        !u.search &&
+        !u.hash &&
+        /^\/[\w./%~-]{1,230}\.(?:webp|jpe?g|png|avif)$/i.test(u.pathname)
+      ) {
+        image = u.href;
+        break;
+      }
+    } catch {}
+  }
+  const color =
+    [
+      meta.get("theme-color"),
+      ...Array.from(
+        head.matchAll(
+          /--(?:brand|primary|accent|yellow|gold|color-primary)[\w-]*\s*:\s*(#[\da-f]{6})\b/gi,
+        ),
+        (m) => m[1],
+      ),
+    ].find(
+      (x) => /^#[\da-f]{6}$/i.test(x || "") && !/^#(?:ffffff|000000)$/i.test(x),
+    ) || "";
+  return { heading, description, brand, image, color, phone, city };
 }
