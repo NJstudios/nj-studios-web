@@ -12,7 +12,7 @@ export async function ownerAlert(env, row, transport = fetch) {
   const response = await transport(
     "https://api.cloudflare.com/client/v4/accounts/" + env.BRIM_ALERT_ACCOUNT + "/email/sending/send",
     {
-      method: "POST", redirect: "error", signal: AbortSignal.timeout(5500),
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(20000),
       headers: { Authorization: "Bearer " + env.BRIM_ALERT_TOKEN, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: "alerts@madebybrim.com", to,

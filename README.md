@@ -4,7 +4,13 @@ Public marketing site, eight fictional service experiences and the compiled synt
 
 ## Development
 
-Use Node 26, npm and Chrome on Windows, Linux or macOS. Run `npm ci` then `npm run dev`. With the preview at http://localhost:4173, run `npm test` in a second terminal. Use `npm run build` for the release. Set BASE to a deployed root with no trailing slash for remote browser tests. The suite skips successful form submissions in that mode. Local submissions stay in .local/test.db.
+Use Node 26, npm and Chrome on Windows, Linux or macOS. Run `npm ci` then `npm run dev`. With the preview at http://localhost:4173, run `npm test` in a second terminal. Use `npm run build` for the release. Set BASE to a deployed root with no trailing slash for remote browser tests. Browser tests intercept both successful form submissions. Manual local submissions stay in .local/test.db.
+
+## Request notifications
+
+The hosted Worker saves the brief first and returns an eight-character receipt. Set the secret bindings `BRIM_ALERT_ACCOUNT`, `BRIM_ALERT_TOKEN` and `BRIM_ALERT_TO` only on the production host. Use one verified owner destination and an account-scoped Email Sending Edit token. No customer address is used for sending. Preserve the existing inbox verification and Stripe settings when rotating secrets.
+
+The authenticated Website inbox is the source for all requests. Opening it or saving a request checks the queue. Alerts expire after a day. A temporary rejection can retry twice at intervals of at least five minutes as activity occurs. Inspect ambiguous outcomes manually to avoid duplicates. Queued or accepted mail can still be filtered by the receiving provider.
 
 ## Brand and reuse
 

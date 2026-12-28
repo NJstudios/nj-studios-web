@@ -74,6 +74,23 @@ test("Provider outages preserve requests. Retry only rejected attempts, with a c
   assert.equal(send.mock.callCount(),3);
   assert.equal(brief()._alert,"failed");
 });
+test("Legacy records never trigger email and a burst leaves further alerts pending",async()=>{
+  const {db,env}=fixture();
+  const insert=db.prepare("INSERT INTO inquiries VALUES(?,?,?,?)");
+  const now=Date.now();
+  insert.run("old",now-1000,info.email,JSON.stringify(info));
+  for(let i=0;i<16;i++)insert.run(crypto.randomUUID(),now,info.email,
+    JSON.stringify({...info,_alert:"pending",_tried:0,_attempt:0}));
+  let sent=0;
+  const send=async()=>{
+    sent++;
+    return Response.json({success:true,result:{message_id:"id",delivered:[env.BRIM_ALERT_TO]}});
+  };
+  await Promise.all(Array.from({length:18},()=>dispatchAlert(env,send)));
+  assert.equal(sent,15);
+  assert.equal(db.prepare("SELECT count(*) n FROM inquiries WHERE json_extract(brief,'$._alert')='pending'").get().n,1);
+  assert.equal(db.prepare("SELECT brief FROM inquiries WHERE id='old'").get().brief,JSON.stringify(info));
+});
 test("Do not resend after ambiguous delivery, a queued acceptance or a bounce",async()=>{
   for (const status of ["unknown","queued","bounced"]) {
     const {env,brief}=fixture();
