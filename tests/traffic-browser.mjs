@@ -21,7 +21,7 @@ try {
   );
   await p.locator("form").first().waitFor({ state: "attached" });
   await p.waitForLoadState("networkidle");
-  await p.goto(base + "/preview/");
+  await p.goto(base + "/start/?live=1");
   await p.locator("[name=company]").fill("Test Business");
   await click("Build my preview");
   await click("Get more quote requests");

@@ -88,7 +88,7 @@ export function Offers() {
       <div className="routeB">
         <div>
           <h1>What we offer</h1>
-          <p className="dimB"><a href="/preview/" style={{textDecoration:"underline"}}>Try a tool with your services ↗</a></p>
+          <p className="dimB"><a href="/preview/" style={{textDecoration:"underline"}}>Compare your business ↗</a></p>
           <div className="choicesB">
             {options.map((x, j) => (
               <button

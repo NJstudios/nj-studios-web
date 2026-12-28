@@ -21,6 +21,7 @@ import { sites, findSite, type Site } from "./catalog";
 import { Concept, Dialog } from "./concept";
 import { Review } from "./review";
 import { Offers, Growth } from "./offers";
+import { Opportunity } from "./opportunity";
 import { Journey } from "./journey";
 import "./brim.css";
 import "./polish.css";
@@ -53,7 +54,7 @@ function Compass() {
           <div className="jumpB">
             {[
               ["Customer tools", "/showcase/"],
-              ["Free preview", "/preview/"],
+              ["Industry comparison", "/preview/"],
               ["What we offer", "/offers/"],
               ["Growth CRM", "/growth/"],
               ["Contact", "/contact/"],
@@ -235,7 +236,7 @@ function Gallery() {
   return (
     <div className="shelfB">
       <div className="railHead">
-        <h2>Try a customer tool</h2>
+        <h2>See it in action</h2>
         <div className="stepB">
           <a className="watchSpot" href="/showcase/" aria-label="Watch the 19 second Brim showcase"><span aria-hidden="true">▶</span> Watch<span className="durationSpot"> 0:19</span></a>
           <button
@@ -386,7 +387,7 @@ function Showcase() {
     <div>
       <h1>Let customers try it.</h1>
       <p>Build a request, then open Owner view to see the job details and a suggested reply.</p>
-      <a className="primeB" href="/preview/">Try it for my business</a>
+      <a className="primeB" href="/preview/">Compare my business</a>
       <div className="spotLinks">
         {demos.map(([id,label,task])=><a key={id} href={"/examples/"+id+".html"}>
           <img src={"/examples/"+id+".jpg"} alt="" />
@@ -402,16 +403,16 @@ function Home() {
     <>
       <div className="pitchB">
         <h1>Turn visits into customers.</h1>
-        <p>Let people get a quote, find a time or plan an order on your site.</p>
+        <p>See how your business compares and what could bring in more bookings or sales.</p>
         <div className="duoB">
           <a href="/preview/" className="primeB">
-            Preview my tool
+            Compare my business
           </a>
           <a href="/offers/" className="glassB">
             What we offer
           </a>
         </div>
-        <small>Free preview · Websites from $49.99/mo · Custom tools quoted separately</small>
+        <small>Free comparison · Websites from $49.99/mo · Custom tools quoted separately</small>
       </div>
       <Gallery />
     </>
@@ -456,7 +457,7 @@ export function page(path: string) {
       ) : ["/growth", "/studioos"].includes(path) ? (
         <Growth />
       ) : (
-        <Journey params={path === "/preview" ? new URLSearchParams("live=1") : params} />
+        path === "/preview" ? <Opportunity params={params} /> : <Journey params={params} />
       )}
       {!home && (
         <div className="policyB">

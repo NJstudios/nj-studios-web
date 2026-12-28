@@ -118,7 +118,7 @@ export function Review({ trade }: { trade: string | null }) {
             ):null)}
           </div>
           <a className="fulldemo" href="/preview/">
-            Try it with my services <ArrowRight size={17} />
+            Compare my business <ArrowRight size={17} />
           </a>
         </div>
         <div className="previewbox" key={t[0]}>

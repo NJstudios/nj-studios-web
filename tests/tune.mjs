@@ -53,7 +53,8 @@ try {
     return r.fulfill({ status: 201, json: { reference: "DAD01234" } });
   });
   await p.goto(base + "/");
-  await p.getByRole("link", { name: "Preview my tool" }).click();
+  await p.getByRole("link", { name: "Compare my business" }).click();
+  await p.getByRole("link",{name:"Open the design editor"}).click();
   await p.getByRole("button", { name: "Build my preview" }).waitFor();
   assert.equal(await p.locator("[name=email]").count(), 0);
   await p.locator("[name=website]").fill(domain);

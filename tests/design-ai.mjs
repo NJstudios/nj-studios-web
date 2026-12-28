@@ -36,7 +36,7 @@ try {
     saved = r.request().postDataJSON();
     return r.fulfill({ status: 201, json: { reference: "AI000001" } });
   });
-  await p.goto((process.env.BASE || "http://localhost:4173") + "/preview/");
+  await p.goto((process.env.BASE || "http://localhost:4173") + "/start/?live=1");
   await p.locator("[name=company]").fill("Acme Builders");
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await click("Build my preview");

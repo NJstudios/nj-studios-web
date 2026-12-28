@@ -18,7 +18,8 @@ try{
  };
  await p.goto(base+"/");
  await check("home");assert.equal(await p.locator(".demoCard").count(),3);
- await p.getByRole("link",{name:"Preview my tool"}).click();
+ await p.getByRole("link",{name:"Compare my business" }).click();
+  await p.getByRole("link",{name:"Open the design editor"}).click();
  await p.locator("[name=company]").fill("Luna Painting");
  await click("Build my preview");await click("Get more quote requests");
  await click("Exterior");await click("Need help sizing");await check("estimate");
