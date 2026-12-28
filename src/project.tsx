@@ -91,7 +91,7 @@ export function Project({
           </small>
           <h1>
             {paid
-              ? "It’s yours."
+              ? "All set."
               : changes
                 ? "Let’s refine it."
                 : approved
@@ -100,7 +100,7 @@ export function Project({
           </h1>
           <p>
             {paid
-              ? "Your project is ready. Brim handles the launch and checks the live site."
+              ? "Your project links are ready. Brim handles launch and checks the live site. Your signed agreement covers ownership."
               : changes
                 ? "Tell Noah what to adjust. We’ll send a fresh preview."
                 : approved

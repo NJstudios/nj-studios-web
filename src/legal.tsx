@@ -71,7 +71,7 @@ export function Legal({ privacy }: { privacy: boolean }) {
           </p>
           <h2>Review and launch</h2>
  <p>For eligible Launch sites we confirm a preview deadline by email. The 48-hour window begins with that confirmation and covers the agreed preview. Publication depends on design approval, payment and any required domain access or provider verification. Custom applications and integrations have separate timelines. Review is free and a request for changes does not authorize payment.</p>
- <p>We record your review choice. A private review link can unlock prepared project resources after Stripe confirms payment. The agreement identifies what transfers, any third-party licenses and ongoing services. A link alone does not transfer account ownership.</p>
+ <p>Anyone with your review link can respond. Only share it with the authorized business contact. We record your review choice. A private review link can unlock prepared project resources after Stripe confirms payment. The agreement identifies what transfers, any third-party licenses and ongoing services. A link alone does not transfer account ownership.</p>
  <h2>Proposals and payment</h2>
           <p>
             Sending a request is free. It does not create a contract, reserve a
