@@ -1,5 +1,7 @@
 Photos under the [Unsplash license](https://unsplash.com/license)
 
+Brim's showcase reuses p0, p29, p30 and p31 below. Its buffet illustration is [Pexels photo 35468827](https://www.pexels.com/photo/gourmet-platter-with-roast-chicken-and-sides-35468827/) under the [Pexels license](https://www.pexels.com/license/).
+
 - p0 https://images.unsplash.com/photo-1503376780353-7e6692767b70
 - p1 https://images.unsplash.com/photo-1611859266238-4b98091d9d9b
 - p2 https://images.unsplash.com/photo-1492144534655-ae79c964c9d7

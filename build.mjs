@@ -24,6 +24,7 @@ for (const path of [
   "privacy",
   "terms",
   "offers",
+  "showcase",
   "growth",
   "about",
   "pricing",
@@ -67,6 +68,7 @@ for (const path of [
     }[path] ?? path;
   const canonical = "https://madebybrim.com/" + (primary ? primary + "/" : "");
   const description = {
+    showcase: "Try three interactive website demos for painting, catering and mobile detailing. Get a free website preview from Brim.",
     offers:
       "Compare Brim’s website plans, a $19.99 single fix and local pricing. See how many new customers would cover your investment.",
     growth:
@@ -115,6 +117,7 @@ for (const path of [
 const paths = [
   "",
   "offers/",
+  "showcase/",
   "growth/",
   "start/",
   "preview/",

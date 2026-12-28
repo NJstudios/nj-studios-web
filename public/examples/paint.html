@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hue House · Brim design study</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="assets/common.css"></head><body>
+<dialog id="reviewModal"><h2></h2><p></p><small>Design demo only. No request has been sent and no payment is due.</small><button class="cta" onclick="this.closest('dialog').close()">Back to editing</button></dialog>
+<script>function review(title,body){const d=document.querySelector('dialog');d.querySelector('h2').textContent=title;d.querySelector('p').textContent=body;d.showModal()}</script>
+<style>
+body{--bg:#f7f5ef;--ink:#142e48;--pop:#bb492d;--on:white}
+.brand i{width:39px;height:39px;background:linear-gradient(-45deg,var(--ink) 32%,transparent 32% 38%,var(--pop) 38% 63%,transparent 63% 69%,var(--ink) 69%);border-radius:50%}
+.hero{display:grid;grid-template-columns:46% 54%;padding-block:2.6vw;align-items:center}
+.copy{padding-right:20px}
+h1{margin:24px 0}h1 em{font:italic 1em/.98 Georgia;color:var(--pop)}
+.hero p{max-width:470px;margin-bottom:28px}
+.photo{position:relative;height:clamp(490px,42vw,800px);border-radius:22px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.swatch{position:absolute;bottom:22px;left:22px;background:var(--bg);padding:16px 20px;border-radius:14px}
+.swatch button{background:var(--c);border:3px solid var(--bg);height:33px;width:33px;padding:0;border-radius:50%}
+.swatch button[aria-pressed=true]{box-shadow:0 0 0 1px var(--ink)}
+.swatch .row{gap:7px;margin-top:9px}
+#estimate{background:#eae7de;padding-block:3.2vw;display:grid;grid-template-columns:33% 1fr;gap:3vw}
+#estimate h2{margin:12px 0} .line{flex-wrap:wrap}
+#estimate .line{padding:14px 0;border-bottom:1px solid #142e4825}
+#estimate .cta{margin-top:18px}#estimate p{font-size:16px}
+@media(max-width:850px){.hero,#estimate{display:block;padding-block:26px}.photo{height:320px;margin-top:24px}.copy{padding:0}h1{margin:13px 0}.hero p{margin-bottom:18px}.swatch{bottom:12px;left:12px;padding:12px}.swatch button{width:30px;height:30px}#estimate p{margin-bottom:12px}}
+</style>
+<header><a class="brand" href="#"><i></i><span>Hue House<small>Painting</small></span></a><nav><a href="#inspiration">Color inspiration</a><a href="#estimate">Project planner</a></nav><a class="cta" href="#estimate">Free estimate</a></header>
+<main><section class="hero">
+<div class="copy"><span class="eyebrow">Greater Atlanta</span><h1>Fresh paint.<br><em>New light.</em></h1><p>From the first coat in a new home to a full office refresh. Interior and exterior painting across the Atlanta area.</p><a class="cta" style="width:fit-content" href="#estimate">Plan my paint job</a></div>
+<div id="inspiration" class="photo"><img id="room" alt="Interior design inspiration" src="assets/p30.jpg">
+<div class="swatch"><b class="eyebrow" id="tone">01 / Terracotta</b><div class="row" id="picks"></div></div></div></section>
+<section id="estimate"><div><span class="eyebrow">Free estimate &nbsp; / &nbsp; 01</span><h2>Skip the<br>wall math.</h2><p>Start with the basics. Leave the measuring to us.</p></div><div>
+<div class="line"><b>Property</b><div class="tabs"><button>Home</button><button>Commercial</button></div></div>
+<div class="line"><b>Where?</b><div class="tabs"><button>Interior</button><button>Exterior</button><button>Both</button></div></div>
+<div class="line"><b id="sizeLabel">Rooms</b><div class="tabs" id="sizes"><button>1–2</button><button>3–5</button><button>6+</button><button>Unsure</button></div></div>
+<button class="cta" onclick="review('Your paint project',Array.from(document.querySelectorAll('.tabs [aria-pressed=true]'), b=>b.textContent).join(' · ')+'\nColor inspiration: '+tone.textContent.slice(5)+'\nNext step: arrange an on-site measurement for a free estimate.')">Review estimate request</button>
+</div></section></main>
+<script>
+const tones=[['Terracotta','#bb492d',30],['Deep ocean','#205270',29],['Olive leaf','#5f6c46',31],['Soft charcoal','#434248',30]];
+tones.forEach(([name,color,num],i)=>{let btn=document.createElement('button');btn.style.setProperty('--c',color);btn.ariaLabel=name;btn.onclick=()=>{room.src='assets/p'+num+'.jpg';room.alt=name+' design inspiration';tone.textContent='0'+(i+1)+' / '+name;document.body.style.setProperty('--pop',color);for(let b of picks.children)b.ariaPressed=b===btn};picks.append(btn);if(!i)btn.click()});
+const groups=[...document.querySelectorAll('.tabs')];
+groups.forEach((g,i)=>{for(const b of g.children)b.onclick=()=>{for(const v of g.children)v.ariaPressed=v===b;if(i!==2){let inside=groups[1].children[0].ariaPressed==='true',home=groups[0].children[0].ariaPressed==='true';let opts=!inside?['Trim','Full exterior','Unsure']:home?['1–2','3–5','6+','Unsure']:['Office','Warehouse','Other'];sizeLabel.textContent=inside?(home?'Rooms':'Space'):'Exterior scope';[...sizes.children].forEach((el,j)=>{el.textContent=opts[j]||'';el.hidden=!opts[j]});sizes.firstElementChild.click()}}});
+groups[1].firstElementChild.click();groups[0].firstElementChild.click()
+</script>
+<footer><a href="/showcase/">← More Brim demos</a> <a href="/preview/">Get a free preview ↗</a><span>Fictional Brim demo · Sample pricing · No orders or bookings</span></footer></body></html>

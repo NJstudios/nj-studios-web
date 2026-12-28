@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Apex · Brim design study</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="assets/common.css"></head><body>
+<dialog id="reviewModal"><h2></h2><p></p><small>Design demo only. No request has been sent and no payment is due.</small><button class="cta" onclick="this.closest('dialog').close()">Back to editing</button></dialog>
+<script>function review(title,body){const d=document.querySelector('dialog');d.querySelector('h2').textContent=title;d.querySelector('p').textContent=body;d.showModal()}</script>
+<style>
+body{--ink:#f7f5ef;--bg:#101112;--pop:#ffd83d;--on:#101112}
+header{background:#101112;padding-block:18px}
+.brand{font:23px/1 Os;text-transform:uppercase;letter-spacing:-.6px}
+.brand i{width:42px;height:32px;transform:skewX(-25deg);background:repeating-linear-gradient(90deg,var(--pop) 0 9px,transparent 9px 14px);margin-right:6px}
+.cta,select,button{border-radius:2px}
+.hero{background:linear-gradient(90deg,#0a0b0dfc 0%,#0a0b0dcc 29%,#0a0b0d18 69%),linear-gradient(0deg,#101112cc,transparent 35%),url(assets/p0.jpg) 50% 54%/cover;padding-block:4.2vw}
+h1,h2{font-family:Os;text-transform:uppercase;font-weight:400;letter-spacing:-.045em}
+h1{font-size:7.7vw;margin:24px 0 28px;line-height:1.03}
+h1 i,.eyebrow,#sum{color:var(--pop)}
+.hero p{max-width:415px;margin-bottom:25px}
+#build{padding-block:3vw;display:grid;grid-template-columns:32% 1fr;gap:4vw}
+h2{margin:13px 0}#build p{font-size:15px;color:#c1c1c1}
+.vehicle{padding:20px;background:#1e2022;border-left:3px solid var(--pop);margin-bottom:12px}
+select{width:100%;background:#101112;font-size:16px}label{flex:1;min-width:145px}
+label select{margin-top:7px}input{accent-color:var(--pop)}
+.vehicle .line{margin-top:15px;flex-wrap:wrap}
+.remove{border:0;padding:0;color:#ddd;text-decoration:underline;font-size:14px}
+#sum{font:32px Os}#next{margin-top:18px}
+@media(max-width:850px){.hero{background:linear-gradient(#090a0ce8 0%,#090a0cdb 49%,transparent 75%,#101112 100%),url(assets/p0.jpg) center bottom/auto 74% no-repeat,#0f1012;padding:30px 5% 210px}h1{font-size:14vw;margin:18px 0}.hero p{margin-bottom:18px;max-width:335px}.brand{font-size:17px}.brand i{width:27px;height:25px;margin:0}#build{display:block;padding-block:28px}.vehicle{margin-top:20px;padding:14px}.vehicle label{min-width:114px;font-size:13px}.vehicle select{font-size:14px;padding:10px 3px}.vehicle .row b{flex-basis:100%}.vehicle .line{gap:10px}.vehicle .row{gap:6px}#sum{font-size:24px}.line{flex-wrap:wrap}#add{padding:11px;font-size:14px}}
+</style>
+<header><a class="brand" href="#"><i></i><span>Apex<small>Auto detailing</small></span></a><nav><a href="#build">Services &amp; pricing</a><a href="#build">Multiple vehicles</a></nav><a class="cta" href="#build">Get a quote</a></header>
+<main><section class="hero"><div class="eyebrow">Metro Atlanta &nbsp; // &nbsp; Mobile detailing</div><h1>Showroom<br><i>to your door.</i></h1><p>One ride or the whole driveway. Build your detail and see a combined estimate before you schedule.</p><a class="cta" style="width:fit-content" href="#build">Price my detail</a></section>
+<section id="build"><div><span class="eyebrow">// &nbsp; Quote builder</span><h2>Your garage</h2><p>Pick a service for each vehicle. Starting estimates vary by size and condition. Confirm the final price before booking.</p></div>
+<div><div id="vehicles"></div><div class="line"><button id="add">＋ Add vehicle</button><div><small>Estimated total</small><div id="sum" aria-live="polite"></div></div></div><button class="cta" id="next">Review my quote</button></div></section></main>
+<script>
+const rates=[[[100,100],[155,155],[255,255]],[[110,120],[175,175],[270,280]]];
+function price(a,b){return '$'+a+(a===b?'':'–$'+b)}
+function update(){
+let lo=0,hi=0,lines=[];
+[...vehicles.children].forEach((v,i)=>{
+const [car,tier]=v.querySelectorAll('select'),extra=v.querySelector('input').checked?50:0;
+const [a,b]=rates[car.selectedIndex][tier.selectedIndex].map(n=>n+extra);
+lo+=a;hi+=b;v.querySelector('strong').textContent=price(a,b);
+v.querySelector('b').textContent='Vehicle '+(i+1);v.querySelector('button').hidden=vehicles.children.length===1;
+lines.push(car.value+' · '+tier.value+(extra?' + engine bay':'')+' · '+price(a,b))
+});
+document.getElementById('sum').textContent=price(lo,hi);
+add.disabled=vehicles.children.length>=12;
+return lines.join('\n')+'\nEstimated total '+price(lo,hi)
+}
+add.onclick=()=>{
+const el=document.createElement('div');el.className='vehicle';
+el.innerHTML='<div class="row"><b></b><label>Type<select><option>Car</option><option>Truck or SUV</option></select></label><label>Service<select><option>General detail</option><option>Wash &amp; wax</option><option>Full detail</option></select></label></div><div class="line"><label><input type="checkbox"> Engine bay +$50</label><button class="remove">Remove</button><strong></strong></div>';
+el.querySelector('button').onclick=()=>{el.remove();update()};el.onchange=update;vehicles.append(el);update()
+};add.click();document.getElementById('next').onclick=()=>review('Your detail',update())
+</script>
+<footer><a href="/showcase/">← More Brim demos</a> <a href="/preview/">Get a free preview ↗</a><span>Fictional Brim demo · Sample pricing · No orders or bookings</span></footer></body></html>

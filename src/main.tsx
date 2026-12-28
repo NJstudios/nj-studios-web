@@ -236,6 +236,7 @@ function Gallery() {
       <div className="railHead">
         <h2>Explore the demos</h2>
         <div className="stepB">
+          <a className="watchSpot" href="/showcase/" aria-label="Watch the 19 second Brim showcase"><span aria-hidden="true">▶</span> Watch<span className="durationSpot"> 0:19</span></a>
           <button
             aria-label="Previous concept"
             disabled={edges[0]}
@@ -365,6 +366,28 @@ function Gallery() {
     </div>
   );
 }
+function Showcase() {
+  const demos = [
+    ["paint","Painting","Plan a job without measuring walls"],
+    ["buffet","Catering","Check delivery and price a buffet"],
+    ["detail","Auto detailing","Price two cars in one quote"],
+  ];
+  return <section className="brimSpotlight">
+    <video controls muted playsInline preload="metadata" poster="/examples/cover.jpg" src="/examples/brim.mp4" aria-label="Silent Brim demo reel showing the three interactive examples listed here" />
+    <div>
+      <h1>Give customers a head start.</h1>
+      <p>What do people ask before they hire you? See how a website can answer it.</p>
+      <a className="primeB" href="/preview/">Preview my website free</a>
+      <div className="spotLinks">
+        {demos.map(([id,label,task])=><a key={id} href={"/examples/"+id+".html"}>
+          <img src={"/examples/"+id+".jpg"} alt="" />
+          <span><strong>{label}</strong>{task}</span><span aria-hidden="true">↗</span>
+        </a>)}
+      </div>
+      <small>Fictional examples. Launch starts at $49.99/month. Custom tools are quoted separately. <a href="/offers/">See pricing</a></small>
+    </div>
+  </section>
+}
 function Home() {
   return (
     <>
@@ -411,6 +434,8 @@ export function page(path: string) {
       <Compass />
       {home ? (
         <Home />
+      ) : path === "/showcase" ? (
+        <Showcase />
       ) : path === "/terms" || path === "/privacy" ? (
         <Legal privacy={path === "/privacy"} />
       ) : ["/payment","/billing","/offer","/delivery"].includes(path) ? (<ClientPage path={path}/>) : review ? (

@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Clover · Brim design study</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="assets/common.css"></head><body>
+<dialog id="reviewModal"><h2></h2><p></p><small>Design demo only. No request has been sent and no payment is due.</small><button class="cta" onclick="this.closest('dialog').close()">Back to editing</button></dialog>
+<script>function review(title,body){const d=document.querySelector('dialog');d.querySelector('h2').textContent=title;d.querySelector('p').textContent=body;d.showModal()}</script>
+<style>
+body{--bg:#fbf4e3;--ink:#173e30;--pop:#184c38;--on:#fff8df}
+header{padding-inline:6vw;border:0}
+.brand{font:36px/.95 Bodoni;letter-spacing:-2px;text-align:center;display:block}
+.brand small{letter-spacing:3px}
+.cta,input{border-radius:40px}
+.hero{display:grid;grid-template-columns:51% 49%;align-items:center;padding:1.8vw 6vw 3vw;gap:0}
+h1,h2{font-family:Bodoni;font-weight:400}
+h1{font-size:clamp(58px,6.6vw,130px);margin:22px 0;line-height:1.03}
+h1 i{font:italic 1.05em/1 Georgia}
+.hero p{margin-bottom:28px;max-width:470px}
+figure{margin:0;position:relative;width:100%;height:clamp(420px,39vw,780px)}
+figure img{height:100%;width:100%;object-fit:cover;border-radius:50% 50% 12px 12px;outline:1px solid var(--ink);outline-offset:7px}
+.seal{position:absolute;right:-4%;bottom:9%;background:#ffd75f;text-align:center;width:clamp(120px,11vw,200px);aspect-ratio:1;border-radius:50%;transform:rotate(10deg);display:grid;align-content:center;outline:2px dashed var(--ink);outline-offset:-9px}
+.seal b{font:clamp(25px,2.5vw,45px)/1.2 Bodoni;letter-spacing:-1px}
+#plan{padding:3vw 6vw;background:#e6ebd8;border-block:1px solid #203f3240;display:grid;grid-template-columns:1fr 1.45fr;gap:4vw}
+h2{margin:10px 0 14px}#plan p{font-size:16px}
+label{display:grid;gap:8px;font-weight:700;flex:1}
+input{width:100%;background:#fffdf4;padding-inline:20px}
+#result{display:block;min-height:45px;padding:9px 0;font-size:14px}
+#total{font-size:30px;font-weight:700;letter-spacing:-1px}
+@media(max-width:850px){.brand{font-size:27px}.hero,#plan{display:block;padding:24px 6vw}.hero{padding-top:12px}h1{font-size:13.2vw;margin:14px 0}.hero p{margin-bottom:15px}.seal{right:0}figure{width:calc(100% - 8px);height:320px;margin:32px 4px 8px}#plan p{margin-bottom:18px}.line{flex-wrap:wrap}.line .cta{padding:14px 18px;font-size:14px}label{min-width:110px}}
+</style>
+<header><a href="#" class="brand">Clover<small>ATL catering</small></a><nav><a href="#menu">Hot buffet</a><a href="#plan">Delivery area</a></nav><a href="#plan" class="cta">Plan a lunch</a></header>
+<main><section class="hero" id="menu"><div><b class="eyebrow">✳ &nbsp; Fresh from Atlanta</b>
+<h1>Lunch for<br><i>the whole</i><br>table.</h1>
+<p>Two entrées, a side, salad, dessert and tea. Our deluxe hot buffet starts at 10 guests.</p>
+<a href="#plan" style="width:fit-content" class="cta">Check delivery &amp; price</a></div>
+<figure><img src="assets/food.jpg" alt="Serving platter with roast chicken and sides"><div class="seal"><b>$16.99</b><small class="eyebrow">per guest</small></div></figure></section>
+<section id="plan"><div><div class="eyebrow">✳ &nbsp; Your buffet</div><h2>How many plates?</h2><p>Check your city and get a food subtotal. Confirm your exact address, date and final cost with the kitchen.</p></div>
+<form><div class="row"><label>Delivery city<input id="city" list="cities" placeholder="Try Suwanee" autocomplete="off" required maxlength="70"></label><datalist id="cities"></datalist>
+<label>Guests<input type="number" min="10" max="10000" required value="20" id="guests"></label></div>
+<output id="result" aria-live="polite"></output>
+<div class="line"><div><small>Food subtotal</small><div id="total" aria-live="polite"></div></div><button class="cta">Review lunch</button></div></form></section></main>
+<script>
+const areas='Atlanta|Decatur|Marietta|Suwanee'.split('|');
+for(let x of areas)cities.append(new Option(x,x));
+function update(){
+const n=guests.valueAsNumber,valid=guests.validity.valid;
+total.textContent=valid?'$'+(1699*n/100).toFixed(2):'—';
+result.textContent=!valid?'Enter 10 to 10,000 whole guests.':!city.value.trim()?'Enter a city to check delivery.':areas.some(x=>x.toLowerCase()===city.value.trim().toLowerCase())?'✓ Listed delivery city. Confirm your exact address.':'City not listed. Ask the kitchen about delivery.';
+}
+document.querySelector('form').oninput=update;update();
+document.querySelector('form').onsubmit=e=>{e.preventDefault();if(!city.value.trim())return city.focus();review('Your buffet',guests.value+' guests in '+city.value+'\n'+total.textContent+' before taxes or extras.\n'+result.textContent)}
+</script>
+<footer><a href="/showcase/">← More Brim demos</a> <a href="/preview/">Get a free preview ↗</a><span>Fictional Brim demo · Sample pricing · No orders or bookings</span></footer></body></html>

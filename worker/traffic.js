@@ -38,6 +38,7 @@ const trafficGroups = {
     "followup",
   ],
   entry: [
+    "showcase",
     "home",
     "preview",
     "start",
