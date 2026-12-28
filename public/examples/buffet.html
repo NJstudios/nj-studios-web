@@ -1,49 +1,117 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Clover · Brim design study</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="assets/common.css"></head><body>
-<dialog id="reviewModal"><h2></h2><p></p><small>Design demo only. No request has been sent and no payment is due.</small><button class="cta" onclick="this.closest('dialog').close()">Back to editing</button></dialog>
-<script>function review(title,body){const d=document.querySelector('dialog');d.querySelector('h2').textContent=title;d.querySelector('p').textContent=body;d.showModal()}</script>
-<style>
-body{--bg:#fbf4e3;--ink:#173e30;--pop:#184c38;--on:#fff8df}
-header{padding-inline:6vw;border:0}
-.brand{font:36px/.95 Bodoni;letter-spacing:-2px;text-align:center;display:block}
-.brand small{letter-spacing:3px}
-.cta,input{border-radius:40px}
-.hero{display:grid;grid-template-columns:51% 49%;align-items:center;padding:1.8vw 6vw 3vw;gap:0}
-h1,h2{font-family:Bodoni;font-weight:400}
-h1{font-size:clamp(58px,6.6vw,130px);margin:22px 0;line-height:1.03}
-h1 i{font:italic 1.05em/1 Georgia}
-.hero p{margin-bottom:28px;max-width:470px}
-figure{margin:0;position:relative;width:100%;height:clamp(420px,39vw,780px)}
-figure img{height:100%;width:100%;object-fit:cover;border-radius:50% 50% 12px 12px;outline:1px solid var(--ink);outline-offset:7px}
-.seal{position:absolute;right:-4%;bottom:9%;background:#ffd75f;text-align:center;width:clamp(120px,11vw,200px);aspect-ratio:1;border-radius:50%;transform:rotate(10deg);display:grid;align-content:center;outline:2px dashed var(--ink);outline-offset:-9px}
-.seal b{font:clamp(25px,2.5vw,45px)/1.2 Bodoni;letter-spacing:-1px}
-#plan{padding:3vw 6vw;background:#e6ebd8;border-block:1px solid #203f3240;display:grid;grid-template-columns:1fr 1.45fr;gap:4vw}
-h2{margin:10px 0 14px}#plan p{font-size:16px}
-label{display:grid;gap:8px;font-weight:700;flex:1}
-input{width:100%;background:#fffdf4;padding-inline:20px}
-#result{display:block;min-height:45px;padding:9px 0;font-size:14px}
-#total{font-size:30px;font-weight:700;letter-spacing:-1px}
-@media(max-width:850px){.brand{font-size:27px}.hero,#plan{display:block;padding:24px 6vw}.hero{padding-top:12px}h1{font-size:13.2vw;margin:14px 0}.hero p{margin-bottom:15px}.seal{right:0}figure{width:calc(100% - 8px);height:320px;margin:32px 4px 8px}#plan p{margin-bottom:18px}.line{flex-wrap:wrap}.line .cta{padding:14px 18px;font-size:14px}label{min-width:110px}}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Clover ATL catering · Interactive proposal</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="assets/layout.css"></head>
+<body class="buffet"><header><div class="brand"><i></i><div>Clover<small>ATL catering</small></div></div><div class="flex"><small class="desktop">Suwanee · Georgia</small><button id="desk">Owner view<span id="count"></span></button></div></header>
+<dialog id="request"><div class="line"><b class="k">Demo request</b><button data-close>Back</button></div><form id="capture" class="stack"><h2>Check your details</h2><div class="note ticket" id="summary"></div><p class="muted">Use sample details. This demo keeps the request in this tab until you reload. Nothing is sent or booked.</p><button type="button" id="sample">Use sample contact</button>
+<div class="pair"><label>First name<input id="who" required autocomplete="off" maxlength="60"></label><label>Email<input id="email" required autocomplete="off" type="email" maxlength="150"></label></div>
+<label>Anything else? <textarea rows="2" id="note" maxlength="450"></textarea></label><button class="primary">Create demo request</button></form></dialog>
+<dialog id="done" class="stack"><div class="line"><b class="k">Saved in this tab only</b><button data-close>Close</button></div><h2>Your plan is ready.</h2><div class="ticket" id="receipt"></div><small>No message sent. Availability and prices need confirmation.</small><div class="flex"><button id="save">Download plan</button></div><button class="primary" id="showOwner">See what the owner gets</button></dialog>
+<dialog id="owner" class="stack"><div class="line"><b class="k">Owner view · Demo inbox</b><button data-close>Back to site</button></div>
+<div class="note" id="empty">No requests yet. Build one on the site or try a sample below.<button class="primary" id="seed">Preview a sample lead</button></div>
+<div id="lead" class="stack" hidden><div class="pair"><label>Request<select id="pick"></select></label><label>Status<select id="status"><option>New</option><option>Reviewing</option><option>Follow up</option><option>Won</option><option>Closed</option></select></label></div>
+<div class="note" id="needs"></div><div class="ticket" id="brief"></div><img id="thumb" alt="Customer color study" hidden><button id="getImage" hidden>Save color study</button>
+<label>Suggested reply · editable<textarea id="answer"></textarea></label><div class="flex"><button id="export">Download brief &amp; reply</button><button id="erase">Remove request</button></div></div>
+<small>Only this tab can see these samples. Reloading clears them.</small></dialog>
+<script src="assets/shared.js"></script><main><style>
+.buffet h1,.buffet h2{font-family:Bodoni;font-weight:600}
+.buffet h1{font-size:clamp(41px,4vw,64px)}
+.buffet h2{font-size:30px}
+.buffet .grid{grid-template-columns:minmax(0,1.35fr) minmax(345px,1fr)}
+#food{width:100%;height:154px;border-radius:15px;object-fit:cover}
+#menus{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#menus button{text-align:left;padding:15px;display:grid;gap:6px}
+#menus strong{font-size:22px;letter-spacing:-.05em}
+#menus span{font-size:13px;font-weight:500}
+.buffet .sheet{box-shadow:0 9px 36px #4d3e0f0b}
+#amount{font-size:34px;letter-spacing:-.06em;font-weight:700}
+#receiptCard{border-top:2px dashed var(--edge);padding-top:16px}
+#budgetInfo{background:#e7edda}
+#budgetInfo.over{background:#ffe8c0}
+#suggest{margin-top:9px;padding:9px 12px;font-size:14px}
+#alert{color:#82390c}
+@media(max-width:850px){.buffet .grid{grid-template-columns:1fr}#menus{gap:6px}#menus button{padding:10px;font-size:14px}#menus strong{font-size:19px}#menus span{font-size:12px}#food{height:116px}}
+@media(max-width:400px){.buffet .pair{grid-template-columns:1fr 1fr}#menus{grid-template-columns:1fr}#menus button{grid-template-columns:1fr auto;gap:2px}#menus span{grid-column:1/-1}}
 </style>
-<header><a href="#" class="brand">Clover<small>ATL catering</small></a><nav><a href="#menu">Hot buffet</a><a href="#plan">Delivery area</a></nav><a href="#plan" class="cta">Plan a lunch</a></header>
-<main><section class="hero" id="menu"><div><b class="eyebrow">✳ &nbsp; Fresh from Atlanta</b>
-<h1>Lunch for<br><i>the whole</i><br>table.</h1>
-<p>Two entrées, a side, salad, dessert and tea. Our deluxe hot buffet starts at 10 guests.</p>
-<a href="#plan" style="width:fit-content" class="cta">Check delivery &amp; price</a></div>
-<figure><img src="assets/food.jpg" alt="Serving platter with roast chicken and sides"><div class="seal"><b>$16.99</b><small class="eyebrow">per guest</small></div></figure></section>
-<section id="plan"><div><div class="eyebrow">✳ &nbsp; Your buffet</div><h2>How many plates?</h2><p>Check your city and get a food subtotal. Confirm your exact address, date and final cost with the kitchen.</p></div>
-<form><div class="row"><label>Delivery city<input id="city" list="cities" placeholder="Try Suwanee" autocomplete="off" required maxlength="70"></label><datalist id="cities"></datalist>
-<label>Guests<input type="number" min="10" max="10000" required value="20" id="guests"></label></div>
-<output id="result" aria-live="polite"></output>
-<div class="line"><div><small>Food subtotal</small><div id="total" aria-live="polite"></div></div><button class="cta">Review lunch</button></div></form></section></main>
+<form id="lunch" class="grid">
+<div class="stack"><h1>Plan a team lunch.</h1>
+<div class="pair"><label>Guests · minimum 10<input type="number" id="guests" min="10" max="10000" required value="25"></label><label>Budget before tax ($)<input id="budget" type="number" min="0" max="1000000" step=".01" value="480" placeholder="Optional"></label></div>
+<div class="pair"><label>Delivery city<input id="city" list="cities" required maxlength="60" value="Suwanee" autocomplete="off"></label><datalist id="cities"></datalist><label>From Suwanee<select id="distance"><option value="0">Not sure yet</option><option value="1">Up to 55 miles</option><option value="2">Over 55 to 70 miles</option><option value="3">Over 70 miles</option></select></label></div>
+<p class="muted" id="delivery"></p>
+<div class="line rule"><h2>Pick a menu</h2><small>Per person</small></div>
+<div id="menus"></div>
+<div id="budgetInfo" class="note" aria-live="polite"><p id="headroom"></p><button id="suggest" type="button" hidden></button></div>
+<div class="pair"><label>Entrée<select id="first"></select></label><label id="secondLabel">Second entrée<select id="second"></select></label><label>Side<select id="side"><option>Green beans</option><option>Broccoli</option><option>Mashed potatoes</option><option>White rice</option><option>Macaroni &amp; cheese</option></select></label><label>Vegetarian guests<input type="number" value="0" id="veg" min="0" required></label></div>
+<p id="alert" role="status"></p></div>
+<div class="sheet stack"><img id="food" src="assets/food.jpg" alt="Illustrative lunch platter">
+<div class="line"><h2>Your lunch</h2><button type="button" id="share">Share menu ↗</button></div>
+<div class="line"><span id="menuLine"></span><b id="subtotal"></b></div>
+<div class="line"><span>Delivery</span><b id="fee"></b></div>
+<div id="receiptCard"><small id="estimateTitle">Estimate before tax</small><div id="amount" aria-live="polite"></div><small id="each"></small></div>
+<div class="pair"><label>Event date<input type="date" id="date" required></label><label>Lunch time · ET<input type="time" id="time" value="12:00" required></label></div>
+<p class="muted">Drinks and extras depend on the menu. Confirm the address, availability, dietary needs and final total with the kitchen.</p>
+<button class="primary">Review catering request</button><p id="feedback" class="muted" role="status"></p></div>
+</form>
 <script>
-const areas='Atlanta|Decatur|Marietta|Suwanee'.split('|');
-for(let x of areas)cities.append(new Option(x,x));
-function update(){
-const n=guests.valueAsNumber,valid=guests.validity.valid;
-total.textContent=valid?'$'+(1699*n/100).toFixed(2):'—';
-result.textContent=!valid?'Enter 10 to 10,000 whole guests.':!city.value.trim()?'Enter a city to check delivery.':areas.some(x=>x.toLowerCase()===city.value.trim().toLowerCase())?'✓ Listed delivery city. Confirm your exact address.':'City not listed. Ask the kitchen about delivery.';
+const cities='Atlanta|Decatur|Marietta|Suwanee'.split('|')
+for(const s of cities)$('#cities').append(new Option(s,s))
+const menus=[['Basic buffet',1599,'1 entrée, salad, side, dessert & tea'],['Boxed lunch',1699,'1 entrée, side & dessert per box'],['Deluxe buffet',1799,'2 entrées, salad, side, dessert & tea']]
+const choices=['Baked chicken','Baked ziti','BBQ chicken','Bourbon chicken','Chicken Marsala']
+const opts=['first','second','side','distance']
+for(const id of ['first','second'])for(const x of choices)$('#'+id).append(new Option(x,x))
+$('#second').selectedIndex=1
+$('#date').min=day(1);$('#date').value=day(7)
+let chosen=2,brief,advice,fix=null
+let q=new URLSearchParams(location.hash.slice(1))
+if(q.has('menu')){
+ const set=(k,max)=>Math.max(0,Math.min(max,Number.parseInt(q.get(k),10)||0))
+ chosen=set('menu',2);$('#guests').value=Math.max(10,set('n',10000));$('#veg').value=set('v',Number(field('guests')))
+ for(let id of opts)$('#'+id).selectedIndex=set(id,$('#'+id).length-1)
+ $('#budget').value='';$('#city').value='';$('#date').value='';$('#distance').value='0'
 }
-document.querySelector('form').oninput=update;update();
-document.querySelector('form').onsubmit=e=>{e.preventDefault();if(!city.value.trim())return city.focus();review('Your buffet',guests.value+' guests in '+city.value+'\n'+total.textContent+' before taxes or extras.\n'+result.textContent)}
+menus.forEach(([name,price,note],i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=name+'<strong>'+money(price)+'</strong><span>'+note+'</span>';b.onclick=()=>{chosen=i;calc()};$('#menus').append(b)})
+function calc(){
+ const n=Number(field('guests')),v=Number(field('veg')),limit=Math.round(Number(field('budget'))*100),d=Number(field('distance')),city=field('city')
+ $('#veg').max=n;$('#city').setCustomValidity(city?'':'Enter a city')
+ $('#secondLabel').hidden=chosen!==2
+ $('#second').setCustomValidity(chosen===2&&field('first')===field('second')?'Choose two different entrées.':'')
+ $$('#menus button').forEach((b,i)=>b.ariaPressed=i===chosen)
+ const listed=cities.some(x=>x.toLowerCase()===city.toLowerCase())
+ $('#delivery').textContent=(listed?'Listed delivery city. ':'Confirm the city with the kitchen. ')+(d===3?'Beyond published coverage. Ask about delivery.':'$50 through 55 miles, $90 over 55 through 70. Mileage needs confirmation.')
+ const pref=[field('first'),...(chosen===2?[field('second')]:[])]
+ const check=v>0&&!pref.includes('Baked ziti')
+ $('#alert').textContent=v>n?'Vegetarian count exceeds total guests.':check?'Ask the kitchen for a vegetarian option or choose baked ziti.':v?'Confirm the vegetarian portions and any allergies with the kitchen.':''
+ const [name,rate]=menus[chosen],base=n*rate,lo=d===2?9000:5000,hi=d===1?5000:9000
+ const range=(x,y)=>money(x)+(x===y?'':' – '+money(y))
+ const valid=$('#guests').validity.valid
+ $('#menuLine').textContent=valid?n+' × '+name:'Minimum 10 people'
+ $('#subtotal').textContent=valid?money(base):'—'
+ $('#fee').textContent=d===3?'Ask kitchen':range(lo,hi)
+ $('#estimateTitle').textContent=d===3?'Food only · delivery unknown':'Estimate before tax'
+ $('#amount').textContent=!valid?'—':d===3?money(base):range(base+lo,base+hi)
+ $('#each').textContent=!valid||d===3?'':range(Math.round((base+lo)/n),Math.round((base+hi)/n))+' per guest with delivery'
+ let gap=limit-base-hi;fix=null
+ let msg='Enter a budget to compare the packages.'
+ if(!valid)msg='Enter at least 10 whole guests.'
+ else if(d===3)msg='We need a delivery quote to check the budget.'
+ else if(field('budget')!==''){
+ msg=gap>=0?money(gap)+' left after estimated delivery.':money(-gap)+' over budget with '+money(hi)+' delivery.'
+ if(d===0)msg+=' Using the higher published fee until you confirm distance.'
+ if(gap<0){
+ const best=menus.findIndex(m=>m[1]*n+hi<=limit)
+ if(best>=0){fix=()=>{chosen=best;calc()};$('#suggest').textContent='Switch to '+menus[best][0]+' · save '+money((rate-menus[best][1])*n)}
+ else msg+=' Minimum budget for '+n+' at that distance is '+money(n*1599+hi)+'.'
+ }}
+ $('#headroom').textContent=msg;$('#budgetInfo').classList.toggle('over',valid&&field('budget')!==''&&gap<0);$('#suggest').hidden=!fix
+ advice=[!listed||d===3?'Check delivery area.':'Confirm route and fee.',v?'Confirm '+v+' vegetarian portions.':'',check?'Selected entrées need review.':'',gap<0&&field('budget')!==''?'Review budget.':'','Confirm date with kitchen.'].filter(Boolean).join(' ')
+ brief=[n+' guests · '+city+' · '+field('date')+' at '+field('time')+' ET',name+' · '+pref.join(' + ')+' · '+field('side'),v+' vegetarian requested',field('distance')==='0'?'Mileage unknown':$('#distance').selectedOptions[0].textContent,'Food '+money(base)+' · Delivery '+$('#fee').textContent,$('#estimateTitle').textContent+' '+$('#amount').textContent,field('budget')!==''?'Budget '+money(limit):''].filter(Boolean).join('\n')
+}
+$('#share').onclick=async()=>{
+ if(!$('#guests').reportValidity()||!$('#veg').reportValidity()||!$('#second').reportValidity())return
+ let params=new URLSearchParams({menu:chosen,n:field('guests'),v:field('veg')});for(let id of opts)if(id!=='distance')params.set(id,$('#'+id).selectedIndex)
+ if(location.protocol==='file:'){saveFile('lunch-plan.txt',brief);$('#feedback').textContent='Private copy saved. The public demo shares a link.';return}
+ const url=location.href.split('#')[0]+'#'+params
+ try{await navigator.clipboard.writeText(url);$('#feedback').textContent='Menu link copied. Location, budget and date are excluded.'}catch{prompt('Copy menu link',url)}
+}
+$('#suggest').onclick=()=>fix?.()
+$('#lunch').oninput=calc;calc()
+$('#lunch').onsubmit=e=>{e.preventDefault();calc();request({summary:brief,next:advice,reply:'I have your '+menus[chosen][0].toLowerCase()+' request for '+field('guests')+' in '+field('city')+' on '+field('date')+'. Could you confirm the delivery address and any dietary restrictions so I can check availability and the total?'})}
 </script>
-<footer><a href="/showcase/">← More Brim demos</a> <a href="/preview/">Get a free preview ↗</a><span>Fictional Brim demo · Sample pricing · No orders or bookings</span></footer></body></html>
+</main><footer><a href="/showcase/">More demos</a> <a href="/preview/">Build a tool for my business ↗</a><small>Fictional demo · Sample pricing · Nothing is transmitted or booked</small></footer></body></html>

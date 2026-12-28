@@ -368,15 +368,15 @@ function Gallery() {
 }
 function Showcase() {
   const demos = [
-    ["paint","Painting","Plan a job without measuring walls"],
-    ["buffet","Catering","Check delivery and price a buffet"],
-    ["detail","Auto detailing","Price two cars in one quote"],
+    ["paint","Painting","Recolor a wall in your own photo"],
+    ["buffet","Catering","Fit a team lunch into a budget"],
+    ["detail","Auto detailing","Match a service to a time slot"],
   ];
   return <section className="brimSpotlight">
     <video controls muted playsInline preload="metadata" poster="/examples/cover.jpg" src="/examples/brim.mp4" aria-label="Silent Brim demo reel showing the three interactive examples listed here" />
     <div>
-      <h1>Give customers a head start.</h1>
-      <p>What do people ask before they hire you? See how a website can answer it.</p>
+      <h1>Let customers try it.</h1>
+      <p>Build a request, then open Owner view to see the job details and a suggested reply.</p>
       <a className="primeB" href="/preview/">Preview my website free</a>
       <div className="spotLinks">
         {demos.map(([id,label,task])=><a key={id} href={"/examples/"+id+".html"}>

@@ -1,41 +1,109 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hue House · Brim design study</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="assets/common.css"></head><body>
-<dialog id="reviewModal"><h2></h2><p></p><small>Design demo only. No request has been sent and no payment is due.</small><button class="cta" onclick="this.closest('dialog').close()">Back to editing</button></dialog>
-<script>function review(title,body){const d=document.querySelector('dialog');d.querySelector('h2').textContent=title;d.querySelector('p').textContent=body;d.showModal()}</script>
-<style>
-body{--bg:#f7f5ef;--ink:#142e48;--pop:#bb492d;--on:white}
-.brand i{width:39px;height:39px;background:linear-gradient(-45deg,var(--ink) 32%,transparent 32% 38%,var(--pop) 38% 63%,transparent 63% 69%,var(--ink) 69%);border-radius:50%}
-.hero{display:grid;grid-template-columns:46% 54%;padding-block:2.6vw;align-items:center}
-.copy{padding-right:20px}
-h1{margin:24px 0}h1 em{font:italic 1em/.98 Georgia;color:var(--pop)}
-.hero p{max-width:470px;margin-bottom:28px}
-.photo{position:relative;height:clamp(490px,42vw,800px);border-radius:22px;overflow:hidden}
-.photo img{width:100%;height:100%;object-fit:cover}
-.swatch{position:absolute;bottom:22px;left:22px;background:var(--bg);padding:16px 20px;border-radius:14px}
-.swatch button{background:var(--c);border:3px solid var(--bg);height:33px;width:33px;padding:0;border-radius:50%}
-.swatch button[aria-pressed=true]{box-shadow:0 0 0 1px var(--ink)}
-.swatch .row{gap:7px;margin-top:9px}
-#estimate{background:#eae7de;padding-block:3.2vw;display:grid;grid-template-columns:33% 1fr;gap:3vw}
-#estimate h2{margin:12px 0} .line{flex-wrap:wrap}
-#estimate .line{padding:14px 0;border-bottom:1px solid #142e4825}
-#estimate .cta{margin-top:18px}#estimate p{font-size:16px}
-@media(max-width:850px){.hero,#estimate{display:block;padding-block:26px}.photo{height:320px;margin-top:24px}.copy{padding:0}h1{margin:13px 0}.hero p{margin-bottom:18px}.swatch{bottom:12px;left:12px;padding:12px}.swatch button{width:30px;height:30px}#estimate p{margin-bottom:12px}}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hue House Painting · Interactive proposal</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="assets/layout.css"></head>
+<body class="paint"><header><div class="brand"><i></i><div>Hue House<small>Painting</small></div></div><div class="flex"><small class="desktop">Atlanta & Marietta</small><button id="desk">Owner view<span id="count"></span></button></div></header>
+<dialog id="request"><div class="line"><b class="k">Demo request</b><button data-close>Back</button></div><form id="capture" class="stack"><h2>Check your details</h2><div class="note ticket" id="summary"></div><p class="muted">Use sample details. This demo keeps the request in this tab until you reload. Nothing is sent or booked.</p><button type="button" id="sample">Use sample contact</button>
+<div class="pair"><label>First name<input id="who" required autocomplete="off" maxlength="60"></label><label>Email<input id="email" required autocomplete="off" type="email" maxlength="150"></label></div>
+<label>Anything else? <textarea rows="2" id="note" maxlength="450"></textarea></label><button class="primary">Create demo request</button></form></dialog>
+<dialog id="done" class="stack"><div class="line"><b class="k">Saved in this tab only</b><button data-close>Close</button></div><h2>Your plan is ready.</h2><div class="ticket" id="receipt"></div><small>No message sent. Availability and prices need confirmation.</small><div class="flex"><button id="save">Download plan</button></div><button class="primary" id="showOwner">See what the owner gets</button></dialog>
+<dialog id="owner" class="stack"><div class="line"><b class="k">Owner view · Demo inbox</b><button data-close>Back to site</button></div>
+<div class="note" id="empty">No requests yet. Build one on the site or try a sample below.<button class="primary" id="seed">Preview a sample lead</button></div>
+<div id="lead" class="stack" hidden><div class="pair"><label>Request<select id="pick"></select></label><label>Status<select id="status"><option>New</option><option>Reviewing</option><option>Follow up</option><option>Won</option><option>Closed</option></select></label></div>
+<div class="note" id="needs"></div><div class="ticket" id="brief"></div><img id="thumb" alt="Customer color study" hidden><button id="getImage" hidden>Save color study</button>
+<label>Suggested reply · editable<textarea id="answer"></textarea></label><div class="flex"><button id="export">Download brief &amp; reply</button><button id="erase">Remove request</button></div></div>
+<small>Only this tab can see these samples. Reloading clears them.</small></dialog>
+<script src="assets/shared.js"></script><main><style>
+#visual{position:relative;overflow:hidden;border-radius:14px;background:#d7d3cb}
+#canvas{display:block;width:100%;cursor:crosshair;touch-action:manipulation}
+#visual span{position:absolute;left:14px;bottom:14px;padding:7px 13px;border-radius:6px;background:#15212ce0;color:white;font-size:14px;pointer-events:none}
+#palette{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+#palette button{height:48px;border-radius:8px;border:1px solid #0002}
+#palette button[aria-pressed=true]{outline:2px solid #1e3340;outline-offset:3px}
+#tone{font-size:24px;font-weight:720}
+input[type=range]{padding:0;min-height:18px;accent-color:var(--accent)}
+#paintbar{gap:7px}#paintbar button{font-size:14px;padding:10px 12px}
+@media(max-width:850px){#visual{margin-top:10px}#paintbar button{padding:9px;font-size:13px}#palette button{height:38px}}
 </style>
-<header><a class="brand" href="#"><i></i><span>Hue House<small>Painting</small></span></a><nav><a href="#inspiration">Color inspiration</a><a href="#estimate">Project planner</a></nav><a class="cta" href="#estimate">Free estimate</a></header>
-<main><section class="hero">
-<div class="copy"><span class="eyebrow">Greater Atlanta</span><h1>Fresh paint.<br><em>New light.</em></h1><p>From the first coat in a new home to a full office refresh. Interior and exterior painting across the Atlanta area.</p><a class="cta" style="width:fit-content" href="#estimate">Plan my paint job</a></div>
-<div id="inspiration" class="photo"><img id="room" alt="Interior design inspiration" src="assets/p30.jpg">
-<div class="swatch"><b class="eyebrow" id="tone">01 / Terracotta</b><div class="row" id="picks"></div></div></div></section>
-<section id="estimate"><div><span class="eyebrow">Free estimate &nbsp; / &nbsp; 01</span><h2>Skip the<br>wall math.</h2><p>Start with the basics. Leave the measuring to us.</p></div><div>
-<div class="line"><b>Property</b><div class="tabs"><button>Home</button><button>Commercial</button></div></div>
-<div class="line"><b>Where?</b><div class="tabs"><button>Interior</button><button>Exterior</button><button>Both</button></div></div>
-<div class="line"><b id="sizeLabel">Rooms</b><div class="tabs" id="sizes"><button>1–2</button><button>3–5</button><button>6+</button><button>Unsure</button></div></div>
-<button class="cta" onclick="review('Your paint project',Array.from(document.querySelectorAll('.tabs [aria-pressed=true]'), b=>b.textContent).join(' · ')+'\nColor inspiration: '+tone.textContent.slice(5)+'\nNext step: arrange an on-site measurement for a free estimate.')">Review estimate request</button>
-</div></section></main>
+<div class="grid"><div class="stack"><h1>Try a wall color.</h1>
+<div class="line"><div class="flex" id="paintbar"><button id="upload">＋ Use my photo</button><input id="image" type="file" accept="image/jpeg,image/webp,image/png" hidden><button id="resetPic">Sample room</button><button id="swap">See original</button></div><small id="fileNote">Photos stay on your device.</small></div>
+<div id="visual"><canvas id="canvas" width="1020" height="680" aria-label="Room preview. Tap a wall to select its connected surface."></canvas><span id="caption"></span></div>
+<div class="line"><b id="tone"></b><button id="savePic">Save color study ↓</button></div>
+<div id="palette"></div><div class="line"><small>Tap a wall to change the selected area. Colors are approximate.</small><label>Selection range<input type="range" min="5" max="90" value="34" id="range"></label></div>
+</div>
+<form class="sheet stack" id="estimate"><b class="k">Free estimate &nbsp; / &nbsp; Atlanta metro</b><h2>What needs painting?</h2>
+<div class="pair"><label>Property<select id="property"><option>Home</option><option>Commercial</option></select></label>
+<label>Project<select id="job"><option>Interior</option><option>Exterior</option><option>Both</option></select></label></div>
+<label>Project size<select id="scope"></select></label>
+<div class="flex" id="extras"><label><input type="checkbox" value="Trim">Trim</label><label><input type="checkbox" value="Doors">Doors</label><label><input type="checkbox" value="Ceilings">Ceilings</label></div>
+<div class="pair"><label>Target start<select id="start"><option>Within a month</option><option>As soon as possible</option><option>1–3 months</option><option>Exploring options</option></select></label><label>Best time to talk<select id="call"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label></div>
+<label><input id="attach" type="checkbox" checked>Include color study in request</label>
+<div class="note" id="advice" aria-live="polite"></div><button class="primary">Review estimate request</button>
+<p class="muted">An estimator confirms the measurements and price. No wall dimensions required.</p></form></div>
 <script>
-const tones=[['Terracotta','#bb492d',30],['Deep ocean','#205270',29],['Olive leaf','#5f6c46',31],['Soft charcoal','#434248',30]];
-tones.forEach(([name,color,num],i)=>{let btn=document.createElement('button');btn.style.setProperty('--c',color);btn.ariaLabel=name;btn.onclick=()=>{room.src='assets/p'+num+'.jpg';room.alt=name+' design inspiration';tone.textContent='0'+(i+1)+' / '+name;document.body.style.setProperty('--pop',color);for(let b of picks.children)b.ariaPressed=b===btn};picks.append(btn);if(!i)btn.click()});
-const groups=[...document.querySelectorAll('.tabs')];
-groups.forEach((g,i)=>{for(const b of g.children)b.onclick=()=>{for(const v of g.children)v.ariaPressed=v===b;if(i!==2){let inside=groups[1].children[0].ariaPressed==='true',home=groups[0].children[0].ariaPressed==='true';let opts=!inside?['Trim','Full exterior','Unsure']:home?['1–2','3–5','6+','Unsure']:['Office','Warehouse','Other'];sizeLabel.textContent=inside?(home?'Rooms':'Space'):'Exterior scope';[...sizes.children].forEach((el,j)=>{el.textContent=opts[j]||'';el.hidden=!opts[j]});sizes.firstElementChild.click()}}});
-groups[1].firstElementChild.click();groups[0].firstElementChild.click()
+const canvas=$('#canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
+const colors=[['Tidewater','#7397a0'],['Rose clay','#bb7253'],['Garden sage','#74856a'],['Linen','#ecd5b0'],['Midnight','#34415a'],['Fig','#875570']]
+let idx=0,original,painted,mask,seed,sample,version=0,compare=false
+function selectWall(){
+ const {width:w,height:h,data:d}=original, n=w*h
+ mask=new Uint8Array(n)
+ if(!seed){
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+ const u=x*510/w,v=y*340/h,p=y*w+x
+ if(u<273||v<(u<373?86:96-(u-373)*.54)||v>195&&u<462||v>208+(u-461)*.55||u>395&&u<417&&v<146-(u-395)*.14&&v>99-(u-395)*.55||u>420&&u<450&&v<143-(u-420)*.16&&v>85-(u-420)*.52||u>453&&u<467&&v<139&&v>101||u>476&&v<134-(u-476)*.16&&v>57-(u-476)*.54||u>289&&u<334&&v>122&&v<152||u>336&&u<374&&v>114&&v<158||u>412&&u<441&&v>169||u>307&&u<326&&v>178)continue
+ if(d[4*p]>155&&d[4*p+1]>152&&d[4*p+2]>150)mask[p]=1
+ }
+ }else{
+ const tol=Number(field('range')),q=new Int32Array(n),seen=new Uint8Array(n),pos=seed[1]*w+seed[0]
+ let end=1,cur=0;q[0]=pos;seen[pos]=1
+ function visit(p){if(seen[p])return;seen[p]=1;let delta=0;for(let c=0;c<3;c++)delta+=(d[p*4+c]-d[pos*4+c])**2;if(delta<=tol*tol*3)q[end++]=p}
+ while(cur<end){const p=q[cur++];mask[p]=1;if(p%w)visit(p-1);if(p%w!==w-1)visit(p+1);if(p>=w)visit(p-w);if(p<n-w)visit(p+w)}
+ }
+ draw()
+}
+function draw(){
+ if(!original)return
+ const [name,hex]=colors[idx],rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16))
+ const d=original.data;painted=new ImageData(new Uint8ClampedArray(d),original.width,original.height)
+ for(let p=0;p<mask.length;p++)if(mask[p]){
+ const i=p*4,l=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)/210
+ for(let c=0;c<3;c++)painted.data[i+c]=rgb[c]*(.25+.75*l)+Math.max(0,l-1)*45
+ }
+ compare=false;show();$('#tone').textContent=name+'  ·  '+hex.toUpperCase()
+ $$('#palette button').forEach((b,i)=>b.ariaPressed=idx===i)
+}
+function show(){ctx.putImageData(compare?original:painted,0,0);$('#caption').textContent=compare?'Original':!seed&&!sample?'Tap a wall':colors[idx][0];$('#swap').textContent=compare?'See color':'See original'}
+async function loadPic(src,base){
+ const v=++version;const img=new Image()
+ try{img.src=src;await img.decode();if(v!==version)return
+ const scale=Math.min(1200/img.width,900/img.height,1)
+ canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale))
+ ctx.drawImage(img,0,0,canvas.width,canvas.height)
+ original=ctx.getImageData(0,0,canvas.width,canvas.height);sample=base;seed=null
+ $('#fileNote').textContent=base?'Photos stay on your device.':'Tap your wall to apply a swatch.'
+ if(base)selectWall();else{mask=new Uint8Array(canvas.width*canvas.height);draw()}
+ }catch{$('#fileNote').textContent='Try a JPG, PNG or WebP photo.'}
+ finally{if(!base)URL.revokeObjectURL(src)}
+}
+canvas.onclick=e=>{if(!original)return;const r=canvas.getBoundingClientRect();seed=[Math.min(canvas.width-1,Math.floor((e.clientX-r.left)*canvas.width/r.width)),Math.min(canvas.height-1,Math.floor((e.clientY-r.top)*canvas.height/r.height))];selectWall();$('#fileNote').textContent='Adjust the range to refine the edges.'}
+$('#range').oninput=()=>{if(seed)selectWall();else $('#fileNote').textContent='Tap a wall to refine the selection.'}
+$('#upload').onclick=()=>$('#image').click()
+$('#image').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>15000000||!/^image\/(jpeg|png|webp)$/.test(f.type))$('#fileNote').textContent='Use a JPG, PNG or WebP under 15 MB.';else loadPic(URL.createObjectURL(f),false);e.target.value=''}
+$('#swap').onclick=()=>{if(original){compare=!compare;show()}}
+function photo(){compare=false;show();return canvas.toDataURL('image/jpeg',.88)}
+$('#savePic').onclick=()=>{if(original)savePhoto(photo())}
+$('#resetPic').onclick=()=>loadPic('assets/p31.jpg',true)
+colors.forEach(([name,hex],i)=>{const b=document.createElement('button');b.style.background=hex;b.title=name;b.ariaLabel=name;b.onclick=()=>{idx=i;draw()};$('#palette').append(b)})
+$('#resetPic').click()
+function scope(){
+ const ex=field('job')==='Exterior'
+ $('#scope').replaceChildren(...(ex?['Full exterior','Siding only','Exterior trim']:field('property')==='Home'?['1–2 rooms','3–5 rooms','6+ rooms']:['Office','Warehouse','Other business']).concat('Unsure').map(s=>new Option(s,s)))
+ $('#extras').lastElementChild.hidden=ex;$('#extras').lastElementChild.querySelector('input').checked=false
+ advice()
+}
+function advice(){$('#advice').textContent=field('scope')==='Unsure'?'We’ll measure during a walkthrough. Pick a time to talk.':field('job')!=='Interior'?'Include a photo of the building if you can. An estimator will check access and surface condition.':'We’ll check wall condition and confirm your color with a physical sample.'}
+$('#job').onchange=$('#property').onchange=scope;$('#scope').onchange=advice;scope()
+$('#estimate').onsubmit=e=>{e.preventDefault()
+ const details=[field('property'),field('job'),field('scope'),...$$('#extras input:checked').map(x=>x.value)].join(' · ')
+ const shade=colors[idx].join(' '),pic=$('#attach').checked&&original?photo():null
+ request({summary:details+'\nColor idea: '+shade+'\nStart: '+field('start')+' · Call: '+field('call')+'\n'+(pic?(sample?'Sample room':'Customer photo')+' attached':'No photo attached'),photo:pic,next:field('call')+' follow-up. Confirm address, surface condition and measurement visit.',reply:'For your '+field('job').toLowerCase()+' project I can bring a physical sample close to '+colors[idx][0]+'. Which '+field('call').toLowerCase()+' works for a walkthrough?'})
+}
 </script>
-<footer><a href="/showcase/">← More Brim demos</a> <a href="/preview/">Get a free preview ↗</a><span>Fictional Brim demo · Sample pricing · No orders or bookings</span></footer></body></html>
+</main><footer><a href="/showcase/">More demos</a> <a href="/preview/">Build a tool for my business ↗</a><small>Fictional demo · Sample pricing · Nothing is transmitted or booked</small></footer></body></html>

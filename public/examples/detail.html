@@ -1,51 +1,133 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Apex · Brim design study</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="assets/common.css"></head><body>
-<dialog id="reviewModal"><h2></h2><p></p><small>Design demo only. No request has been sent and no payment is due.</small><button class="cta" onclick="this.closest('dialog').close()">Back to editing</button></dialog>
-<script>function review(title,body){const d=document.querySelector('dialog');d.querySelector('h2').textContent=title;d.querySelector('p').textContent=body;d.showModal()}</script>
-<style>
-body{--ink:#f7f5ef;--bg:#101112;--pop:#ffd83d;--on:#101112}
-header{background:#101112;padding-block:18px}
-.brand{font:23px/1 Os;text-transform:uppercase;letter-spacing:-.6px}
-.brand i{width:42px;height:32px;transform:skewX(-25deg);background:repeating-linear-gradient(90deg,var(--pop) 0 9px,transparent 9px 14px);margin-right:6px}
-.cta,select,button{border-radius:2px}
-.hero{background:linear-gradient(90deg,#0a0b0dfc 0%,#0a0b0dcc 29%,#0a0b0d18 69%),linear-gradient(0deg,#101112cc,transparent 35%),url(assets/p0.jpg) 50% 54%/cover;padding-block:4.2vw}
-h1,h2{font-family:Os;text-transform:uppercase;font-weight:400;letter-spacing:-.045em}
-h1{font-size:7.7vw;margin:24px 0 28px;line-height:1.03}
-h1 i,.eyebrow,#sum{color:var(--pop)}
-.hero p{max-width:415px;margin-bottom:25px}
-#build{padding-block:3vw;display:grid;grid-template-columns:32% 1fr;gap:4vw}
-h2{margin:13px 0}#build p{font-size:15px;color:#c1c1c1}
-.vehicle{padding:20px;background:#1e2022;border-left:3px solid var(--pop);margin-bottom:12px}
-select{width:100%;background:#101112;font-size:16px}label{flex:1;min-width:145px}
-label select{margin-top:7px}input{accent-color:var(--pop)}
-.vehicle .line{margin-top:15px;flex-wrap:wrap}
-.remove{border:0;padding:0;color:#ddd;text-decoration:underline;font-size:14px}
-#sum{font:32px Os}#next{margin-top:18px}
-@media(max-width:850px){.hero{background:linear-gradient(#090a0ce8 0%,#090a0cdb 49%,transparent 75%,#101112 100%),url(assets/p0.jpg) center bottom/auto 74% no-repeat,#0f1012;padding:30px 5% 210px}h1{font-size:14vw;margin:18px 0}.hero p{margin-bottom:18px;max-width:335px}.brand{font-size:17px}.brand i{width:27px;height:25px;margin:0}#build{display:block;padding-block:28px}.vehicle{margin-top:20px;padding:14px}.vehicle label{min-width:114px;font-size:13px}.vehicle select{font-size:14px;padding:10px 3px}.vehicle .row b{flex-basis:100%}.vehicle .line{gap:10px}.vehicle .row{gap:6px}#sum{font-size:24px}.line{flex-wrap:wrap}#add{padding:11px;font-size:14px}}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Apex Auto detailing · Interactive proposal</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="assets/layout.css"></head>
+<body class="detail"><header><div class="brand"><i></i><div>Apex<small>Auto detailing</small></div></div><div class="flex"><small class="desktop">Canton · Georgia</small><button id="desk">Owner view<span id="count"></span></button></div></header>
+<dialog id="request"><div class="line"><b class="k">Demo request</b><button data-close>Back</button></div><form id="capture" class="stack"><h2>Check your details</h2><div class="note ticket" id="summary"></div><p class="muted">Use sample details. This demo keeps the request in this tab until you reload. Nothing is sent or booked.</p><button type="button" id="sample">Use sample contact</button>
+<div class="pair"><label>First name<input id="who" required autocomplete="off" maxlength="60"></label><label>Email<input id="email" required autocomplete="off" type="email" maxlength="150"></label></div>
+<label>Anything else? <textarea rows="2" id="note" maxlength="450"></textarea></label><button class="primary">Create demo request</button></form></dialog>
+<dialog id="done" class="stack"><div class="line"><b class="k">Saved in this tab only</b><button data-close>Close</button></div><h2>Your plan is ready.</h2><div class="ticket" id="receipt"></div><small>No message sent. Availability and prices need confirmation.</small><div class="flex"><button id="save">Download plan</button></div><button class="primary" id="showOwner">See what the owner gets</button></dialog>
+<dialog id="owner" class="stack"><div class="line"><b class="k">Owner view · Demo inbox</b><button data-close>Back to site</button></div>
+<div class="note" id="empty">No requests yet. Build one on the site or try a sample below.<button class="primary" id="seed">Preview a sample lead</button></div>
+<div id="lead" class="stack" hidden><div class="pair"><label>Request<select id="pick"></select></label><label>Status<select id="status"><option>New</option><option>Reviewing</option><option>Follow up</option><option>Won</option><option>Closed</option></select></label></div>
+<div class="note" id="needs"></div><div class="ticket" id="brief"></div><img id="thumb" alt="Customer color study" hidden><button id="getImage" hidden>Save color study</button>
+<label>Suggested reply · editable<textarea id="answer"></textarea></label><div class="flex"><button id="export">Download brief &amp; reply</button><button id="erase">Remove request</button></div></div>
+<small>Only this tab can see these samples. Reloading clears them.</small></dialog>
+<script src="assets/shared.js"></script><main><style>
+.detail h1,.detail h2,.detail #total{font-family:Os;text-transform:uppercase;letter-spacing:-.035em;font-weight:600}
+.detail h1{font-size:clamp(37px,4.5vw,68px)}
+.detail b.k,.detail #total{color:var(--accent)}
+#total{font-size:38px;line-height:1.2}
+#hero{border-radius:5px;background:linear-gradient(90deg,#101113 0%,#101113a8 46%,transparent 90%),url(assets/p0.jpg) center 54%/cover;padding:34px 3vw 40px}
+#hero h1{margin-top:14px;max-width:8.3em}
+#cars{margin-top:20px}
+.car{border-left:3px solid var(--accent)}
+.car select,.detail aside input,.detail aside select{background:#131518}
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.services button{text-align:left;background:#141518;font-size:15px;display:grid;gap:5px}
+.services button[aria-pressed=true]{border:1px solid var(--accent);background:#34301e;color:#ffe577}
+.services button b{font-size:20px;letter-spacing:-.05em}
+.services button span{display:block;font-size:13px;font-weight:450}
+.services button[aria-pressed=true]:before{content:'✓ Selected';font-size:12px}
+#slots button{font-size:14px}
+#breakdown{white-space:pre-line;line-height:1.8}
+#slots{gap:7px}
+.detail .note{color:#f3dd8a}
+@media(max-width:580px){.services{grid-template-columns:1fr;gap:6px}.services button{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;font-size:14px}.services button b{font-size:17px;margin-left:auto}.services button span{width:100%;font-size:12px}.services button[aria-pressed=true]:before{content:'✓'}#hero{padding:20px 12px}.car .pair{grid-template-columns:1fr 1fr}.car{padding:15px}.car select{font-size:14px;padding:11px 4px}#cars{margin-top:14px}}
 </style>
-<header><a class="brand" href="#"><i></i><span>Apex<small>Auto detailing</small></span></a><nav><a href="#build">Services &amp; pricing</a><a href="#build">Multiple vehicles</a></nav><a class="cta" href="#build">Get a quote</a></header>
-<main><section class="hero"><div class="eyebrow">Metro Atlanta &nbsp; // &nbsp; Mobile detailing</div><h1>Showroom<br><i>to your door.</i></h1><p>One ride or the whole driveway. Build your detail and see a combined estimate before you schedule.</p><a class="cta" style="width:fit-content" href="#build">Price my detail</a></section>
-<section id="build"><div><span class="eyebrow">// &nbsp; Quote builder</span><h2>Your garage</h2><p>Pick a service for each vehicle. Starting estimates vary by size and condition. Confirm the final price before booking.</p></div>
-<div><div id="vehicles"></div><div class="line"><button id="add">＋ Add vehicle</button><div><small>Estimated total</small><div id="sum" aria-live="polite"></div></div></div><button class="cta" id="next">Review my quote</button></div></section></main>
+<div class="grid">
+<div><div id="hero"><b class="k">Mobile detailing &nbsp; / &nbsp; Canton, GA</b><h1>What does your car need?</h1></div>
+<div class="stack" id="cars"></div>
+<button style="margin-top:14px" id="add">＋ Add another vehicle</button></div>
+<aside class="sheet stack"><div class="line"><h2>Visit estimate</h2><b class="k" id="countCars"></b></div>
+<div id="breakdown"></div>
+<div class="rule"><div id="total" aria-live="polite"></div><p id="duration"></p></div>
+<small>Starting prices. Heavy staining or pet hair may cost extra. Durations and openings are illustrative.</small>
+<label>Service city<input list="areas" id="city" maxlength="60" value="Canton" autocomplete="off"></label><datalist id="areas"></datalist>
+<label>Can we use water and electricity on site?<select id="power"><option>Yes, both</option><option>Unsure</option><option>No</option></select></label>
+<div class="note" id="check"></div>
+<div class="line rule"><h3>Preferred visit</h3><b class="k">Sample times · ET</b></div>
+<div id="slots" class="flex"></div>
+<small id="timing">Only windows long enough for your vehicles are shown.</small>
+<button id="book" class="primary">Review visit request</button>
+<button id="calendar">Save tentative calendar hold ↓</button>
+</aside></div>
 <script>
-const rates=[[[100,100],[155,155],[255,255]],[[110,120],[175,175],[270,280]]];
-function price(a,b){return '$'+a+(a===b?'':'–$'+b)}
-function update(){
-let lo=0,hi=0,lines=[];
-[...vehicles.children].forEach((v,i)=>{
-const [car,tier]=v.querySelectorAll('select'),extra=v.querySelector('input').checked?50:0;
-const [a,b]=rates[car.selectedIndex][tier.selectedIndex].map(n=>n+extra);
-lo+=a;hi+=b;v.querySelector('strong').textContent=price(a,b);
-v.querySelector('b').textContent='Vehicle '+(i+1);v.querySelector('button').hidden=vehicles.children.length===1;
-lines.push(car.value+' · '+tier.value+(extra?' + engine bay':'')+' · '+price(a,b))
-});
-document.getElementById('sum').textContent=price(lo,hi);
-add.disabled=vehicles.children.length>=12;
-return lines.join('\n')+'\nEstimated total '+price(lo,hi)
+const areas='Macedonia|Brookhaven|Cherokee County|Cartersville|Ball Ground|Canton|Woodstock|Acworth|Dawsonville|Cumming|Dahlonega|Forsyth|Jasper'.split('|')
+areas.forEach(x=>$('#areas').append(new Option(x,x)))
+const rates=[[[100,100],[155,155],[255,255]],[[110,120],[175,175],[270,280]]]
+const tiers=['General','Wash & wax','Full detail'],info=['Wash, vacuum & wipe-down','General service plus exterior wax','Wax, carpet shampoo & seat care']
+const goals=['Routine clean','Protect the paint','Deep-clean seats','Heavy pet hair','Stains or spills']
+const vehicles=[]
+const amount=(a,b)=>money(a*100)+(a===b?'':'–'+money(b*100))
+const duration=m=>Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'')
+const car=()=>({type:0,goal:0,service:0,engine:false})
+let windowChoice='',available=[],report,issues,mins
+function render(){
+ $('#cars').replaceChildren()
+ vehicles.forEach((v,i)=>{
+ const box=document.createElement('div');box.className='sheet stack car'
+ box.innerHTML='<div class="line"><b class="k">Vehicle 0'+(i+1)+'</b>'+(vehicles.length>1?'<button class="remove">Remove</button>':'')+'</div><div class="pair"><label>Vehicle<select class="type"><option>Car</option><option>Truck or SUV</option></select></label><label>Main goal<select class="goal"></select></label></div><div class="services"></div><div class="line"><label><input type="checkbox" class="engine">Engine bay +$50</label><small class="reason"></small></div>'
+ const find=s=>box.querySelector(s)
+ goals.forEach(x=>find('.goal').append(new Option(x,x)))
+ find('.type').selectedIndex=v.type;find('.goal').selectedIndex=v.goal;find('.engine').checked=v.engine
+ find('.type').onchange=e=>{v.type=e.target.selectedIndex;refresh()}
+ find('.goal').onchange=e=>{v.goal=e.target.selectedIndex;v.service=Math.min(2,v.goal);refresh()}
+ find('.engine').onchange=e=>{v.engine=e.target.checked;refresh()}
+ if(find('.remove'))find('.remove').onclick=()=>{vehicles.splice(i,1);render()}
+ tiers.forEach((name,j)=>{let b=document.createElement('button');b.onclick=()=>{v.service=j;refresh()};find('.services').append(b)})
+ $('#cars').append(box)
+ })
+ $('#add').hidden=vehicles.length>=6;refresh()
 }
-add.onclick=()=>{
-const el=document.createElement('div');el.className='vehicle';
-el.innerHTML='<div class="row"><b></b><label>Type<select><option>Car</option><option>Truck or SUV</option></select></label><label>Service<select><option>General detail</option><option>Wash &amp; wax</option><option>Full detail</option></select></label></div><div class="line"><label><input type="checkbox"> Engine bay +$50</label><button class="remove">Remove</button><strong></strong></div>';
-el.querySelector('button').onclick=()=>{el.remove();update()};el.onchange=update;vehicles.append(el);update()
-};add.click();document.getElementById('next').onclick=()=>review('Your detail',update())
+function refresh(){
+ let low=0,high=0;mins=0;issues=[];let lines=[],details=[]
+ vehicles.forEach((v,i)=>{
+ const el=$$('.car')[i],extra=v.engine?50:0,[lo,hi]=rates[v.type][v.service].map(x=>x+extra)
+ const rec=Math.min(2,v.goal)
+ el.querySelectorAll('.services button').forEach((b,j)=>{b.innerHTML=tiers[j]+'<b>'+amount(...rates[v.type][j])+'</b><span>'+info[j]+'</span>';b.ariaPressed=j===v.service})
+ el.querySelector('.reason').textContent=rec===v.service?'Matches your goal':'Suggested for this goal: '+tiers[rec]
+ if(v.goal>=3)issues.push('Vehicle '+(i+1)+' needs photos to confirm pricing.')
+ if(v.service<rec)issues.push('Check service scope for vehicle '+(i+1)+'.')
+ low+=lo;high+=hi;mins+=[90,135,210][v.service]+v.type*30+(v.engine?30:0)+(v.goal>=3?45:0)
+ let line=(i+1)+'. '+(v.type?'Truck/SUV':'Car')+' · '+tiers[v.service]+(extra?' + engine bay':'')+' · '+amount(lo,hi)
+ lines.push(line);details.push(line+' ('+goals[v.goal]+')')
+ })
+ $('#breakdown').textContent=lines.join('\n')
+ $('#total').textContent=amount(low,high);$('#duration').textContent='Allow about '+duration(mins)
+ $('#countCars').textContent=vehicles.length+(vehicles.length===1?' vehicle':' vehicles')
+ const city=field('city'),area=areas.some(x=>x.toLowerCase()===city.toLowerCase()),access=$('#power').selectedIndex===0
+ if(!area)issues.push('Verify travel to this city.')
+ if(!access)issues.push('Check water and power or agree on another location.')
+ available=[]
+ if(access&&area)for(let i=1;i<15&&available.length<5;i++){
+ const dt=day(i),date=new Date(dt+'T12:00:00')
+ if(date.getDay()===0)continue
+ const blocks=[[[540,720],[780,1020]],[[540,1020]],[[600,960]],[[480,780],[840,1020]]][i%4]
+ for(let [start,end] of blocks)if(start+mins<=end&&available.length<5)available.push({dt,start,key:dt+'-'+start,label:date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+' · '+(start/60%12||12)+(start>=720?' pm':' am')})
+ }
+ if(!available.some(a=>a.key===windowChoice))windowChoice=''
+ $('#slots').replaceChildren()
+ for(let a of available){
+ const b=document.createElement('button');b.textContent=a.label;b.ariaPressed=windowChoice===a.key;b.onclick=()=>{windowChoice=windowChoice===a.key?'':a.key;refresh();[...$('#slots').children][available.findIndex(item=>item.key===a.key)].focus({preventScroll:true})};$('#slots').append(b)
+ }
+ if(!available.length&&access&&area)issues.push('Plan a split visit for this group.')
+ $('#check').textContent=issues.join(' ')||city+' is listed. Water and power confirmed by customer.'
+ $('#timing').textContent=available.length?'Sample openings that fit this visit. Choose one or request a callback.':'Request a callback to arrange the visit.'
+ $('#book').textContent=windowChoice?'Review visit request':'Request a callback'
+ $('#calendar').hidden=!windowChoice
+ report=details.join('\n')+'\nStarting estimate '+amount(low,high)+' · '+duration(mins)+' estimated\n'+city+' · Water and power: '+field('power')+'\n'+(available.find(a=>a.key===windowChoice)?.label+' ET · tentative')
+ if(!windowChoice)report=report.split('\n').slice(0,-1).join('\n')+'\nCallback requested'
+}
+$('#calendar').onclick=()=>{
+ const a=available.find(s=>s.key===windowChoice)
+ if(!a)return
+ const time=m=>a.dt.replaceAll('-','')+'T'+String(Math.floor(m/60)).padStart(2,'0')+String(m%60).padStart(2,'0')+'00'
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
+ saveFile('tentative-detail.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Brim//Visit preview//EN','BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@madebybrim.com','DTSTAMP:'+stamp,'DTSTART;TZID=America/New_York:'+time(a.start),'DTEND;TZID=America/New_York:'+time(a.start+mins),'SUMMARY:Demo - tentative detail (not booked)','STATUS:TENTATIVE','END:VEVENT','END:VCALENDAR',''].join('\r\n'),'text/calendar')
+}
+$('#book').onclick=()=>{
+ if(!field('city'))return $('#city').focus()
+ request({summary:report,next:issues.join(' ')||'Confirm the address and appointment with the customer.',reply:'Your visit in '+field('city')+' starts around '+$('#total').textContent+'. '+(issues.length?(vehicles.some(v=>v.goal>=3)?'Could you send photos of the areas that need extra attention? ':'')+($('#power').selectedIndex?'Would another location have both water and electricity?':'Which address should I check for the visit?'):'Could you send the address so I can check the route?')+' I’ll confirm the price and time before we book.'})}
+$('#city').oninput=refresh;$('#power').onchange=refresh
+$('#add').onclick=()=>{vehicles.push(car());render();$('.car:last-child .type').focus()}
+vehicles.push(car());render()
 </script>
-<footer><a href="/showcase/">← More Brim demos</a> <a href="/preview/">Get a free preview ↗</a><span>Fictional Brim demo · Sample pricing · No orders or bookings</span></footer></body></html>
+</main><footer><a href="/showcase/">More demos</a> <a href="/preview/">Build a tool for my business ↗</a><small>Fictional demo · Sample pricing · Nothing is transmitted or booked</small></footer></body></html>
