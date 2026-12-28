@@ -2,7 +2,67 @@ import {commerce} from './commerce.js'
 import {inspectSite} from './preview.js'
 const answer = (status, msg) =>
   Response.json({ msg }, { status, headers: { "Cache-Control": "no-store" } });
-export async function submit(req, db) {
+const inquiryRef = id => id.slice(0,8).toUpperCase();
+
+// Only send server-generated text to the configured owner. The brief stays private.
+export async function ownerAlert(env, row, transport = fetch) {
+  const to = env.BRIM_ALERT_TO;
+  const ref = inquiryRef(row.id);
+  const kind = row.project === "Preview request" ? "preview request" : "project request";
+  const response = await transport(
+    "https://api.cloudflare.com/client/v4/accounts/" + env.BRIM_ALERT_ACCOUNT + "/email/sending/send",
+    {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(5500),
+      headers: { Authorization: "Bearer " + env.BRIM_ALERT_TOKEN, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: "alerts@madebybrim.com", to,
+        subject: "Brim " + kind + " " + ref,
+        text: "Hi Noah,\n\nBrim saved a " + kind + " at " + new Date(row.received).toISOString() +
+          ".\n\nOpen Website inbox in Fieldbook to review request " + ref +
+          " and reply to the business.\n\nBrim",
+      }),
+    },
+  );
+  const body = await response.json().catch(() => null);
+  if (response.status === 429 || response.status >= 500) return "retry";
+  if (!response.ok || body?.success === false) return "failed";
+  const result = body?.result;
+  if (result?.permanent_bounces?.includes(to)) return "bounced";
+  if (!body?.success || !result?.message_id) return "unknown";
+  if (result.delivered?.includes(to)) return "delivered";
+  return result.queued?.includes(to) ? "queued" : "unknown";
+}
+
+// Atomic claim prevents concurrent submissions and Fieldbook reads from double-sending.
+// Retry explicit transient rejections only. A timeout can mean delivery already happened.
+export async function dispatchAlert(env, transport = fetch) {
+  if (!env.BRIM_ALERT_TO || !env.BRIM_ALERT_TOKEN ||
+      !/^[a-f0-9]{32}$/i.test(env.BRIM_ALERT_ACCOUNT || "")) return;
+  const now = Date.now();
+  const row = await env.DB.prepare(`
+    UPDATE inquiries SET brief=json_set(brief, '$._alert', 'sending',
+      '$._attempt', json_extract(brief, '$._attempt')+1, '$._tried', ?)
+    WHERE id=(
+      SELECT id FROM inquiries WHERE received>? AND (
+        json_extract(brief, '$._alert')='pending' OR
+        (json_extract(brief, '$._alert')='retry' AND json_extract(brief,'$._tried')<?)
+      ) AND json_extract(brief,'$._attempt') BETWEEN 0 AND 2
+      ORDER BY received LIMIT 1
+    ) AND (SELECT count(*) FROM inquiries WHERE received>? AND json_extract(brief,'$._tried')>?)<15
+    RETURNING id,received,json_extract(brief,'$.project') AS project,json_extract(brief,'$._attempt') AS attempt
+  `).bind(now, now-86400000, now-300000, now-86400000, now-3600000).first();
+  if (!row) return;
+  let status = await ownerAlert(env, row, transport).catch(() => "unknown");
+  if (status === "retry" && row.attempt >= 3) status = "failed";
+  await env.DB.prepare("UPDATE inquiries SET brief=json_set(brief,'$._alert',?) WHERE id=?")
+    .bind(status,row.id).run();
+}
+async function notifyOwner(env,ctx) {
+  const task = dispatchAlert(env).catch(() => console.warn("Owner alert pending. Check Website inbox."));
+  if (ctx?.waitUntil) ctx.waitUntil(task);
+  else await task;
+}
+export async function submit(req, db, env = {}, ctx) {
   if (
     req.method !== "POST" ||
     req.headers.get("origin") !== new URL(req.url).origin ||
@@ -36,31 +96,33 @@ export async function submit(req, db) {
       (data.website && !/^https?:\/\//i.test(data.website))
     )
       return answer(400, "Check your contact information and project details.");
-    const email = data.email.trim().toLowerCase(),
+    const id = crypto.randomUUID(),
+      email = data.email.trim().toLowerCase(),
       t = Date.now();
     const result = await db
       .prepare(
         "INSERT INTO inquiries (id,received,email,brief) SELECT ?,?,?,? WHERE (SELECT count(*) FROM inquiries WHERE received>? AND email=?)<3 AND (SELECT count(*) FROM inquiries WHERE received>?)<40",
       )
       .bind(
-        crypto.randomUUID(),
+        id,
         t,
         email,
-        JSON.stringify(data),
+        JSON.stringify({...data, _alert:"pending", _attempt:0, _tried:0}),
         t - 3600000,
         email,
         t - 60000,
       )
       .run();
-    return result.meta.changes
-      ? answer(201, "Your brief is in. Noah will reply by email.")
-      : answer(429, "Too many requests. Please try again later.");
+    if (!result.meta.changes) return answer(429, "Too many requests. Please try again later.");
+    await notifyOwner(env,ctx).catch(() => {});
+    return Response.json({msg:"Your brief is in. Noah will reply by email.",reference:inquiryRef(id)},
+      {status:201,headers:{"Cache-Control":"no-store"}});
   } catch {
     return answer(503, "We couldn’t save your brief. Please retry later.");
   }
 }
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     let u = new URL(req.url);
     if (["/api/desk","/api/share","/api/receipt","/api/stripe/webhook"].includes(u.pathname))return commerce(req,env);
     if (u.pathname === "/api/preview") return inspectSite(req);
@@ -97,6 +159,7 @@ export default {
       } catch {
         return answer(403, "Denied");
       }
+      await notifyOwner(env,ctx).catch(() => {});
       const ret = await env.DB.prepare(
         "SELECT id,email,received,brief FROM inquiries ORDER BY received DESC LIMIT 100",
       ).all();
@@ -104,7 +167,7 @@ export default {
         headers: { "Cache-Control": "private, no-store" },
       });
     }
-    if (u.pathname === "/api/inquiry") return submit(req, env.DB);
+    if (u.pathname === "/api/inquiry") return submit(req, env.DB, env, ctx);
     if (req.method !== "GET" && req.method !== "HEAD")
       return new Response(null, { status: 405 });
     if (env.ASSETS) {

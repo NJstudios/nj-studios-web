@@ -75,6 +75,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
   const preferred = options.findIndex((o) => o.name === params.get("package")),
     preset = findSite(params.get("style") || "")?.key;
   const [step, go] = useState(0),
+    [reference, setReference] = useState(""),
     [email, e] = useState(""),
     [company, c] = useState(""),
     [website, w] = useState(""),
@@ -268,6 +269,8 @@ export function Journey({ params }: { params: URLSearchParams }) {
         }),
       });
       if (r.status === 201) {
+        const receipt = await r.json().catch(() => null);
+        setReference(receipt?.reference || "");
         next(4);
         window.dispatchEvent(new Event("brim:inquiry-saved"));
       } else
@@ -289,10 +292,10 @@ export function Journey({ params }: { params: URLSearchParams }) {
       <div className="bodyB thanksB" role="status">
         <Check size={42} />
         <h1>Request received.</h1>
+        {reference && <strong>Reference {reference}</strong>}
         <p>
-          Noah will email the scope and timing. For eligible Launch sites, we
-          agree on a 48-hour preview window before work starts. No payment
-          today.
+          Noah will reply personally to {email} with scope and timing. This is
+          your confirmation. No automated email or payment today.
         </p>
         <a className="glassB" href="/">
           Back to Brim

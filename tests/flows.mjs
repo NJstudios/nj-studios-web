@@ -61,10 +61,22 @@ try {
   await p.getByRole("button", { name: "Improve one thing" }).click();
   await p.getByRole("button", { name: "Review my project" }).click();
   assert.equal(await p.locator("select[name=project]").inputValue(), "0");
-  if (!process.env.BASE) {
-    await p.getByRole("button", { name: "Request my proposal" }).click();
-    await p.getByRole("status").waitFor();
-  }
+  // Run both submit paths without sending a real lead, even against a hosted build.
+  const requests = [];
+  await p.route("**/api/inquiry", async route => {
+    requests.push(route.request().postDataJSON());
+    await route.fulfill({ status:201, json:{ reference:"DAD01234" } });
+  });
+  await p.getByRole("button", { name: "Request my proposal" }).click();
+  await p.getByText("Reference DAD01234").waitFor();
+  await open("/start/",390);
+  await p.locator("[name=email]").fill("test@example.com");
+  await p.getByRole("button", { name: "Request a free preview" }).click();
+  await p.getByText("Reference DAD01234").waitFor();
+  assert.equal(requests.length,2);
+  assert.equal(requests[1].project,"Preview request");
+  assert.equal(requests[1].email,"test@example.com");
+  assert.ok(requests[1].timeline && requests[1].company);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

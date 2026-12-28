@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../worker/index.js";
+import {dispatchAlert} from "../worker/index.js";
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync} from "node:fs";
 import { generateKeyPairSync, sign } from "node:crypto";
 const request = (path, data, origin = "https://nj.example", headers = {}) =>
   new Request("https://nj.example/api/" + path, {
@@ -18,6 +21,76 @@ const info = {
   budget: "ok",
   email: "demo@example.com",
 };
+function fixture() {
+  const db = new DatabaseSync(":memory:");
+  db.exec(readFileSync(new URL("../drizzle/0000_lonely_daimon_hellstrom.sql",import.meta.url),"utf8"));
+  return {
+    db,
+    brief: () => JSON.parse(db.prepare("select brief from inquiries").get().brief),
+    env: {
+      BRIM_ALERT_ACCOUNT:"a".repeat(32), BRIM_ALERT_TO:"owner@example.com", BRIM_ALERT_TOKEN:"test",
+      DB: { prepare(sql) {
+        const stmt=db.prepare(sql);
+        return {bind:(...args)=>({run:()=>({meta:stmt.run(...args)}),first:()=>stmt.get(...args)})};
+      }},
+    },
+  };
+}
+test("Only a saved request generates a fixed-recipient alert, with a matching reference",async t=>{
+  const {env,brief}=fixture();
+  const calls=[];
+  t.mock.method(globalThis,"fetch",async (url,options)=>{
+    calls.push(JSON.parse(options.body));
+    return Response.json({success:true,result:{message_id:"id",delivered:[env.BRIM_ALERT_TO]}});
+  });
+  await worker.fetch(request("inquiry",{...info,fax:"spam"}),env);
+  assert.equal(calls.length,0);
+  const req=request("inquiry",{...info,notes:"Secret notes",_alert:"sent",to:"other@example.com"});
+  const pending=[];
+  const result=await worker.fetch(req,env,{waitUntil:p=>pending.push(p)});
+  assert.equal(result.status,201);
+  const {reference}=await result.json();
+  assert.match(reference,/^[A-F0-9]{8}$/);
+  await Promise.all([...pending,dispatchAlert(env)]);
+  assert.equal(brief()._alert,"delivered");
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].to,env.BRIM_ALERT_TO);
+  assert.ok(calls[0].subject.endsWith(reference));
+  assert.doesNotMatch(JSON.stringify(calls),/Secret notes|demo@|other@/);
+});
+test("Provider outages preserve requests. Retry only rejected attempts, with a cooldown and limit",async t=>{
+  const {db,env,brief}=fixture();
+  const send=t.mock.method(globalThis,"fetch",async()=>new Response(null,{status:503}));
+  const result=await worker.fetch(request("inquiry",info),env);
+  assert.equal(result.status,201);
+  assert.equal(brief()._alert,"retry");
+  assert.equal(brief().notes,info.notes);
+  await dispatchAlert(env);
+  assert.equal(send.mock.callCount(),1);
+  for(let i=0;i<4;i++){
+    db.exec("UPDATE inquiries SET brief=json_set(brief,'$._tried',0)");
+    await dispatchAlert(env);
+  }
+  assert.equal(send.mock.callCount(),3);
+  assert.equal(brief()._alert,"failed");
+});
+test("Do not resend after ambiguous delivery, a queued acceptance or a bounce",async()=>{
+  for (const status of ["unknown","queued","bounced"]) {
+    const {env,brief}=fixture();
+    await worker.fetch(request("inquiry",info),{DB:env.DB});
+    let sent=0;
+    const send=async()=>{
+      sent++;
+      if(status==="unknown") throw Error("timeout");
+      return Response.json({success:true,result:{message_id:"id",
+        [status==="queued"?"queued":"permanent_bounces"]:[env.BRIM_ALERT_TO]}});
+    };
+    await dispatchAlert(env,send);
+    await dispatchAlert(env,send);
+    assert.equal(sent,1);
+    assert.equal(brief()._alert,status);
+  }
+});
 test("Check origin, trap, validation and database limits", async () => {
   const env = {
     DB: {
