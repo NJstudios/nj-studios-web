@@ -1,4 +1,4 @@
-// Translate supported requests to a bounded design patch. Free-form notes stay local.
+// Translate supported requests to a bounded design patch. These controls take precedence over inferred styles.
 import type { Edits } from "./tune";
 export const rows = ["top", "middle", "bottom"],
   columns = ["left", "center", "right"];

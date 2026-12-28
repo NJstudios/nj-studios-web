@@ -4,6 +4,7 @@ fs.writeFileSync(
   "dist/server/index.js",
   fs
     .readFileSync("worker/index.js", "utf8")
+    .replace("import {design} from './design.js'",()=>fs.readFileSync("worker/design.js","utf8"))
     .replace("import {commerce} from './commerce.js'",()=>fs.readFileSync("worker/commerce.js","utf8"))
     .replace("import {inspectSite} from './preview.js'", () =>
       fs.readFileSync("worker/preview.js", "utf8"),

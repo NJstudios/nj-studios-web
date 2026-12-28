@@ -8,28 +8,26 @@ try {
   p.on("request", (r) => requests.push(r.url()));
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  await p.addInitScript(() => {
-    Object.defineProperty(window, "LanguageModel", {
-      value: {
-        availability: async () => "available",
-        create: async () => ({
-          prompt: async (text) => {
-            if (text.includes("slow"))
-              await new Promise((r) => setTimeout(r, 500));
-            return JSON.stringify({
-              direction: "luxury magazine",
-              layout: "Editorial",
-              font: "serif",
-              accent: "#ffaa00",
-              position: "bottom left",
-              headline: "<img src=x>",
-              image: "https://example.com/photo.png",
-              unknown: "ignored",
-              subtitle: "Built for local families.",
-            });
-          },
-          destroy: () => {},
-        }),
+  const calls = [];
+  await p.route("**/api/design", async (r) => {
+    const payload = r.request().postDataJSON();
+    calls.push(payload);
+    if (payload.note === "Bold, orange")
+      return r.fulfill({ json: { patch: {} } });
+    if (payload.note.includes("slow"))
+      await new Promise((done) => setTimeout(done, 500));
+    await r.fulfill({
+      json: {
+        patch: {
+          direction: "luxury magazine",
+          layout: "Editorial",
+          font: "serif",
+          accent: "#ffaa00",
+          headline: "<img src=x>",
+          image: "https://example.com/photo.png",
+          unknown: "ignored",
+          subtitle: "Built for local families.",
+        },
       },
     });
   });
@@ -89,8 +87,16 @@ try {
   await p.waitForTimeout(650);
   assert.equal(await f.locator(".draftB").getAttribute("data-layout"), "Bold");
   await input.fill("Give it a magazine style and write a subtitle");
-  await click("Apply changes");
   await f.getByText("Built for local families.").waitFor();
+  assert.ok(calls.length >= 3);
+  assert.deepEqual(Object.keys(calls[0]).sort(), [
+    "city",
+    "goal",
+    "kind",
+    "note",
+    "topics",
+  ]);
+  assert.ok(!JSON.stringify(calls).includes("Acme Builders"));
   await click("Review my project");
   await p.locator("[name=email]").fill("test@example.com");
   await click("Request my proposal");

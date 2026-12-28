@@ -1,3 +1,4 @@
+import {design} from './design.js'
 import {commerce} from './commerce.js'
 import {inspectSite} from './preview.js'
 const answer = (status, msg) =>
@@ -125,6 +126,7 @@ export default {
   async fetch(req, env, ctx) {
     let u = new URL(req.url);
     if (["/api/desk","/api/share","/api/receipt","/api/stripe/webhook"].includes(u.pathname))return commerce(req,env);
+    if (u.pathname === "/api/design") return design(req);
     if (u.pathname === "/api/preview") return inspectSite(req);
     if (u.pathname === "/api/inbox") {
       const t = req.headers.get("x-nj-time"),

@@ -1,21 +1,9 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Undo2 } from "lucide-react";
 import type { Edits } from "./tune";
-import { type Draft, instruction, prompt, selectEdits } from "./designAI";
+import { type Draft, selectEdits } from "./designAI";
+import { feedback } from "./feedback";
 
-type Native = {
-  availability(): Promise<string>;
-  create(opts: { signal: AbortSignal }): Promise<{
-    prompt(
-      input: string,
-      options: { responseConstraint: object; signal: AbortSignal },
-    ): Promise<string>;
-    destroy(): void;
-  }>;
-};
-function builtIn() {
-  return (window as Window & { LanguageModel?: Native }).LanguageModel;
-}
 const names: Record<string, string> = {
   action: "button",
   secondary: "second button",
@@ -23,199 +11,198 @@ const names: Record<string, string> = {
   position: "button position",
   subtitle: "supporting line",
 };
+function scrub(value: string) {
+  return value
+    .replace(
+      /https?:\/\/[^\s]+|www\.[^\s]+|\S+@\S+|(?:\+?\d[ .()–-]*){7,}/gi,
+      " ",
+    )
+    .trim();
+}
 export function DesignAssistant({
   text,
+  kind,
   data,
   edits,
   apply,
 }: {
   text: string;
+  kind: string;
   data: Draft;
   edits: Edits;
   apply: (e: Edits) => void;
 }) {
-  const [native, nativeSet] = useState(false),
-    [consent, ask] = useState(false),
-    [ready, setReady] = useState(false);
-  const [phase, setPhase] = useState(""),
+  const [busy, wait] = useState(false),
     [message, report] = useState(""),
     [previous, remember] = useState<Edits>();
-  const release = useRef<(() => Promise<void>) | undefined>(undefined);
-  const task = useRef<AbortController | null>(null);
-  const last = useRef<Edits | null>(null);
-  const version = JSON.stringify([text, data, edits]);
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    builtIn()
-      ?.availability()
-      .then((v) => {
-        if (mounted.current) nativeSet(v === "available");
-      })
-      .catch(() => {});
-    return () => {
-      mounted.current = false;
-      task.current?.abort();
-      void release.current?.();
-    };
-  }, []);
-  useEffect(() => {
+  const last = useRef<Edits | null>(null),
+    task = useRef<AbortController | null>(null);
+  const cache = useRef(new Map<string, string>());
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const seen = useRef(text);
+  const version = JSON.stringify([text, kind, data, edits]);
+  const latest = useRef(version);
+  latest.current = version;
+  function stop() {
+    clearTimeout(timer.current);
     task.current?.abort();
+    task.current = null;
+  }
+  function commit(next: Edits) {
+    last.current = next;
+    apply(next);
+  }
+  useEffect(() => {
+    wait(false);
+    const changed = seen.current !== text;
+    seen.current = text;
     if (last.current !== edits) {
       remember(undefined);
       report("");
-    } else if (last.current) {
-      last.current = null;
     }
+    last.current = null;
+    if (changed && text.trim().length >= 3)
+      timer.current = setTimeout(() => void generate(false), 220);
+    return stop;
   }, [version]);
-  function commit(patch: Edits) {
-    last.current = patch;
-    apply(patch);
-  }
-  async function generate() {
-    if (task.current || !text.trim()) return;
-    ask(false);
+  async function generate(manual: boolean) {
+    clearTimeout(timer.current);
+    if (task.current || !text.trim() || latest.current !== version) return;
+    const { point } = feedback(text, !!data.number);
+    if (point) return;
     if (
-      /\b(connect (?:my|our)|backend|database|real payments|process payments|inventory sync|api key|password|plugin|webhook|integrate with)\b/i.test(
+      /\b(password|secret|api key|access token|private key|credit card|ssn|sk_live|sk_test|rk_live|rk_test)\b/i.test(
         text,
       )
     ) {
-      report(
-        "This needs an integration. I’ll keep it in the brief for Noah. AI edits the homepage preview only.",
-      );
+      report("Remove private details before previewing or sharing.");
       return;
     }
+    if (
+      /\b(connect (?:my|our)|backend|database|real payments|process payments|inventory sync|plugin|webhook|integrate with)\b/i.test(
+        text,
+      )
+    ) {
+      report("Saved as a note for Noah. Integrations need a separate setup.");
+      return;
+    }
+    const note = scrub(text);
+    if (!note) return;
+    const body = JSON.stringify({
+      note,
+      kind,
+      goal: data.goal,
+      topics: scrub(data.topics).slice(0, 160),
+      city: scrub(data.city).slice(0, 40),
+    });
     const ctrl = new AbortController();
     task.current = ctrl;
-    const { signal } = ctrl;
-    report("");
-    setPhase("Starting the editor…");
-    const input = prompt(data, text);
-    const timer = setTimeout(() => ctrl.abort("timeout"), 180000);
+    const timeout = setTimeout(() => ctrl.abort(), 2400);
+    const hint = setTimeout(() => {
+      if (task.current === ctrl) wait(true);
+    }, 180);
     try {
-      let raw: string;
-      const api = native ? builtIn() : undefined;
-      if (api) {
-        const session = await api.create({ signal });
-        try {
-          setPhase("Designing in your browser…");
-          raw = await session.prompt(instruction + "\n" + input.text, {
-            responseConstraint: input.schema,
-            signal,
-          });
-        } finally {
-          session.destroy();
-        }
-      } else {
-        const { runLocal, release: stop } = await import("./localModel");
-        release.current = stop;
-        signal.throwIfAborted();
-        raw = await runLocal(input, signal, (n) => {
-          if (!signal.aborted)
-            setPhase(
-              n === 101
-                ? "Designing in your browser…"
-                : n === 100
-                  ? "Starting the model…"
-                  : "Loading model · " + n + "%",
-            );
+      let raw = cache.current.get(body);
+      if (!raw) {
+        const res = await fetch("/api/design", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body,
+          signal: ctrl.signal,
+          credentials: "omit",
+          redirect: "error",
         });
-        if (!signal.aborted) setReady(true);
+        if (!res.ok) throw Error();
+        raw = JSON.stringify((await res.json()).patch);
+        if (!raw) throw Error();
+        if (cache.current.size >= 12)
+          cache.current.delete(cache.current.keys().next().value!);
+        cache.current.set(body, raw);
       }
-      signal.throwIfAborted();
-      const patch = selectEdits(text, data, raw, input.schema.properties);
-      const keys = Object.keys(patch);
+      if (
+        task.current !== ctrl ||
+        latest.current !== version ||
+        ctrl.signal.aborted
+      )
+        return;
+      const patch = selectEdits(text, data, raw);
+      const keys = Object.keys(patch) as (keyof Edits)[];
       if (!keys.length) {
-        report(
-          "No extra changes. Try a different direction or edit the details below.",
-        );
+        if (manual)
+          report(
+            previous
+              ? "Your preview is up to date."
+              : "No extra changes. Try another style or use the controls.",
+          );
         return;
       }
       remember(edits);
       commit({ ...edits, ...patch });
       report(
-        "Updated " +
-          keys.map((k) => names[k] || k).join(", ") +
-          ". Check the draft before sharing.",
+        keys.length > 3
+          ? "Updated your preview."
+          : "Updated " + keys.map((k) => names[k] || k).join(", ") + ".",
       );
     } catch {
-      if (!mounted.current) return;
-      if (signal.aborted) {
+      if (task.current === ctrl && latest.current === version)
         report(
-          signal.reason === "timeout"
-            ? "The model timed out. Retry or use instant edits."
-            : "Changes canceled. Your draft is intact.",
-        );
-      } else if (native) {
-        nativeSet(false);
-        report("Built-in AI unavailable. Try the optional local model.");
-      } else
-        report(
-          "The editor couldn’t finish. Check your connection and free storage, or try a shorter request. Instant edits still work.",
+          "Suggestions unavailable. Instant edits still work. Select Apply changes to retry.",
         );
     } finally {
-      clearTimeout(timer);
-      if (task.current === ctrl) task.current = null;
-      if (mounted.current) setPhase("");
+      clearTimeout(timeout);
+      clearTimeout(hint);
+      if (task.current === ctrl) {
+        task.current = null;
+        wait(false);
+      }
     }
   }
   return (
     <div className="aiB">
       <div className="aiRowB">
-        {phase ? (
-          <button type="button" onClick={() => task.current?.abort()}>
+        {busy ? (
+          <button
+            type="button"
+            onClick={() => {
+              stop();
+              wait(false);
+              report("Changes canceled.");
+            }}
+          >
             Cancel
           </button>
-        ) : consent && !native ? (
-          <>
-            <button type="button" disabled={!text.trim()} onClick={generate}>
-              Download & apply
-            </button>
-            <button type="button" onClick={() => ask(false)}>
-              Keep instant edits
-            </button>
-          </>
         ) : (
-          <>
-            <button
-              type="button"
-              disabled={!text.trim()}
-              onClick={() => {
-                if (native || ready) void generate();
-                else ask(true);
-              }}
-            >
-              Apply changes
-            </button>
-            {previous ? (
-              <button
-                type="button"
-                onClick={() => {
-                  commit(previous);
-                  remember(undefined);
-                  report("Changes undone.");
-                }}
-              >
-                <Undo2 size={16} />
-                Undo changes
-              </button>
-            ) : (
-              <span>Runs on this device</span>
-            )}
-          </>
+          <button
+            type="button"
+            disabled={!text.trim()}
+            onClick={() => void generate(true)}
+          >
+            Apply changes
+          </button>
+        )}
+        {previous ? (
+          <button
+            type="button"
+            onClick={() => {
+              stop();
+              wait(false);
+              commit(previous);
+              remember(undefined);
+              report("Changes undone.");
+            }}
+          >
+            <Undo2 size={16} />
+            Undo changes
+          </button>
+        ) : (
+          <span>
+            {busy ? "Updating preview…" : "Keep private details out of notes."}
+          </span>
         )}
       </div>
-      {consent && !native ? (
-        <p>
-          Qwen downloads from Hugging Face on first use (533 MB). It runs in
-          your browser and can stay cached here. Your notes stay on this device
-          until you submit.
-        </p>
-      ) : (
-        <div role="status" aria-live="polite">
-          {phase || message}
-        </div>
-      )}
+      <div role="status" aria-live="polite">
+        {message}
+      </div>
     </div>
   );
 }

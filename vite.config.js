@@ -1,3 +1,4 @@
+import { design } from "./worker/design.js";
 import { submit } from "./worker/index.js";
 import { inspectSite } from "./worker/preview.js";
 import fs from "node:fs";
@@ -26,6 +27,10 @@ export default {
               "utf8",
             ),
           );
+        server.middlewares.use("/api/design",async(req,res)=>{
+          const r=await design(new Request("http://"+req.headers.host+"/api/design",{method:req.method,headers:req.headers,...(req.method==="POST"?{body:req,duplex:"half"}:{})}));
+          res.writeHead(r.status,Object.fromEntries(r.headers));res.end(await r.text());
+        });
         server.middlewares.use("/api/preview",async(req,res)=>{
           let body='';
           for await(const chunk of req) {body+=chunk;if(body.length>600){res.writeHead(413);res.end();return}}

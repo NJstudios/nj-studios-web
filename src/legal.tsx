@@ -4,7 +4,7 @@ export function Legal({ privacy }: { privacy: boolean }) {
   return (
     <article className="bodyB legalB">
       <h1>{privacy ? "Privacy notice" : "Website terms"}</h1>
-      <p>Brim · Noah Morris · Atlanta, Georgia · December 27, 2026</p>
+      <p>Brim · Noah Morris · Atlanta, Georgia · December 28, 2026</p>
       {privacy ? (
         <>
           <h2>When you explore</h2>
@@ -21,7 +21,7 @@ export function Legal({ privacy }: { privacy: boolean }) {
             When you continue with a website, we send its domain to our server,
             check public DNS through Cloudflare and request the public homepage.
             A small automated classifier uses an excerpt of its text to suggest
-            a category, business name, headline, services, city, phone, color and button. The draft may load a photo directly from that site in your browser. Feedback changes the design locally. Submitting a custom request includes your notes and selected design details. Brim does not save the fetched
+            a category, business name, headline, services, city, phone, color and button. The draft may load a photo directly from that site in your browser. Basic controls update on your device. Submitting a custom request includes your notes and selected design details. Brim does not save the fetched
             HTML to the inquiry database or use it to train the model.
           </p>
           <p>
@@ -31,7 +31,7 @@ export function Legal({ privacy }: { privacy: boolean }) {
             authorized site. A screenshot you select for comparison stays in
             your browser. It is not sent with your proposal.
           </p>
-          <p>When you choose Apply changes, a language model runs on your device. If browser AI is unavailable, you can choose to download Qwen3.5 0.8B (Unsloth quantization) from Hugging Face. The download provider sees network information such as your IP address. Your prompts are processed locally. Your browser may cache the model until you clear site data. Check generated copy for accuracy before submission.</p>
+          <p>As you pause while typing or select Apply changes, Brim sends design instructions, service labels, city, site category and goal to its own server for a suggestion. This step does not send the contact form, website address or screenshots. The preview model runs on our server without an external AI provider. It does not save these requests to the inquiry database. Keep personal or sensitive details out of your notes and review suggested copy before submitting.</p>
           <h2>Private project links</h2>
           <p>Anyone with an active link can view the proposal, billing details or handoff and may respond to an offer. Keep links private. We store project details, links, replies and payment references for service and recordkeeping. Contact Noah to disable a link. Access to files on other services follows their own sharing settings. Offer responses request a follow-up and do not create a contract.</p>
           <h2>When you send a request</h2>

@@ -557,7 +557,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   </div>
                 </div>
                 <label>
-                  What would you change? <span>Live preview</span>
+                  What would you change? <span>Updates as you type</span>
                   <textarea
                     rows={2}
                     placeholder={
@@ -575,7 +575,8 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   />
                 </label>
                 <DesignAssistant
-                  text={notes}
+                  text={ignoreHints ? "" : notes}
+                  kind={site.key}
                   data={data}
                   edits={edits}
                   apply={(result) => {
@@ -605,7 +606,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     changes.length ? (
                       "Preview · " + changes.join(" · ")
                     ) : (
-                      "Saved as a note for Noah. Select Apply changes to try it on your draft."
+                      "Saved as a note for Noah."
                     )
                   ) : (
                     "Try “Give it a magazine feel” or “Two buttons at the top right”."
