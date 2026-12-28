@@ -29,6 +29,7 @@ for (const path of [
   "contact",
   "review",
   "start",
+  "preview",
   "studioos",
   ...sites.map((x) => "concept/" + x.key),
 ]) {
@@ -64,9 +65,10 @@ for (const path of [
   const canonical = "https://madebybrim.com/" + (primary ? primary + "/" : "");
   const description = {
     offers:
-      "Compare Brim’s website plans, a $99 single fix and local pricing. See how many new customers would cover your investment.",
+      "Compare Brim’s website plans, a $19.99 single fix and local pricing. See how many new customers would cover your investment.",
     growth:
       "Explore Growth CRM with interactive sales charts, project tracking and invoices using fictional sample records.",
+    preview: "Turn your public homepage into a free, editable website concept. Adjust the layout, colors and services before you share your email.",
     start:
       "Preview a direction for your business website. Request a custom scope from Noah Morris in Atlanta with no payment today.",
     review:
@@ -112,6 +114,7 @@ const paths = [
   "offers/",
   "growth/",
   "start/",
+  "preview/",
   "review/",
   "privacy/",
   "terms/",

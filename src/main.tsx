@@ -372,7 +372,7 @@ function Home() {
         <h1>Your future is online.</h1>
         <p>Custom websites from $49.99 a month.</p>
         <div className="duoB">
-          <a href="/start/?live=1" className="primeB">
+          <a href="/preview/" className="primeB">
             Preview my website
           </a>
           <a href="/offers/" className="glassB">
@@ -422,7 +422,7 @@ export function page(path: string) {
       ) : ["/growth", "/studioos"].includes(path) ? (
         <Growth />
       ) : (
-        <Journey params={params} />
+        <Journey params={path === "/preview" ? new URLSearchParams("live=1") : params} />
       )}
       {!home && (
         <div className="policyB">

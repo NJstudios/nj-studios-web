@@ -54,6 +54,7 @@ try {
   });
   await p.goto(base + "/");
   await p.getByRole("link", { name: "Preview my website" }).click();
+  await p.getByRole("button", { name: "Build my preview" }).waitFor();
   assert.equal(await p.locator("[name=email]").count(), 0);
   await p.locator("[name=website]").fill(domain);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
@@ -63,6 +64,7 @@ try {
   await mini.getByText("Cherokee Landscaping", { exact: true }).waitFor();
   await mini.getByText(/Paving the Carolinas/).waitFor();
   await mini.locator(".draftB>img").evaluate((img) => img.decode());
+  await p.waitForTimeout(450);
   await p.screenshot({ path: ".local/scanned.png" });
   const id = await mini.locator("body").evaluate(() => performance.timeOrigin);
   await p.locator("textarea").fill("Lead with grading, more calls, blue");
