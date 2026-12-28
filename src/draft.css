@@ -262,3 +262,81 @@
     padding: 15px 19px;
   }
 }
+
+.draftB section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  padding: 18px 0;
+  gap: 24px;
+}
+.draftB section h1 {
+  margin-bottom: 0;
+}
+.draftB .draftActionsB {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.draftB .draftActionsB[data-align="right"] {
+  justify-content: flex-end;
+}
+.draftB .draftActionsB[data-align="center"] {
+  justify-content: center;
+}
+.draftB section[data-row="top"] .draftActionsB {
+  order: -1;
+}
+.draftB section:is([data-row="top"], [data-row="bottom"]) .draftCopyB {
+  margin-block: auto;
+}
+.draftB .draftActionsB button {
+  font-size: 20px;
+  gap: 22px;
+  max-width: min(100%, 490px);
+  line-height: 1.15;
+}
+.draftB .draftActionsB button + button {
+  color: white;
+  background: #17191ddd;
+  box-shadow: inset 0 0 0 1.5px #ffffffba;
+}
+.draftB .draftActionsB[data-size="large"] button {
+  font-size: 26px;
+  padding: 22px 32px;
+}
+.draftB .draftActionsB[data-size="small"] button {
+  font-size: 16px;
+  padding: 12px 18px;
+}
+.draftB .draftActionsB[data-shape="pill"] button {
+  border-radius: 55px;
+}
+.draftB .draftActionsB[data-shape="square"] button {
+  border-radius: 2px;
+}
+.draftB[data-photo="none"]:before {
+  background: linear-gradient(
+    135deg,
+    transparent 28%,
+    color-mix(in srgb, var(--accent), transparent 80%)
+  );
+  display: block;
+}
+.draftB[data-photo="none"] h1 {
+  max-width: 96%;
+}
+@media (max-width: 720px) {
+  .draftB .draftActionsB {
+    gap: 8px;
+  }
+  .draftB .draftActionsB button,
+  .draftB .draftActionsB[data-size="large"] button {
+    font-size: 17px;
+    padding: 14px 18px;
+    gap: 8px;
+    max-width: 100%;
+  }
+}

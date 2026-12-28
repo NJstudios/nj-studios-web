@@ -75,6 +75,12 @@ export default function Draft({
       } as Record<string, string>
     )[p.get("goal") || ""] ||
     s.cta;
+  const [row, column] = (live?.get("position") || "middle left").split(" ");
+  const [sampleLabel, label] = useState("");
+  const links =
+    live?.get("buttons") === "hidden"
+      ? []
+      : [action, live?.get("secondary")].filter((a): a is string => !!a);
   const heading =
     !index && live?.get("headline")
       ? live.get("headline")!.slice(0, 92)
@@ -106,6 +112,7 @@ export default function Draft({
     <div
       className={"draftB " + s.key}
       data-layout={layout}
+      data-photo={live?.get("media")}
       style={
         {
           "--accent": tone,
@@ -113,22 +120,24 @@ export default function Draft({
         } as CSSProperties
       }
     >
-      <img
-        referrerPolicy="no-referrer"
-        onError={() => {
-          if (useImage) fail(image);
-        }}
-        src={
-          useImage
-            ? image
-            : photo(
-                index && !parts.length
-                  ? s.gallery[(index - 1) % s.gallery.length]
-                  : s.photo,
-              )
-        }
-        alt=""
-      />
+      {live?.get("media") !== "none" && (
+        <img
+          referrerPolicy="no-referrer"
+          onError={() => {
+            if (useImage) fail(image);
+          }}
+          src={
+            useImage
+              ? image
+              : photo(
+                  index && !parts.length
+                    ? s.gallery[(index - 1) % s.gallery.length]
+                    : s.photo,
+                )
+          }
+          alt=""
+        />
+      )}
       <header>
         <b>{s.name}</b>
         {phone && <span className="phoneB">{phone}</span>}
@@ -136,35 +145,57 @@ export default function Draft({
           Explore sample site <Menu size={19} />
         </button>
       </header>
-      <section>
-        <small>
-          {city || s.industry}　 /　0{index + 1}
-        </small>
-        <h1
-          style={{
-            fontSize:
-              heading.length > 62
-                ? "clamp(30px,4.3vw,66px)"
-                : heading.length > 32
-                  ? "clamp(36px,5.4vw,84px)"
-                  : undefined,
-          }}
-        >
-          {heading}
-        </h1>
-        <button
-          onClick={() => {
-            if (["shop", "journal", "photo", "cafe"].includes(s.key))
-              view(true);
-            else {
-              send(false);
-              toggle(true);
-            }
-          }}
-        >
-          {action} {phone && /^call/i.test(action) ? phone : null}{" "}
-          <ArrowUpRight />
-        </button>
+      <section data-row={row}>
+        <div className="draftCopyB">
+          <small>
+            {city || s.industry}　 /　0{index + 1}
+          </small>
+          <h1
+            style={{
+              fontSize:
+                heading.length > 62
+                  ? "clamp(30px,4.3vw,66px)"
+                  : heading.length > 32
+                    ? "clamp(36px,5.4vw,84px)"
+                    : undefined,
+            }}
+          >
+            {heading}
+          </h1>
+        </div>
+        {links.length > 0 && (
+          <div
+            className="draftActionsB"
+            data-align={column}
+            data-shape={live?.get("shape")}
+            data-size={live?.get("size")}
+          >
+            {links.map((name, i) => (
+              <button
+                key={i}
+                onClick={() => {
+                  if (
+                    !i &&
+                    ["shop", "journal", "photo", "cafe"].includes(s.key) &&
+                    !/call|quote|contact/i.test(name)
+                  )
+                    view(true);
+                  else {
+                    label(name);
+                    send(false);
+                    toggle(true);
+                  }
+                }}
+              >
+                {name}
+                {phone && /^call\b/i.test(name) && !/[0-9]/.test(name)
+                  ? " " + phone
+                  : null}
+                <ArrowUpRight />
+              </button>
+            ))}
+          </div>
+        )}
       </section>
       <div className="draftList">
         {choices.map((v, i) => (
@@ -185,7 +216,7 @@ export default function Draft({
             }}
           >
             <small>Sample only · Nothing sent</small>
-            <h2>{done ? "That’s it." : action}</h2>
+            <h2>{done ? "That’s it." : sampleLabel}</h2>
             {done ? (
               <button type="button" onClick={() => toggle(false)}>
                 Close <Check />

@@ -1,3 +1,4 @@
+import { feedback } from "./feedback";
 import { useEffect, useRef } from "react";
 import type { Site } from "./catalog";
 export type Edits = Partial<
@@ -10,7 +11,12 @@ export type Edits = Partial<
     | "topics"
     | "city"
     | "brand"
-    | "media",
+    | "media"
+    | "buttons"
+    | "secondary"
+    | "position"
+    | "shape"
+    | "size",
     string
   >
 >;
@@ -48,7 +54,10 @@ export function compose(
   notes: string,
   edits: Edits,
 ) {
+  const { patch, point } = feedback(notes, !!info?.number);
+  const settings = { ...patch, ...edits };
   const words = notes
+    .replace(/["“][^"”]*["”]/g, "")
     .toLowerCase()
     .split(/[,;.!?\n]/)
     .filter(
@@ -119,10 +128,10 @@ export function compose(
                 ? "Order online"
                 : "Shop now"
               : "";
-  if (target && !edits.action) changes.push(target);
+  if (target && !settings.action && !patch.secondary) changes.push(target);
   const action =
-    edits.action ||
-    target ||
+    settings.action?.trim() ||
+    (!patch.secondary && target) ||
     (goal === 1
       ? "Book a visit"
       : goal === 2 && !["shop", "cafe"].includes(site.key)
@@ -133,12 +142,48 @@ export function compose(
   const city = edits.city ?? info?.city ?? "";
   const original = info?.heading?.replace(/^welcome (to|back).*$/i, "").trim();
   const headline =
-    edits.headline?.trim() ||
+    settings.headline?.trim() ||
     (edits.topics === undefined && !service && original && original.length >= 5
       ? original
       : "") ||
     (topics[0] ? topics[0] + (city ? " in " + city : "") + "." : site.title);
-  const image = edits.media === "sample" ? "" : info?.image || "";
+  const image = ["sample", "none"].includes(settings.media || "")
+    ? ""
+    : info?.image || "";
+  const position = settings.position || "middle left",
+    buttons = settings.buttons || "show";
+  const secondary =
+    settings.secondary?.trim() === action
+      ? action === "Call us"
+        ? "Request a quote"
+        : "Contact us"
+      : settings.secondary?.trim() || "";
+  const size = settings.size || "regular",
+    shape = settings.shape || "default",
+    media = settings.media || (info?.image ? "site" : "sample");
+  if (patch.headline && !edits.headline) changes.push("Headline");
+  if (patch.media && !edits.media)
+    changes.push(patch.media === "none" ? "Photo hidden" : "Photo restored");
+  if (patch.action && !edits.action) changes.push(action);
+  if (buttons === "hidden") changes.push("Buttons hidden");
+  else if (
+    patch.buttons ||
+    patch.position ||
+    patch.size ||
+    patch.shape ||
+    point
+  )
+    changes.push(
+      [
+        secondary ? "Two buttons" : "Button",
+        position,
+        size === "regular" ? "" : size,
+        shape === "default" ? "" : shape,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    );
+
   const data = {
     preview: edits.brand?.trim() || brand,
     layout,
@@ -148,6 +193,12 @@ export function compose(
     headline,
     city,
     image,
+    secondary,
+    position,
+    size,
+    shape,
+    media,
+    buttons,
     number: info?.number || "",
     goal: String(goal),
   };
@@ -157,12 +208,15 @@ export function compose(
     headline,
     action,
     topics.join(", "),
-    image ? "Homepage photo" : "Sample photo",
+    media === "none" ? "No photo" : image ? "Homepage photo" : "Sample photo",
+    buttons === "hidden"
+      ? "Hide buttons"
+      : [secondary, position, size, shape].filter(Boolean).join(" / "),
     city,
   ]
     .filter(Boolean)
     .join(" · ");
-  return { data, brief, changes };
+  return { data, brief, changes, point: point && buttons !== "hidden" };
 }
 export function DraftFrame({
   site,
@@ -201,6 +255,12 @@ export function DraftFrame({
       }
       tabIndex={expanded ? 0 : -1}
       scrolling={expanded ? "auto" : "no"}
+      onLoad={(e) =>
+        e.currentTarget.contentWindow?.postMessage(
+          { type: "brim-design", encoded },
+          location.origin,
+        )
+      }
       src={"/concept/" + site.key + "/#preview=Brim"}
     />
   );
@@ -256,8 +316,32 @@ export function Tuner({
             <input
               maxLength={32}
               value={edits.action ?? data.action}
-              onChange={(e) => update({ action: e.target.value })}
+              onChange={(e) =>
+                update({ action: e.target.value, buttons: "show" })
+              }
             />
+          </label>
+          <label>
+            Second button
+            <input
+              maxLength={32}
+              value={edits.secondary ?? data.secondary}
+              placeholder="Optional"
+              onChange={(e) =>
+                update({ secondary: e.target.value, buttons: "show" })
+              }
+            />
+          </label>
+          <label>
+            Button size
+            <select
+              value={data.size}
+              onChange={(e) => update({ size: e.target.value })}
+            >
+              <option value="small">Small</option>
+              <option value="regular">Regular</option>
+              <option value="large">Large</option>
+            </select>
           </label>
           <label className="wideB">
             Headline
@@ -300,18 +384,19 @@ export function Tuner({
               </select>
             </label>
           )}
-          {info?.image && (
+          {
             <label>
               Photography
               <select
-                value={edits.media || "site"}
+                value={data.media}
                 onChange={(e) => update({ media: e.target.value })}
               >
-                <option value="site">From my site</option>
+                {info?.image && <option value="site">From my site</option>}
+                <option value="none">No photo</option>
                 <option value="sample">Sample photo</option>
               </select>
             </label>
-          )}
+          }
         </div>
       </details>
       <button type="button" className="resetB" onClick={reset}>

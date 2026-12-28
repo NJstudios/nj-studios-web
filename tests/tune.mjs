@@ -67,6 +67,41 @@ try {
   await p.waitForTimeout(450);
   await p.screenshot({ path: ".local/scanned.png" });
   const id = await mini.locator("body").evaluate(() => performance.timeOrigin);
+  const input = p.locator("textarea");
+  await input.pressSequentially("i want these buttons here", { delay: 18 });
+  const actions = mini.locator(".draftActionsB");
+  await actions.getByText(/Call us/).waitFor();
+  assert.equal(await actions.locator("button").count(), 2);
+  await p.getByRole("group", { name: "Choose button position" }).waitFor();
+  await p.screenshot({ path: ".local/pick-buttons.png" });
+  await click("Place buttons top right");
+  await mini.locator('section[data-row="top"] [data-align="right"]').waitFor();
+  await p.waitForTimeout(250);
+  await p.screenshot({ path: ".local/moved-buttons.png" });
+  const check = await actions.evaluate((el) => {
+    let b = el.lastElementChild.getBoundingClientRect(),
+      h = document.querySelector("h1").getBoundingClientRect();
+    return b.right > 1100 && b.bottom < h.top;
+  });
+  assert.ok(check);
+  await input.fill(
+    "Put the buttons at the bottom left, make them larger and rounded",
+  );
+  await mini
+    .locator(
+      'section[data-row="bottom"] [data-align="left"][data-size=large][data-shape=pill]',
+    )
+    .waitFor();
+  await input.fill("Hide the photo and move the button to the center");
+  await mini.locator("[data-photo=none] [data-align=center]").waitFor();
+  await input.fill(
+    'Change the headline to "Paving done right" and add two buttons "Get pricing" and "Call us"',
+  );
+  await mini.getByText("Paving done right").waitFor();
+  await mini.getByText("Get pricing").waitFor();
+  await input.fill("Can you connect my inventory?");
+  await p.getByText(/Saved as a note/).waitFor();
+  await click("Reset design");
   await p.locator("textarea").fill("Lead with grading, more calls, blue");
   await mini.getByText(/Grading in Gaffney/).waitFor();
   await mini.getByText(/Call us/).waitFor();
@@ -91,6 +126,11 @@ try {
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
+  await click("Place buttons");
+  await click("Place buttons bottom right");
+  await mini
+    .locator('section[data-row="bottom"] [data-align="right"]')
+    .waitFor();
   await p.screenshot({ path: ".local/tuned-mobile.png", fullPage: true });
   await click("Review my project");
   await p.locator("[name=email]").fill("sample@example.com");
@@ -101,6 +141,7 @@ try {
     request.notes,
     /Editorial.*408aff.*solid ground.*Call us.*Grading/,
   );
+  assert.match(request.notes, /bottom right/);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

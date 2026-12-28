@@ -1,3 +1,4 @@
+import { columns, rows, feedback } from "./feedback";
 import { compose, DraftFrame, Tuner, type Edits, type Findings } from "./tune";
 import { useState, useRef, useEffect } from "react";
 import { Check, ChevronLeft, ExternalLink, ChevronDown } from "lucide-react";
@@ -72,6 +73,8 @@ export function Journey({ params }: { params: URLSearchParams }) {
   const needsDomain = params.get("domain") === "yes";
   const preferred = options.findIndex((o) => o.name === params.get("package")),
     preset = findSite(params.get("style") || "")?.key;
+  const [placing, place] = useState<boolean>(),
+    [placed, setPlaced] = useState(false);
   const [edits, edit] = useState<Edits>({}),
     [ignoreHints, ignore] = useState(false);
   const [step, go] = useState(0),
@@ -196,7 +199,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
     company.trim() ||
     scan?.insights?.brand ||
     (url ? new URL(url).hostname : site.name);
-  const { data, brief, changes } = compose(
+  const { data, brief, changes, point } = compose(
     site,
     brand,
     goal,
@@ -204,6 +207,38 @@ export function Journey({ params }: { params: URLSearchParams }) {
     ignoreHints ? "" : notes,
     edits,
   );
+  const stage = useRef<HTMLDivElement>(null);
+  const picking = step === 2 && !view && (placing ?? point);
+  function changeNotes(value: string) {
+    const oldText = ignoreHints ? "" : notes;
+    const before = compose(site, brand, goal, source, oldText, {}),
+      after = compose(site, brand, goal, source, value, {});
+    const prev = feedback(oldText, !!source?.number).patch,
+      patch = feedback(value, !!source?.number).patch;
+    // A new instruction for one field releases only that field's manual override.
+    const next = { ...edits };
+    for (const key of Object.keys(next) as (keyof Edits)[]) {
+      if (
+        (patch[key] !== undefined && patch[key] !== prev[key]) ||
+        (key in after.data &&
+          Reflect.get(after.data, key) !== Reflect.get(before.data, key))
+      )
+        delete next[key];
+    }
+    if (
+      after.point !== before.point ||
+      patch.position !== prev.position ||
+      patch.buttons === "hidden"
+    ) {
+      place(undefined);
+      setPlaced(false);
+    }
+    edit(next);
+    note(value);
+    ignore(false);
+    show(false);
+    setPlaced(false);
+  }
   const next = (j: number) => {
     tell("");
     go(j);
@@ -390,6 +425,8 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     value={website}
                     onChange={(ev) => {
                       w(ev.target.value);
+                      place(undefined);
+                      setPlaced(false);
                       edit({});
                       ignore(false);
                       last.current = "";
@@ -519,7 +556,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   </div>
                 </div>
                 <label>
-                  What would you change? <span>Live feedback</span>
+                  What would you change? <span>Live edits</span>
                   <textarea
                     rows={2}
                     placeholder={
@@ -532,12 +569,36 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     value={notes}
                     maxLength={1000}
                     onChange={(ev) => {
-                      note(ev.target.value);
-                      ignore(false);
-                      show(false);
+                      changeNotes(ev.target.value);
                     }}
                   />
                 </label>
+                <div className="liveHelpB" role="status">
+                  {picking ? (
+                    <button
+                      type="button"
+                      className="jumpB"
+                      onClick={() => {
+                        stage.current?.scrollIntoView({ block: "center" });
+                        stage.current
+                          ?.querySelector("button")
+                          ?.focus({ preventScroll: true });
+                      }}
+                    >
+                      Choose a spot on the preview
+                    </button>
+                  ) : placed ? (
+                    "Placed · " + data.position
+                  ) : notes.trim() && !ignoreHints ? (
+                    changes.length ? (
+                      "Preview · " + changes.join(" · ")
+                    ) : (
+                      "Saved as a note for Noah. Try “Move buttons to top right” for a live edit."
+                    )
+                  ) : (
+                    "Try “Two buttons at the top right” or “Hide the photo”."
+                  )}
+                </div>
                 <button
                   type="button"
                   className="primeB"
@@ -552,8 +613,13 @@ export function Journey({ params }: { params: URLSearchParams }) {
                 <p>
                   {data.preview} · {goals[goal]} · {time}
                   <small>
-                    {data.layout} · {data.action} ·{" "}
-                    {url ? new URL(url).hostname : "New site"}
+                    {data.layout} ·{" "}
+                    {data.buttons === "hidden"
+                      ? "Buttons hidden"
+                      : [data.action, data.secondary, data.position]
+                          .filter(Boolean)
+                          .join(" · ")}{" "}
+                    · {url ? new URL(url).hostname : "New site"}
                   </small>
                   {notes.trim() && (
                     <small className="briefNotes">{notes}</small>
@@ -645,37 +711,81 @@ export function Journey({ params }: { params: URLSearchParams }) {
                 </button>
               )}
             </div>
-            <Miniature>
-              {view ? (
-                shot ? (
-                  <img src={shot} alt="Your uploaded homepage" />
-                ) : scan?.embeddable ? (
-                  <iframe
-                    title="Current public homepage"
-                    scrolling="no"
-                    tabIndex={-1}
-                    sandbox={
-                      scan.url === "https://madebybrim.com/"
-                        ? undefined
-                        : "allow-scripts"
-                    }
-                    referrerPolicy="no-referrer"
-                    src={
-                      scan.url === "https://madebybrim.com/" ? "/" : scan.url
-                    }
-                    {...{ credentialless: "" }}
-                  />
+            {step === 2 && !view && (
+              <button
+                type="button"
+                className="placeToggleB"
+                aria-pressed={picking}
+                onClick={() => {
+                  place(!picking);
+                  setPlaced(false);
+                }}
+              >
+                {picking ? "Cancel placement" : "Place buttons"}
+              </button>
+            )}
+            <div className="placementStageB" ref={stage}>
+              <Miniature>
+                {view ? (
+                  shot ? (
+                    <img src={shot} alt="Your uploaded homepage" />
+                  ) : scan?.embeddable ? (
+                    <iframe
+                      title="Current public homepage"
+                      scrolling="no"
+                      tabIndex={-1}
+                      sandbox={
+                        scan.url === "https://madebybrim.com/"
+                          ? undefined
+                          : "allow-scripts"
+                      }
+                      referrerPolicy="no-referrer"
+                      src={
+                        scan.url === "https://madebybrim.com/" ? "/" : scan.url
+                      }
+                      {...{ credentialless: "" }}
+                    />
+                  ) : (
+                    <p>
+                      {state.startsWith("Reading")
+                        ? state
+                        : "Live view unavailable. Choose a screenshot below."}
+                    </p>
+                  )
                 ) : (
-                  <p>
-                    {state.startsWith("Reading")
-                      ? state
-                      : "Live view unavailable. Choose a screenshot below."}
-                  </p>
-                )
-              ) : (
-                <DraftFrame site={site} data={data} />
+                  <DraftFrame site={site} data={data} />
+                )}
+              </Miniature>
+              {picking && (
+                <div
+                  role="group"
+                  className="placementB"
+                  aria-label="Choose button position"
+                >
+                  {rows.flatMap((row) =>
+                    columns.map((col) => {
+                      const spot = row + " " + col;
+                      return (
+                        <button
+                          type="button"
+                          key={spot}
+                          aria-label={"Place buttons " + spot}
+                          onClick={() => {
+                            edit({ ...edits, position: spot, buttons: "show" });
+                            place(false);
+                            setPlaced(true);
+                          }}
+                        >
+                          <span>
+                            {spot === "middle center" ? "Center" : spot}
+                          </span>
+                        </button>
+                      );
+                    }),
+                  )}
+                </div>
               )}
-            </Miniature>
+            </div>
             {view ? (
               <>
                 {scan && (
@@ -728,14 +838,14 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     reset={() => {
                       edit({});
                       ignore(true);
+                      place(undefined);
+                      setPlaced(false);
                     }}
                   />
                 )}
                 <small aria-live="polite">
-                  {step === 2 && notes.trim()
-                    ? changes.length
-                      ? "Applied · " + changes.join(" · ")
-                      : "Notes included for Noah. Use the controls for exact edits."
+                  {picking
+                    ? "Choose a position. You can change the button labels in Edit text & details."
                     : source?.services.length
                       ? "From your homepage · " + source.services.join(" / ")
                       : scan

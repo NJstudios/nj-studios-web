@@ -791,3 +791,16 @@ html:has(dialog[open]) {
 .brimB .compareB small{display:block;line-height:1.38}
 @media(max-width:450px){.brimB .tuneB .modesB button{font-size:.82rem}.brimB .tuneB .editB :is(input,select){font-size:16px}.tuneB .modesB label{margin:0 4px}}
 
+
+.brimB .placementStageB {position:relative;isolation:isolate}
+.brimB .placementB {position:absolute;inset:0;border-radius:17px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,1fr);overflow:hidden;background:#0e0c1b44}
+.brimB .placementB button{display:grid;place-items:center;border:1px dashed #efeaff77;padding:0;background:#0e0c1b11}
+.brimB .placementB button:is(:hover,:focus-visible){background:#bbb0ff66;outline:2px solid #dfd7ff;outline-offset:-3px}
+.brimB .placementB span{color:#fff;font-size:.9rem;font-weight:600;background:#171529f2;padding:6px 11px;border:1px solid #ffffff66;border-radius:22px;text-transform:capitalize}
+.brimB .compareB>.choicesB{display:inline-flex}
+.brimB .compareB .placeToggleB {font-size:.94rem;padding:9px 12px;margin-left:6px;border-radius:30px;background:#c8baff22;color:#ede9ff}
+.brimB .compareB .placeToggleB[aria-pressed=true]{background:#e2dfff;color:#181629}
+.brimB .sceneB .liveHelpB{font-size:.91rem;color:#d2cafa;line-height:1.3;overflow-wrap:anywhere}
+@media(max-width:600px){.brimB .placementB span{font-size:.81rem;padding:4px}.brimB .compareB.step2 :is(.choicesB button,.placeToggleB){font-size:.8rem;padding:8px 7px}}
+
+.brimB .sceneB .jumpB{color:#e3dfff;text-decoration:underline;text-underline-offset:3px;font-size:.95rem}
