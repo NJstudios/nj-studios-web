@@ -201,3 +201,30 @@ test("A slot is reserved exactly once and cancelled only with its private link",
  assert.equal(brief().project,"Cancelled call")
  assert.equal((await post(b)).status,201)
 })
+
+test("Private Google sync handles retries, cancellations and a stale booking acknowledgement",async t=>{
+ const {env}=fixture()
+ const key=crypto.randomUUID()+crypto.randomUUID()
+ env.BRIM_CALENDAR_HASH=Buffer.from(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(key))).toString("hex")
+ delete env.BRIM_ALERT_TOKEN
+ const sync=(body,token=key)=>worker.fetch(request("calendar-sync",body,"https://nj.example",{authorization:"Bearer "+token}),env)
+ assert.equal((await sync({poll:true},"x")).status,403)
+ const book={slot:callSlots(Date.now())[2],name:"Test",email:"check@example.org",phone:"4045550101",goal:"Book more visits",industry:"Landscaping",message:"Private text"}
+ assert.equal((await worker.fetch(request("calls",{...book,email:"a@example.com,b@example.com"}),env)).status,400)
+ const {manage}=await (await worker.fetch(request("calls",book),env)).json()
+ const jobs=async()=> (await (await sync({poll:true})).json()).jobs
+ const [item]=await jobs()
+ assert.equal(item.manage,manage)
+ assert.equal(item.state,"booked")
+ assert(!JSON.stringify(item).includes("Private text"))
+ await sync({ack:{id:item.id,state:"booked"}})
+ assert.deepEqual(await jobs(),[])
+ await worker.fetch(request("calls",{cancel:manage}),env)
+ await sync({ack:{id:item.id,state:"booked"}})
+ const [removed]=await jobs()
+ assert.equal(removed.state,"cancelled")
+ assert.equal(removed.slot,book.slot)
+ assert(!removed.manage)
+ await sync({ack:{id:item.id,state:"cancelled"}})
+ assert.deepEqual(await jobs(),[])
+})

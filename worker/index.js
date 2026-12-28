@@ -1,4 +1,5 @@
 import {recordTraffic,trafficReport,trafficLabels,saveTraffic} from './traffic.js'
+import {calendarSync} from './calendar-sync.js'
 import {callCalendar} from './calls.js'
 import {design} from './design.js'
 import {commerce} from './commerce.js'
@@ -81,7 +82,7 @@ export async function submit(req, db, env = {}, ctx) {
     if (
       !data ||
       typeof data !== "object" ||
-      data.fax || ["_call","_manage","_cancelled"].some(k=>Object.hasOwn(data,k)) ||
+      data.fax || ["_call","_manage","_cancelled","_google","_slot"].some(k=>Object.hasOwn(data,k)) ||
       JSON.stringify(data).length > 6000 ||
       Object.values(data).some(
         (v) => typeof v !== "string" || v.length > 1800,
@@ -135,6 +136,7 @@ export default {
   async fetch(req, env, ctx) {
     let u = new URL(req.url);
     if (["/api/desk","/api/share","/api/receipt","/api/stripe/webhook"].includes(u.pathname))return commerce(req,env);
+    if (u.pathname === "/api/calendar-sync") return calendarSync(req,env);
     if (u.pathname === "/api/calls") return callCalendar(req,env,ctx,{answer,notifyOwner,inquiryRef,trafficLabels,saveTraffic});
     if (u.pathname === "/api/design") return design(req);
     if (u.pathname === "/api/preview") return inspectSite(req);

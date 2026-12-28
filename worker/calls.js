@@ -82,7 +82,7 @@ export async function callCalendar(
       const now = Date.now();
       const result = await db
         .prepare(
-          "UPDATE inquiries SET brief=json_remove(json_set(brief,'$.project','Cancelled call','$._cancelled',?,'$._alert','pending','$._attempt',0,'$._tried',0),'$._call','$._manage') WHERE json_extract(brief,'$._manage')=? AND json_extract(brief,'$._call')>?",
+          "UPDATE inquiries SET brief=json_remove(json_set(brief,'$.project','Cancelled call','$._slot',json_extract(brief,'$._call'),'$._cancelled',?,'$._alert','pending','$._attempt',0,'$._tried',0),'$._call','$._manage') WHERE json_extract(brief,'$._manage')=? AND json_extract(brief,'$._call')>?",
         )
         .bind(now, x.cancel, now)
         .run();
@@ -109,7 +109,7 @@ export async function callCalendar(
       !name ||
       !field ||
       !(message || goal) ||
-      !/^\S+@\S+\.\S+$/.test(email) ||
+      !/^[-a-z0-9_+.%']+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(email) ||
       !/^[-+0-9(). ]+$/.test(phone) ||
       !/^(\d{7,15})$/.test(phone.replace(/\D/g, ""))
     )

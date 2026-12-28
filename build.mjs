@@ -5,6 +5,7 @@ fs.writeFileSync(
   fs
     .readFileSync("worker/index.js", "utf8")
     .replace("import {recordTraffic,trafficReport,trafficLabels,saveTraffic} from './traffic.js'",()=>fs.readFileSync("worker/traffic.js","utf8"))
+    .replace("import {calendarSync} from './calendar-sync.js'",()=>fs.readFileSync("worker/calendar-sync.js","utf8"))
     .replace("import {callCalendar} from './calls.js'",()=>fs.readFileSync("worker/calls.js","utf8"))
     .replace("import {design} from './design.js'",()=>fs.readFileSync("worker/design.js","utf8"))
     .replace("import {commerce} from './commerce.js'",()=>fs.readFileSync("worker/commerce.js","utf8"))
