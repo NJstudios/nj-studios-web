@@ -444,3 +444,114 @@
     max-width: 100%;
   }
 }
+
+/* Simple is a reversible view of the same content. */
+.draftB[data-simple="yes"] {
+  background: var(--paper, #10111e);
+  grid-template-rows: auto 1fr auto;
+  padding: 0 6vw;
+  color: #f4f2ef;
+}
+.draftB[data-simple="yes"][data-paper="light"] {
+  color: #171722;
+}
+.draftB[data-simple="yes"] > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.14;
+  border-radius: 0;
+  filter: saturate(0.65);
+  object-fit: cover;
+}
+.draftB[data-simple="yes"][data-layout]:before {
+  display: block;
+  background:
+    radial-gradient(ellipse at 50% 120%, #9b83cd42, transparent 67%),
+    linear-gradient(180deg, transparent 65%, #8979bb19);
+}
+.draftB[data-simple="yes"] header {
+  border: 0;
+  padding: 30px 0;
+  height: auto;
+}
+.draftB[data-simple="yes"][data-layout] header b {
+  border: none;
+  padding: 0;
+  font-size: clamp(20px, 2.25vw, 34px);
+  font-weight: 720;
+}
+.draftB[data-simple="yes"]
+  :is(
+    .phoneB,
+    .draftCopyB small,
+    .draftActionsB svg,
+    .draftList small,
+    .draftList svg
+  ) {
+  display: none;
+}
+.draftB[data-simple="yes"] header button {
+  font-size: 0;
+  gap: 0;
+  padding: 12px;
+  border: 1px solid #9997a976;
+  border-radius: 50%;
+}
+.draftB[data-simple="yes"][data-layout][data-copy] .draftCopyB {
+  width: 100%;
+  text-align: center;
+}
+.draftB[data-simple="yes"][data-layout] .draftCopyB h1 {
+  font-size: clamp(42px, 6.25vw, 96px);
+  line-height: 1.02;
+  letter-spacing: -0.064em;
+  max-width: min(94%, 15em);
+  margin: 0 auto;
+  text-wrap: balance;
+}
+.draftB[data-simple="yes"][data-font="auto"] .draftCopyB h1 {
+  font-family: "DM Sans Variable", sans-serif;
+  font-weight: 640;
+}
+.draftB[data-simple="yes"] .draftCopyB .sublineB {
+  max-width: 34em;
+  margin: 16px auto 0;
+  text-wrap: balance;
+}
+.draftB[data-simple="yes"] .draftList {
+  justify-content: center;
+  gap: 26px;
+  flex-wrap: wrap;
+  display: flex;
+  padding: 28px 0;
+}
+.draftB[data-simple="yes"] .draftList button {
+  border: 0;
+  flex: 0 1 auto;
+  opacity: 0.78;
+  font-size: clamp(14px, 1.5vw, 22px);
+  padding: 6px 0;
+}
+.draftB[data-simple="yes"] .draftList button[aria-pressed="true"] {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.draftB[data-simple="yes"] .draftActionsB[data-shape="default"] button {
+  border-radius: 36px;
+}
+.draftB[data-simple="yes"] .draftActionsB button + button {
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+@media (max-width: 720px) {
+  .draftB[data-simple="yes"] .draftList {
+    gap: 12px;
+  }
+  .draftB[data-simple="yes"] .draftActionsB {
+    justify-content: center;
+  }
+}

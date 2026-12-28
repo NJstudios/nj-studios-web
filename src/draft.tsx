@@ -124,6 +124,7 @@ export default function Draft({
     <div
       className={"draftB " + s.key}
       data-layout={layout}
+      data-simple={live?.get("simplicity") === "simple" ? "yes" : "no"}
       data-paper={
         Object.hasOwn(palettes, bg) ? (light ? "light" : "dark") : undefined
       }
@@ -160,7 +161,7 @@ export default function Draft({
         <b>{s.name}</b>
         {phone && <span className="phoneB">{phone}</span>}
         <button onClick={() => view(true)}>
-          Explore sample site <Menu size={19} />
+          <span>Explore sample site</span> <Menu size={19} />
         </button>
       </header>
       <section data-row={row}>

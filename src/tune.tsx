@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import type { Site } from "./catalog";
 export type Edits = Partial<
   Record<
+    | "simplicity"
     | "subtitle"
     | "alignment"
     | "font"
@@ -202,7 +203,15 @@ export function compose(
     font = "auto",
     background = "auto",
   } = edits;
+  const simplicity =
+    edits.simplicity ??
+    (/\b(simple|simplicity|minimalist|clean and minimal|plain|uncluttered|less busy|like brim)\b/i.test(
+      notes,
+    )
+      ? "simple"
+      : "full");
   const data = {
+    simplicity,
     subtitle,
     alignment,
     font,
@@ -216,7 +225,10 @@ export function compose(
     city,
     image,
     secondary,
-    position,
+    position:
+      simplicity === "simple" && !settings.position
+        ? "middle center"
+        : position,
     size,
     shape,
     media,
@@ -225,6 +237,7 @@ export function compose(
     goal: String(goal),
   };
   const brief = [
+    simplicity === "simple" ? "Simple design" : "Full design",
     layout,
     accent,
     headline,
@@ -233,7 +246,7 @@ export function compose(
     media === "none" ? "No photo" : image ? "Homepage photo" : "Sample photo",
     buttons === "hidden"
       ? "Hide buttons"
-      : [secondary, position, size, shape].filter(Boolean).join(" / "),
+      : [secondary, data.position, size, shape].filter(Boolean).join(" / "),
     city,
     subtitle,
     alignment,
@@ -306,6 +319,21 @@ export function Tuner({
 }) {
   return (
     <div className="tuneB">
+      <button
+        className="simpleSwitch"
+        type="button"
+        role="switch"
+        aria-label="Simple"
+        aria-checked={data.simplicity === "simple"}
+        onClick={() =>
+          update({
+            simplicity: data.simplicity === "simple" ? "full" : "simple",
+          })
+        }
+      >
+        <span>Simple</span>
+        <i aria-hidden="true" />
+      </button>
       <div className="modesB" aria-label="Choose layout" role="group">
         {["Bold", "Editorial", "Full photo"].map((v) => (
           <button
@@ -387,7 +415,7 @@ export function Tuner({
             />
           </label>
           <label>
-            Headline font
+            Typeface
             <select
               value={data.font}
               onChange={(e) => update({ font: e.target.value })}

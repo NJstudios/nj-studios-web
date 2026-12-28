@@ -1,13 +1,11 @@
 import { useState, useEffect, useRef } from "react";
-import { Sparkles, Undo2 } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import type { Edits } from "./tune";
 import { type Draft, instruction, prompt, selectEdits } from "./designAI";
 
 type Native = {
   availability(): Promise<string>;
-  create(opts: {
-    signal: AbortSignal;
-  }): Promise<{
+  create(opts: { signal: AbortSignal }): Promise<{
     prompt(
       input: string,
       options: { responseConstraint: object; signal: AbortSignal },
@@ -91,7 +89,7 @@ export function DesignAssistant({
     task.current = ctrl;
     const { signal } = ctrl;
     report("");
-    setPhase("Starting local AI…");
+    setPhase("Starting the editor…");
     const input = prompt(data, text);
     const timer = setTimeout(() => ctrl.abort("timeout"), 180000);
     try {
@@ -129,14 +127,14 @@ export function DesignAssistant({
       const keys = Object.keys(patch);
       if (!keys.length) {
         report(
-          "No extra AI changes. Try a different direction or edit the details below.",
+          "No extra changes. Try a different direction or edit the details below.",
         );
         return;
       }
       remember(edits);
       commit({ ...edits, ...patch });
       report(
-        "AI changed " +
+        "Updated " +
           keys.map((k) => names[k] || k).join(", ") +
           ". Check the draft before sharing.",
       );
@@ -146,14 +144,14 @@ export function DesignAssistant({
         report(
           signal.reason === "timeout"
             ? "The model timed out. Retry or use instant edits."
-            : "AI stopped. Your draft is intact.",
+            : "Changes canceled. Your draft is intact.",
         );
       } else if (native) {
         nativeSet(false);
         report("Built-in AI unavailable. Try the optional local model.");
       } else
         report(
-          "Local AI couldn’t finish. Check your connection and free storage, or try a shorter request. Instant edits still work.",
+          "The editor couldn’t finish. Check your connection and free storage, or try a shorter request. Instant edits still work.",
         );
     } finally {
       clearTimeout(timer);
@@ -166,12 +164,12 @@ export function DesignAssistant({
       <div className="aiRowB">
         {phase ? (
           <button type="button" onClick={() => task.current?.abort()}>
-            Cancel AI
+            Cancel
           </button>
         ) : consent && !native ? (
           <>
             <button type="button" disabled={!text.trim()} onClick={generate}>
-              Load model & apply
+              Download & apply
             </button>
             <button type="button" onClick={() => ask(false)}>
               Keep instant edits
@@ -187,8 +185,7 @@ export function DesignAssistant({
                 else ask(true);
               }}
             >
-              <Sparkles size={16} />
-              Apply with AI
+              Apply changes
             </button>
             {previous ? (
               <button
@@ -196,11 +193,11 @@ export function DesignAssistant({
                 onClick={() => {
                   commit(previous);
                   remember(undefined);
-                  report("AI edit undone.");
+                  report("Changes undone.");
                 }}
               >
                 <Undo2 size={16} />
-                Undo AI
+                Undo changes
               </button>
             ) : (
               <span>Runs on this device</span>
@@ -210,7 +207,7 @@ export function DesignAssistant({
       </div>
       {consent && !native ? (
         <p>
-          Qwen downloads from Hugging Face on first use (491 MB). It runs in
+          Qwen downloads from Hugging Face on first use (533 MB). It runs in
           your browser and can stay cached here. Your notes stay on this device
           until you submit.
         </p>

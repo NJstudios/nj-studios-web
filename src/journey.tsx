@@ -557,7 +557,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   </div>
                 </div>
                 <label>
-                  What would you change? <span>Instant edits + AI</span>
+                  What would you change? <span>Live preview</span>
                   <textarea
                     rows={2}
                     placeholder={
@@ -605,7 +605,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     changes.length ? (
                       "Preview · " + changes.join(" · ")
                     ) : (
-                      "Saved as a note for Noah. Try AI for a new design or headline."
+                      "Saved as a note for Noah. Select Apply changes to try it on your draft."
                     )
                   ) : (
                     "Try “Give it a magazine feel” or “Two buttons at the top right”."

@@ -3,7 +3,7 @@ import wasm from "@wllama/wllama/esm/wasm/wllama.wasm?url";
 
 import { instruction, prompt } from "./designAI";
 const model =
-  "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf";
+  "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf";
 async function gpuAvailable() {
   try {
     const gpu = (
@@ -46,7 +46,7 @@ async function start(
       signal,
       progressCallback: ({ loaded, total }) =>
         progress(
-          Math.min(100, Math.floor((100 * loaded) / (total || 491400032))),
+          Math.min(100, Math.floor((100 * loaded) / (total || 532517120))),
         ),
     });
     signal.throwIfAborted();
@@ -78,6 +78,7 @@ export async function runLocal(
       { role: "user", content: input.text },
     ],
     temperature: 0,
+    chat_template_kwargs: { enable_thinking: false },
     cache_prompt: true,
     abortSignal: signal,
     max_tokens: 150,

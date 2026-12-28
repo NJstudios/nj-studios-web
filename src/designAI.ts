@@ -1,6 +1,56 @@
 import type { compose, Edits } from "./tune";
 import { feedback } from "./feedback";
 export type Draft = ReturnType<typeof compose>["data"];
+const directions: Record<string, Edits> = {
+  "luxury magazine": {
+    layout: "Editorial",
+    font: "serif",
+    background: "ivory",
+    accent: "#44322d",
+  },
+  "modern technology": {
+    layout: "Bold",
+    font: "sans",
+    background: "midnight",
+    accent: "#a8b6ff",
+  },
+  "warm artisan": {
+    layout: "Editorial",
+    font: "serif",
+    background: "sand",
+    accent: "#80432b",
+  },
+  "vivid playful": {
+    layout: "Bold",
+    font: "sans",
+    background: "blush",
+    accent: "#81237e",
+  },
+  "natural organic": {
+    layout: "Full photo",
+    font: "serif",
+    background: "forest",
+    accent: "#c7dfa7",
+  },
+  "dramatic photography": {
+    layout: "Full photo",
+    font: "sans",
+    background: "ink",
+    accent: "#f4e9dc",
+  },
+  "industrial utility": {
+    layout: "Bold",
+    font: "mono",
+    background: "ink",
+    accent: "#ffc444",
+  },
+  "clean minimal": {
+    layout: "Editorial",
+    font: "sans",
+    background: "sky",
+    accent: "#253c62",
+  },
+};
 const choices = {
   layout: ["Bold", "Editorial", "Full photo"],
   font: ["serif", "sans", "mono"],
@@ -35,6 +85,7 @@ const copy = { headline: 78, subtitle: 115, action: 32, secondary: 32 };
 export const schema = {
   type: "object",
   properties: {
+    direction: { type: "string", enum: Object.keys(directions) },
     ...Object.fromEntries(
       Object.entries(choices).map(([key, values]) => [
         key,
@@ -105,10 +156,14 @@ export function prompt(data: Draft, request: string) {
       request,
     )
   ) {
-    for (const k of ["layout", "font", "background", "accent"]) fields.add(k);
+    fields.add("direction");
   }
   const desc: Record<string, string> = {
-    headline: "short original headline, 3 to 8 words",
+    direction:
+      "best visual style for this request: " +
+      Object.keys(directions).join(" / "),
+    headline:
+      "write a different headline (3 to 8 words), never repeat the old one",
     subtitle: "one useful sentence, max 15 words",
     action: "main button label",
     secondary: "second button label",
@@ -184,6 +239,21 @@ export function selectEdits(
   for (const key of Object.keys(patch) as (keyof Edits)[]) {
     if (!Object.hasOwn(fields, key) || exact[key] !== undefined)
       delete patch[key];
+  }
+  if (Object.hasOwn(fields, "direction")) {
+    const direction = JSON.parse(
+      raw.replace(/^```(?:json)?\s*|\s*```$/g, ""),
+    )?.direction;
+    const style = /\bmagazine\b/i.test(text)
+      ? "luxury magazine"
+      : /\b(tech startup|software company)\b/i.test(text)
+        ? "modern technology"
+        : direction;
+    if (typeof style === "string" && Object.hasOwn(directions, style)) {
+      for (const [k, v] of Object.entries(directions[style]))
+        if (!Object.hasOwn(patch, k) && Reflect.get(data, k) !== v)
+          Reflect.set(patch, k, v);
+    }
   }
   // A specific color/label/placement already rendered by the instant editor wins.
   if (

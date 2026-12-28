@@ -61,9 +61,13 @@ export function feedback(notes: string, phone: boolean) {
         line,
       );
     const row =
-      /\b(top|header|navbar|navigation|above|up top|at the start)\b/.test(line)
+      /\b(top|upper|header|navbar|navigation|above|up top|at the start)\b/.test(
+        line,
+      )
         ? "top"
-        : /\b(bottom|footer|end of|down low|below the services)\b/.test(line)
+        : /\b(bottom|lower|footer|end of|down low|below the services)\b/.test(
+              line,
+            )
           ? "bottom"
           : /\b(middle|below|under|beneath|hero|center|centered)\b/.test(line)
             ? "middle"

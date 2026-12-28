@@ -17,6 +17,7 @@ try {
             if (text.includes("slow"))
               await new Promise((r) => setTimeout(r, 500));
             return JSON.stringify({
+              direction: "luxury magazine",
               layout: "Editorial",
               font: "serif",
               accent: "#ffaa00",
@@ -48,8 +49,8 @@ try {
   await input.fill(
     "Give it a luxury style, lime buttons on the top right. Write a headline and subtitle.",
   );
-  await click("Apply with AI");
-  await p.getByText(/AI changed/).waitFor();
+  await click("Apply changes");
+  await p.getByText(/Updated/).waitFor();
   await f
     .locator(
       '[data-layout="Editorial"] section[data-row=top] [data-align=right]',
@@ -75,15 +76,20 @@ try {
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
-  await click("Undo AI");
+  await click("Undo changes");
+  const minimal = p.getByRole("switch", { name: "Simple" });
+  await minimal.click();
+  await f.locator('[data-simple="yes"]').waitFor();
+  await minimal.click();
+  await f.locator('[data-simple="no"]').waitFor();
   await f.locator('[data-layout="Bold"]').waitFor();
   await input.fill("a slow luxury design");
-  await click("Apply with AI");
+  await click("Apply changes");
   await input.fill("Bold, orange");
   await p.waitForTimeout(650);
   assert.equal(await f.locator(".draftB").getAttribute("data-layout"), "Bold");
   await input.fill("Give it a magazine style and write a subtitle");
-  await click("Apply with AI");
+  await click("Apply changes");
   await f.getByText("Built for local families.").waitFor();
   await click("Review my project");
   await p.locator("[name=email]").fill("test@example.com");
