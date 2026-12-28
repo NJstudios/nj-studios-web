@@ -282,8 +282,12 @@ export function signals(html, copy, category) {
   ]
     .slice(0, 120)
     .map((m) => m[1].trim());
+  const target = category === "cafe" ? /\b(order|menu|pickup|reserve|reservation|delivery|catering)\b/i :
+    category === "shop" ? /\b(shop|collection|browse|buy|products)\b/i :
+    ["photo","journal"].includes(category) ? /\b(portfolio|work|gallery|stories|read|articles|journal|collection)\b/i :
+    /\b(estimate|quote|consultation|contact|book|schedule|visit|appointment|request service)\b/i;
   const action =
-    actions.find(
+    actions.filter(t=>target.test(t)&&!/\b(careers?|jobs?|policy|legal|login|account|newsletter|employee|orders|cart|franchise|rewards|terms)\b/i.test(t)).sort((a,b)=>Number(/quote|estimate|consultation|order|book/i.test(b))-Number(/quote|estimate|consultation|order|book/i.test(a))).find(
       (t) =>
         !/\b(in|a|an|the|to|for|your|our|my|by|on|at|with)$/i.test(t) &&
         /^(?:get|request|book|schedule|shop|order|reserve|read|view|contact|call|browse|see|start|buy)\b/i.test(

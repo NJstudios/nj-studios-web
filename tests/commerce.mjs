@@ -147,3 +147,9 @@ test("Only selected homepage signals become draft inputs", () => {
     },
   );
 });
+
+test("Prefer customer actions over secondary links",()=>{
+ const input='<a>View Career</a><a>Contact us</a><a>Request a quote</a>'
+ assert.equal(signals(input,'Tree care','garden').action,'Request a quote')
+ assert.equal(signals('<a>View Career</a>','Lawn care','garden').action,'')
+})
