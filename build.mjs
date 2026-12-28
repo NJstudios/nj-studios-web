@@ -15,6 +15,14 @@ fs.writeFileSync(
 );
 fs.cpSync(".openai/hosting.json", "dist/.openai/hosting.json");
 fs.cpSync("drizzle", "dist/.openai/drizzle", { recursive: true });
+// Static interactive demos share the same privacy switches and first-party measurements.
+import { stripTypeScriptTypes } from "node:module";
+const activityModule=stripTypeScriptTypes(fs.readFileSync("src/traffic.ts","utf8"));
+fs.writeFileSync("dist/client/examples/activity.js",activityModule+"\nstartTraffic(location.pathname);");
+for(const name of ["paint","detail","buffet"]){
+  const file="dist/client/examples/"+name+".html";
+  fs.writeFileSync(file,fs.readFileSync(file,"utf8").replace("/src/measureExamples.ts","/examples/activity.js"));
+}
 let html = fs.readFileSync("dist/client/index.html", "utf8");
 
 import { renderToString } from "react-dom/server";

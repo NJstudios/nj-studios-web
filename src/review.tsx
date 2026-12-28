@@ -1,3 +1,4 @@
+import {bookingLink} from "./bookingLinks";
 import {visitInfo} from './traffic'
 import { useState } from "react";
 import { ArrowRight, RotateCcw, Inbox, Check } from "lucide-react";
@@ -117,7 +118,7 @@ export function Review({ trade }: { trade: string | null }) {
               </button>
             ):null)}
           </div>
-          <a className="fulldemo" href="/preview/">
+          <a className="fulldemo" href={bookingLink(t[0])}>
             Book a free call <ArrowRight size={17} />
           </a>
         </div>
@@ -144,6 +145,7 @@ export function Review({ trade }: { trade: string | null }) {
                 <p>
                   {t[11] || "Confirm availability and price on the call."} No message was sent.
                 </p>
+                <a className="fulldemo" href={bookingLink(t[0])}>Plan this with Noah · 15 min <ArrowRight size={16} /></a>{" "}
                 <button className="btn" onClick={() => save([])}>
                   <RotateCcw size={16} /> Try again
                 </button>

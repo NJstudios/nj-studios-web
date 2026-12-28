@@ -84,20 +84,29 @@ function context() {
       "build",
       "wash",
       "hvac",
-      "roof","tree","plumbing","electric","clean","event","project","wrap",
+      "roof",
+      "tree",
+      "plumbing",
+      "electric",
+      "clean",
+      "event",
+      "project",
+      "wrap",
     ].includes(trade)
       ? trade
-      : path[0] === "concept"
-        ? path[1]
-        : ["offers", "pricing", "services"].includes(path[0])
-          ? "offers"
-          : path[0] === "contact"
-            ? "start"
-            : path[0] === "studioos"
-              ? "growth"
-              : path[0] === "about"
-                ? "home"
-                : path[0] || "home";
+      : path[0] === "examples"
+        ? path[1]?.split(".")[0] || "examples"
+        : path[0] === "concept"
+          ? path[1]
+          : ["offers", "pricing", "services"].includes(path[0])
+            ? "offers"
+            : path[0] === "contact"
+              ? "start"
+              : path[0] === "studioos"
+                ? "growth"
+                : path[0] === "about"
+                  ? "home"
+                  : path[0] || "home";
   return { source, campaign, entry, newSource: !!(ref || tag || label) };
 }
 function session() {
@@ -136,6 +145,9 @@ export function track(event: string) {
 export function startTraffic(path: string) {
   if (
     window.top !== window ||
+    excluded() ||
+    location.hash === "#measurement" ||
+    path.startsWith("/demo/") ||
     ["/offer", "/billing", "/payment", "/delivery"].includes(path) ||
     location.hash.startsWith("#preview=") ||
     location.hash.startsWith("#cancel=") ||
@@ -157,6 +169,9 @@ export function startTraffic(path: string) {
   } catch {}
   enabled = true;
   track("visit");
+  try {
+    observe();
+  } catch {}
   if (location.hostname === "madebybrim.com") {
     const script = document.createElement("script");
     script.type = "module";
@@ -167,4 +182,213 @@ export function startTraffic(path: string) {
     );
     document.head.appendChild(script);
   }
+}
+
+const offKey = "brim-measurement-off";
+const browserKey = "brim-browser";
+const pulseKey = "brim-activity";
+export function excluded() {
+  try {
+    return localStorage.getItem(offKey) === "1";
+  } catch {
+    return false;
+  }
+}
+export function excludeHere(value: boolean) {
+  try {
+    if (value) localStorage.setItem(offKey, "1");
+    else localStorage.removeItem(offKey);
+    localStorage.removeItem(browserKey);
+    sessionStorage.removeItem(storeKey);
+    sessionStorage.removeItem(pulseKey);
+    if (value) enabled = false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+function browserToken() {
+  try {
+    const old = JSON.parse(localStorage.getItem(browserKey) || "null");
+    if (old?.expires > Date.now()) return old.id as string;
+    const id = crypto.randomUUID();
+    localStorage.setItem(
+      browserKey,
+      JSON.stringify({ id, expires: Date.now() + 30 * 86400000 }),
+    );
+    return id;
+  } catch {
+    return null;
+  }
+}
+// Static categories only. Never read button text, field values, query strings or link fragments.
+function clickName(el: Element) {
+  const target = el.closest<HTMLElement>(
+    "a,button,summary,select,[role=button],video",
+  );
+  if (!target) return;
+  if (target.dataset.measure) return target.dataset.measure;
+  if (target instanceof HTMLAnchorElement) {
+    if (target.download) return "download";
+    const parts = target.pathname.split("/").filter(Boolean);
+    if (parts[0] === "examples") return parts[1]?.split(".")[0] || "demo";
+    return (
+      (
+        {
+          preview: "book",
+          services: "pricing",
+          offers: "pricing",
+          pricing: "pricing",
+          start: "editor",
+          review: "demo",
+          showcase: "video",
+          work: "work",
+          growth: "growth",
+          concept: "open",
+          contact: "contact",
+          privacy: "privacy",
+          terms: "terms",
+        } as Record<string, string>
+      )[parts[0]] || (!parts.length ? "home" : "other")
+    );
+  }
+  const items = [
+    [".orb", "menu"],
+    ["[aria-label='Next concept']", "next"],
+    ["[aria-label='Previous concept']", "previous"],
+    [".tileB,.trades", "demo"],
+    [".previewpaper form,#desk,#showOwner", "owner"],
+    [".callTimes", "time"],
+    [".callDates", "day"],
+    [".callBack", "back"],
+    [".oppForm .oppGo", "confirm"],
+    [".askLeft .oppGo", "calendar"],
+    [".oppChoices", "goal"],
+    [".oppField", "industry"],
+    [".askCalc", "compare"],
+    [".oppReset", "reset"],
+    [".close,[data-close]", "close"],
+    [".ask form button", "send"],
+    ["video", "video"],
+    ["summary", "more"],
+    [".device", "style"],
+    [".previewpaper", "reset"],
+  ];
+  return (
+    items.find(
+      ([selector]) => target.matches(selector) || target.closest(selector),
+    )?.[1] ||
+    (location.pathname.startsWith("/examples/") ||
+    location.pathname.startsWith("/concept/")
+      ? "simulate"
+      : "other")
+  );
+}
+function observe() {
+  const page = context().entry;
+  const fresh = (sid: string) => ({
+    sid,
+    seq: 0,
+    ms: 0,
+    signal: false,
+    clicks: {} as Record<string, number>,
+    trail: [] as string[],
+  });
+  function read(sid: string) {
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(pulseKey) || "null");
+      if (stored?.sid === sid) return stored as ReturnType<typeof fresh>;
+    } catch {}
+    return fresh(sid);
+  }
+  let data = read(session().sid);
+  let last = performance.now(),
+    lastInput = last,
+    focused = document.hasFocus() && !document.hidden;
+  let published = -1,
+    pending = false;
+  function tick() {
+    const now = performance.now();
+    if (focused)
+      data.ms += Math.max(0, Math.min(now, lastInput + 30000) - last);
+    last = now;
+  }
+  function flush(force = false) {
+    tick();
+    const seconds = Math.min(86400, Math.floor(data.ms / 1000));
+    if (!enabled || excluded() || (!force && !pending && published === seconds))
+      return;
+    const info = visitInfo();
+    if (!info) return;
+    if (info.sid !== data.sid) data = fresh(info.sid);
+    data.seq++;
+    try {
+      sessionStorage.setItem(pulseKey, JSON.stringify(data));
+    } catch {}
+    published = seconds;
+    pending = false;
+    const { seq, clicks, signal, trail } = data;
+    void fetch("/api/engagement", {
+      method: "POST",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", "X-Brim-Visit": "1" },
+      body: JSON.stringify({
+        ...info,
+        browser: browserToken(),
+        page,
+        seq,
+        clicks,
+        signal,
+        trail,
+        seconds: Math.min(86400, Math.floor(data.ms / 1000)),
+      }),
+    }).catch(() => {
+      pending = true;
+    });
+  }
+  function input(e: Event) {
+    if (!e.isTrusted || document.hidden || !enabled) return;
+    tick();
+    lastInput = last;
+    if (current && Date.now() - current.last > 1800000)
+      data = fresh(session().sid);
+    if (!data.signal) pending = true;
+    data.signal = true;
+    if (e.type === "click" && e.target instanceof Element) {
+      const name = clickName(e.target);
+      if (!name) return;
+      data.clicks[name] = Math.min(999, (data.clicks[name] || 0) + 1);
+      data.trail = [...data.trail.slice(-17), name];
+      flush(true);
+    }
+  }
+  for (const ev of ["click", "wheel", "touchmove", "keydown", "pointerdown"])
+    document.addEventListener(ev, input, { capture: true, passive: true });
+  function focusChange() {
+    tick();
+    focused = document.hasFocus() && !document.hidden;
+    if (focused) lastInput = last;
+    else flush();
+  }
+  window.addEventListener("focus", focusChange);
+  window.addEventListener("blur", focusChange);
+  document.addEventListener("visibilitychange", focusChange);
+  window.addEventListener("pagehide", () => {
+    flush();
+    focused = false;
+  });
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) {
+      data = read(session().sid);
+      focusChange();
+      flush(true);
+    }
+  });
+  window.addEventListener("storage", (e) => {
+    if (e.key === offKey && excluded()) enabled = false;
+  });
+  flush(true);
+  setInterval(() => flush(), 10000);
 }

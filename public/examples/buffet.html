@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Clover ATL catering · Interactive proposal</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="assets/layout.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Clover ATL catering · Interactive proposal</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="assets/layout.css"><script type="module" src="/src/measureExamples.ts"></script></head>
 <body class="buffet"><header><div class="brand"><i></i><div>Clover<small>ATL catering</small></div></div><div class="flex"><small class="desktop">Suwanee · Georgia</small><button id="desk">Owner view<span id="count"></span></button></div></header>
 <dialog id="request"><div class="line"><b class="k">Demo request</b><button data-close>Back</button></div><form id="capture" class="stack"><h2>Check your details</h2><div class="note ticket" id="summary"></div><p class="muted">Use sample details. This demo keeps the request in this tab until you reload. Nothing is sent or booked.</p><button type="button" id="sample">Use sample contact</button>
 <div class="pair"><label>First name<input id="who" required autocomplete="off" maxlength="60"></label><label>Email<input id="email" required autocomplete="off" type="email" maxlength="150"></label></div>
@@ -114,4 +114,4 @@ $('#suggest').onclick=()=>fix?.()
 $('#lunch').oninput=calc;calc()
 $('#lunch').onsubmit=e=>{e.preventDefault();calc();request({summary:brief,next:advice,reply:'I have your '+menus[chosen][0].toLowerCase()+' request for '+field('guests')+' in '+field('city')+' on '+field('date')+'. Could you confirm the delivery address and any dietary restrictions so I can check availability and the total?'})}
 </script>
-</main><footer><a href="/showcase/">More demos</a> <a href="/preview/">Build a tool for my business ↗</a><small>Fictional demo · Sample pricing · Nothing is transmitted or booked</small></footer></body></html>
+</main><footer><a href="/showcase/">More demos</a> <a href="/preview/?demo=buffet">Book a free 15-minute call ↗</a><small>Fictional demo · Sample pricing · Sample requests stay on this device · <a href="/privacy/">Privacy</a></small></footer></body></html>

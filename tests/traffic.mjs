@@ -20,7 +20,11 @@ const request = (path, body, headers = {}) =>
   });
 function database() {
   const db = new DatabaseSync(":memory:");
-  for (const file of ["0000_lonely_daimon_hellstrom", "0003_traffic"])
+  for (const file of [
+    "0000_lonely_daimon_hellstrom",
+    "0003_traffic",
+    "0004_visitor_activity",
+  ])
     db.exec(readFileSync("drizzle/" + file + ".sql", "utf8"));
   return {
     db,
@@ -155,4 +159,64 @@ test("Shortcuts count as leads without filling in the design funnel, old visits 
   assert.equal(rows[0].leads, 2);
   assert.equal(rows[0].design, 0);
   assert.equal(rows[0].full, 0);
+});
+
+test("Anonymous network comparisons, idempotent snapshots and confirmed outcomes", async () => {
+  const { db, DB } = database();
+  const key = "test-only-key";
+  const env = { DB, BRIM_TRAFFIC_KEY: key };
+  const browser = crypto.randomUUID();
+  const sample = {
+    ...v,
+    browser,
+    signal: true,
+    page: "preview",
+    clicks: { book: 1, time: 1 },
+    trail: ["book", "time"],
+    seconds: 14,
+    seq: 2,
+  };
+  const ip = "192.0.2.27";
+  const send = (extra = {}, headers = {}) =>
+    worker.fetch(
+      request(
+        "engagement",
+        { ...sample, ...extra },
+        { "cf-connecting-ip": ip, ...headers },
+      ),
+      env,
+    );
+  assert.equal((await send()).status, 204);
+  await send({ seconds: 3, seq: 1 });
+  await send({ sid: crypto.randomUUID() });
+  await send(
+    { sid: crypto.randomUUID(), browser: crypto.randomUUID() },
+    { "cf-connecting-ip": "198.51.100.11" },
+  );
+  await send({ sid: crypto.randomUUID() }, { "user-agent": "SomeBot" });
+  await send({ sid: crypto.randomUUID() }, { "sec-gpc": "1" });
+  assert.equal((await send({ clicks: { booked: 1 } })).status, 400);
+  assert.equal((await send({ trail: ["contact@example.com"] })).status, 400);
+  await saveTraffic(DB, v, "booked");
+  const signed = await trafficReport(
+    DB,
+    Date.now(),
+    request("analytics", {}, { "cf-connecting-ip": ip }),
+    key,
+  );
+  const { visits, networkCheck } = await signed.json();
+  assert.equal(networkCheck, true);
+  assert.equal(visits.length, 3);
+  assert.equal(visits.filter((x) => x.same).length, 2);
+  assert.equal(new Set(visits.map((x) => x.browser)).size, 2);
+  assert.equal(new Set(visits.map((x) => x.network)).size, 2);
+  assert(visits.every((x) => x.seconds === 14));
+  assert.equal(visits.filter((x) => x.booked && x.lead).length, 1);
+  for (const raw of [browser, ip])
+    assert(
+      !JSON.stringify(db.prepare("SELECT * FROM traffic").all()).includes(raw),
+    );
+  assert(!JSON.stringify(visits).includes(v.sid));
+  const missing = await (await trafficReport(DB)).json();
+  assert(!missing.networkCheck && !missing.visits.some((x) => x.same));
 });

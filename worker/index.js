@@ -140,7 +140,7 @@ export default {
     if (u.pathname === "/api/calls") return callCalendar(req,env,ctx,{answer,notifyOwner,inquiryRef,trafficLabels,saveTraffic});
     if (u.pathname === "/api/design") return design(req);
     if (u.pathname === "/api/preview") return inspectSite(req);
-    if (u.pathname === "/api/traffic") return recordTraffic(req,env.DB);
+    if (["/api/traffic","/api/engagement"].includes(u.pathname)) return recordTraffic(req,env.DB,env.BRIM_TRAFFIC_KEY);
     const reporting=u.pathname==='/api/analytics';
     if (u.pathname === "/api/inbox" || reporting) {
       const t = req.headers.get("x-nj-time"),
@@ -175,7 +175,7 @@ export default {
       } catch {
         return answer(403, "Denied");
       }
-      if(reporting)return trafficReport(env.DB);
+      if(reporting)return trafficReport(env.DB,Date.now(),req,env.BRIM_TRAFFIC_KEY);
       await notifyOwner(env,ctx).catch(() => {});
       const ret = await env.DB.prepare(
         "SELECT id,email,received,brief FROM inquiries ORDER BY CASE WHEN json_extract(brief,'$._call')>unixepoch()*1000-900000 THEN json_extract(brief,'$._call') ELSE 9999999999999 END, received DESC LIMIT 200",

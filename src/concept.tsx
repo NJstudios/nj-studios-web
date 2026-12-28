@@ -1,3 +1,4 @@
+import {bookingLink} from "./bookingLinks";
 import { Extra } from "./extra";
 import {
   useState,
@@ -765,7 +766,7 @@ export function Concept({ s,embedded=false }: { s: Site,embedded?:boolean }) {
         <a href="/work">
           <ChevronLeft size={16} /> Brim
         </a>
-        Concept site · All actions simulated
+        <span>Simulated demo</span><a href={bookingLink(s.key)}>Book a free call ↗</a>
       </div>}
       {["garden", "detail", "barber"].includes(s.key) ? (
         <Local s={s} />
@@ -774,7 +775,7 @@ export function Concept({ s,embedded=false }: { s: Site,embedded?:boolean }) {
       )}
       {!embedded&&<footer>
         {s.name} · {identity.location}{" "}
-        <a href={"/start?style=" + s.key}>Request a site like this</a>
+        <a href={bookingLink(s.key)}>Discuss this site · Free 15-minute call</a>
       </footer>}
     </main>
   );

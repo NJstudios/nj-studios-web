@@ -13,6 +13,16 @@ const unlock=async()=>{
  document.open()
  document.write(new TextDecoder().decode(result))
  document.close()
+ const demo=['paint','detail','buffet'].find(x=>document.body.classList.contains(x))
+ const cta=document.createElement('a')
+ cta.href='/preview/'+(demo?'?demo='+demo:'')
+ cta.textContent='Book a free 15-minute call with Noah ↗'
+ cta.rel='noreferrer'
+ const footer=document.querySelector('footer')
+ if(footer)footer.prepend(cta)
+ else document.body.appendChild(cta)
+ const intro=document.querySelector('#intro a')
+ if(intro)intro.after(cta.cloneNode(true))
  return
  }}
  document.getElementById('notice').textContent='Please open the full link from your invitation, including everything after the # sign.'

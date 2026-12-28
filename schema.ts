@@ -17,6 +17,8 @@ export const stripeHooks=sqliteTable("stripe_hooks",{mode:text("mode").primaryKe
 
 import { index } from 'drizzle-orm/sqlite-core';
 export const traffic=sqliteTable('traffic',{
+  browser:text('browser'),network:text('network'),activity:text('activity'),
+  seen:integer('seen'),booked:integer('booked').notNull().default(0),
   sid:text('sid').primaryKey(),started:integer('started').notNull(),
   source:text('source').notNull(),campaign:text('campaign').notNull(),entry:text('entry').notNull(),
   stage:integer('stage').notNull(),edited:integer('edited').notNull(),

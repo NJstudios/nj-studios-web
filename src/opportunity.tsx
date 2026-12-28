@@ -1,3 +1,4 @@
+import {bookingPreset} from "./bookingLinks";
 import { Call, CancelCall } from "./Call";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -117,7 +118,8 @@ function ValueEstimate({ metric, extra }: { metric: Metric; extra: number }) {
 }
 
 export function Opportunity({ params }: { params: URLSearchParams }) {
-  const initial =
+  const preset=bookingPreset(params);
+  const initial = preset?.[0] ||
     industries.find(
       (name) => name.toLowerCase() === params.get("industry")?.toLowerCase(),
     ) || industries[0];
@@ -129,7 +131,7 @@ export function Opportunity({ params }: { params: URLSearchParams }) {
   >({});
   const [plan, setPlan] = useState(false);
 
-  const [note, write] = useState("");
+  const [note, write] = useState(preset?.[1]||"");
   const [compare, toggle] = useState(false);
   const [cancel, manage] = useState("");
   useEffect(() => {
@@ -226,7 +228,7 @@ export function Opportunity({ params }: { params: URLSearchParams }) {
     pct(future);
   const scenarios = metrics(field);
 
-  const [custom, other] = useState(false);
+  const [custom, other] = useState(!!preset);
   const goal = custom ? "" : goals[metric];
   if (cancel) return <CancelCall token={cancel} />;
   if (plan)
@@ -267,6 +269,7 @@ export function Opportunity({ params }: { params: URLSearchParams }) {
               onChange={(e) => {
                 const v = e.target.value;
                 setField(v);
+                if(preset && note===preset[1])write("");
                 other(false);
                 setMetric(metrics(v)[0]);
                 update({});
@@ -287,6 +290,7 @@ export function Opportunity({ params }: { params: URLSearchParams }) {
                 key={m}
                 aria-pressed={!custom && m === metric}
                 onClick={() => {
+                  if(preset && note===preset[1])write("");
                   setMetric(m);
                   other(false);
                   once("goal");

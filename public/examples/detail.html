@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Apex Auto detailing · Interactive proposal</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="assets/layout.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Apex Auto detailing · Interactive proposal</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="assets/layout.css"><script type="module" src="/src/measureExamples.ts"></script></head>
 <body class="detail"><header><div class="brand"><i></i><div>Apex<small>Auto detailing</small></div></div><div class="flex"><small class="desktop">Canton · Georgia</small><button id="desk">Owner view<span id="count"></span></button></div></header>
 <dialog id="request"><div class="line"><b class="k">Demo request</b><button data-close>Back</button></div><form id="capture" class="stack"><h2>Check your details</h2><div class="note ticket" id="summary"></div><p class="muted">Use sample details. This demo keeps the request in this tab until you reload. Nothing is sent or booked.</p><button type="button" id="sample">Use sample contact</button>
 <div class="pair"><label>First name<input id="who" required autocomplete="off" maxlength="60"></label><label>Email<input id="email" required autocomplete="off" type="email" maxlength="150"></label></div>
@@ -130,4 +130,4 @@ $('#city').oninput=refresh;$('#power').onchange=refresh
 $('#add').onclick=()=>{vehicles.push(car());render();$('.car:last-child .type').focus()}
 vehicles.push(car());render()
 </script>
-</main><footer><a href="/showcase/">More demos</a> <a href="/preview/">Build a tool for my business ↗</a><small>Fictional demo · Sample pricing · Nothing is transmitted or booked</small></footer></body></html>
+</main><footer><a href="/showcase/">More demos</a> <a href="/preview/?demo=detail">Book a free 15-minute call ↗</a><small>Fictional demo · Sample pricing · Sample requests stay on this device · <a href="/privacy/">Privacy</a></small></footer></body></html>

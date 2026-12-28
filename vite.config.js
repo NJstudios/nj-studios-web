@@ -30,13 +30,15 @@ export default {
           );
         if(!db.prepare("SELECT 1 FROM sqlite_master WHERE name='traffic'").get())
           db.exec(fs.readFileSync("drizzle/0003_traffic.sql","utf8"));
+        if(!db.prepare("PRAGMA table_info(traffic)").all().some(x=>x.name==="activity"))
+          db.exec(fs.readFileSync("drizzle/0004_visitor_activity.sql","utf8"));
         const localDb={prepare:q=>({bind:(...args)=>({all:()=>({results:db.prepare(q).all(...args)}),first:()=>db.prepare(q).get(...args),run:()=>({meta:db.prepare(q).run(...args)})})})};
         server.middlewares.use("/api/calls",async(req,res)=>{
           const r=await worker.fetch(new Request("http://"+req.headers.host+"/api/calls",{method:req.method,headers:req.headers,...(req.method==="POST"?{body:req,duplex:"half"}:{})}),{DB:localDb});
           res.writeHead(r.status,Object.fromEntries(r.headers));res.end(await r.text())
         })
-        server.middlewares.use("/api/traffic",async(req,res)=>{
-          const r=await recordTraffic(new Request("http://"+req.headers.host+"/api/traffic",{method:req.method,headers:req.headers,...(req.method==="POST"?{body:req,duplex:"half"}:{})}),localDb);
+        for(const endpoint of ["/api/traffic","/api/engagement"])server.middlewares.use(endpoint,async(req,res)=>{
+          const r=await recordTraffic(new Request("http://"+req.headers.host+endpoint,{method:req.method,headers:req.headers,...(req.method==="POST"?{body:req,duplex:"half"}:{})}),localDb,"local-only");
           res.writeHead(r.status);res.end();
         });
         server.middlewares.use("/api/design",async(req,res)=>{

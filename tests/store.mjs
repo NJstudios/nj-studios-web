@@ -12,6 +12,7 @@ try {
     if (r.method() !== "POST") return;
     // Hosted previews can run a Cloudflare browser check before any interaction.
     const url = new URL(r.url());
+    if(url.origin===new URL(base).origin&&url.pathname==="/api/engagement")return;
     if(url.origin===new URL(base).origin && url.pathname==='/api/traffic'){
       assert.equal(r.postDataJSON().event,'visit');
       assert.deepEqual(Object.keys(r.postDataJSON()).sort(),['campaign','entry','event','sid','source']);

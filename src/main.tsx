@@ -1,3 +1,4 @@
+import {bookingLink} from "./bookingLinks";
 import Draft from "./draft"
 import {ClientPage} from "./client";
 import { Legal } from "./legal";
@@ -273,7 +274,7 @@ function Gallery() {
         {order.map((s) => (
           <button
             key={s.key}
-            className="tileB"
+            className="tileB" data-measure={s.key}
             aria-label={"Preview " + s.name}
             onClick={() => {
               size(false);
@@ -336,28 +337,8 @@ function Gallery() {
               Open demo
             </a>
             <a
-              className="pickDemoB"
-              href={
-                "/start/?style=" +
-                selected.key +
-                "&package=" +
-                encodeURIComponent(
-                  ["cafe", "shop"].includes(selected.key)
-                    ? "Online store"
-                    : ["detail", "barber"].includes(selected.key)
-                      ? "Website Plus"
-                      : "Launch website",
-                )
-              }
-            >
-              Use this style{" "}
-              <small>
-                {["cafe", "shop"].includes(selected.key)
-                  ? "Store from $900 + $125/mo"
-                  : ["detail", "barber"].includes(selected.key)
-                    ? "Booking from $495 + $125/mo"
-                    : "Launch from $49.99/mo"}
-              </small>
+              className="pickDemoB" href={bookingLink(selected.key)}>
+              Book a free call <small>15 min · Discuss this example</small>
             </a>
           </div>
           <iframe

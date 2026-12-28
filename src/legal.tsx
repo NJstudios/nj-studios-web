@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { excluded, excludeHere } from "./traffic";
+import { useEffect, useState } from "react";
 import { Dialog } from "./concept";
 export function Legal({ privacy }: { privacy: boolean }) {
+  const [off, setOff]=useState(false);
+  const [warning, warn]=useState(false);
+  useEffect(()=>{setOff(excluded());if(location.hash==="#measurement")document.getElementById("measurement")?.scrollIntoView()},[]);
   return (
     <article className="bodyB legalB">
       <h1>{privacy ? "Privacy notice" : "Website terms"}</h1>
@@ -16,8 +20,11 @@ export function Legal({ privacy }: { privacy: boolean }) {
             choices, sample orders and calculator entries are simulations. Use
             fictional data.
           </p>
-          <h2>Website analytics</h2>
-          <p>On public pages we use Cloudflare Web Analytics for page views, referral and performance reports. Brim also uses a random ID in this tab’s session storage to count visits, traffic sources, entry pages, preview steps and successful requests. It resets after 30 minutes of inactivity. Our separate analytics records exclude form contents, typed website addresses and contact details. We report the last 30 days and remove older records as visits or reports arrive. We skip these measurements when your browser signals Do Not Track or Global Privacy Control.</p>
+          <h2 id="measurement">Website analytics</h2>
+          <p>On public pages, Brim uses Cloudflare Web Analytics for page views and performance. We also measure sources, pages, button categories, active time and completed requests. A random tab ID resets after 30 minutes of inactivity. A random browser ID lasts up to 30 days. We compare keyed codes derived from IP addresses to spot repeat networks and filter our own tests. Our analytics table excludes raw IP addresses, form values and contact details. We remove records older than 30 days when visits or reports arrive.</p>
+          <p>We skip measurement for Do Not Track and Global Privacy Control. You can also change this browser’s preference for future visits.</p>
+          <button type="button" className="primeB" onClick={()=>{if(excludeHere(!off)){setOff(!off);warn(false)}else warn(true)}}>{off?"Resume measurement on this browser":"Exclude this browser from analytics"}</button>
+          <p role="status">{warning?"Storage unavailable. Check browser privacy settings.":off?"This browser is excluded.":""}</p>
           <h2>When you book a call</h2><p>We store your name, phone, email, request and appointment time to arrange the call and follow up. We use Google Calendar and Google Apps Script to schedule calls and send booking and cancellation emails. A private cancellation link is included in the calendar download. Keep it private. Cancelling frees the time and marks the request cancelled in our records.</p><h2>When you compare your business</h2>
           <p>Calculations run in your browser. Booking a call sends Brim your selected goal, industry and any completed pair of monthly counts for that comparison along with its scenario. Financial estimates stay on your device. We use these to respond to your request. Published benchmarks describe the source samples. Examples are hypothetical.</p>
           <h2>When you preview a site</h2>

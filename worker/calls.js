@@ -167,7 +167,7 @@ export async function callCalendar(
     }
     const labels = trafficLabels(x.visit);
     if (labels) {
-      const saved = saveTraffic(db, labels, "full").catch(() => {});
+      const saved = saveTraffic(db, labels, "booked").catch(() => {});
       if (ctx?.waitUntil) ctx.waitUntil(saved);
       else await saved;
     }
