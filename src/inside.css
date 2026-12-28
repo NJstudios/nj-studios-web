@@ -1,0 +1,719 @@
+.bodyB {
+  max-width: 1360px;
+  width: 90%;
+  margin: clamp(20px, 4vh, 60px) auto 0;
+  padding-bottom: 48px;
+}
+.routeB,
+.journeyB:has(.compareB) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 6vw, 100px);
+  align-items: center;
+  margin-top: 36px;
+}
+.bodyB p {
+  font-size: clamp(1.04rem, 1.5vw, 1.32rem);
+  line-height: 1.5;
+  color: #e3e2ed;
+  max-width: 46ch;
+  margin: 18px 0;
+  text-wrap: pretty;
+}
+.bodyB .dimB,
+.bodyB small {
+  font-size: 0.93rem;
+  color: #bdbfce;
+  display: block;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.choicesB,
+.growLinkB,
+.changeB,
+.changeB > div,
+.eyebrowB,
+.progressB,
+.mathB strong,
+.meterB span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.choicesB {
+  flex-wrap: wrap;
+}
+.choicesB button {
+  border-radius: 26px;
+  background: #ffffff09;
+  border: 1px solid var(--edge);
+  padding: 10px 16px;
+  font-size: 0.9375rem;
+  transition: 0.25s;
+}
+.choicesB button[aria-pressed="true"],
+.choicesB button:hover {
+  background: #ddd6ff;
+  color: #1a1825;
+}
+.routeB h2 {
+  font-size: clamp(40px, 5vw, 72px);
+  margin: 26px 0 0;
+}
+.routeB h2 span {
+  font-size: 1.32rem;
+  color: #cbbce6;
+  letter-spacing: -0.03em;
+}
+.routeB .primeB {
+  margin-top: 10px;
+}
+.mathB,
+.journeyB form,
+.growLinkB {
+  background: linear-gradient(120deg, #242435db, #181925ed);
+  border: 1px solid var(--edge);
+  border-radius: 26px;
+  padding: clamp(22px, 2.55vw, 44px);
+  box-shadow: 0 14px 50px #0002;
+}
+.mathB h2 {
+  font-size: clamp(25px, 2.4vw, 38px);
+  margin: 0 0 24px;
+}
+.mathB label,
+.changeB {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+  font-size: 1rem;
+}
+.brimB .cashB {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--edge);
+  background: #10101a;
+  border-radius: 12px;
+  padding: 9px 12px;
+  color: #c5b5ff;
+}
+.brimB .cashB input {
+  background: none;
+  border: 0;
+  color: white;
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  width: 94px;
+}
+.changeB {
+  margin: 16px 0 24px;
+}
+.changeB > div {
+  gap: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.changeB button {
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  background: #ffffff14;
+}
+.meterB span,
+.progressB {
+  justify-content: space-between;
+}
+.meterB span {
+  font-size: 0.94rem;
+}
+.meterB > div {
+  height: 14px;
+  border-radius: 10px;
+  background: #101019;
+  margin: 8px 0 15px;
+}
+.meterB i {
+  display: block;
+  height: 100%;
+  background: #b3a1f7;
+  border-radius: inherit;
+  transition: width 0.5s;
+  animation: barB 0.7s both;
+  transform-origin: left;
+}
+.meterB + .meterB i {
+  background: #91e2b9;
+}
+.mathB strong {
+  font-size: 1.25rem;
+  letter-spacing: -0.035em;
+  margin-top: 22px;
+}
+.mathB small {
+  margin-top: 11px;
+  font-size: 0.84rem;
+}
+.growLinkB {
+  margin-top: 36px;
+  padding: 22px 26px;
+  gap: 14px;
+  font-size: 1.3rem;
+  font-weight: 640;
+}
+.growLinkB span {
+  font-size: 1rem;
+  color: #bdbacd;
+  font-weight: 450;
+}
+.growLinkB b {
+  margin-left: auto;
+  font-size: 0.95rem;
+  color: #d7cfff;
+}
+.eyebrowB {
+  margin-bottom: 24px;
+  color: #c3b6ff;
+  font-weight: 560;
+  font-size: 1.2rem;
+}
+.growthB .duoB {
+  justify-content: start;
+  margin-top: 28px;
+}
+.growthB .primeB {
+  margin: 0;
+}
+.chartB {
+  margin-top: 26px;
+  animation: riseB 0.5s both;
+}
+.chartB h2 {
+  font-size: 3rem;
+  margin: 4px 0 15px;
+}
+.chartB svg {
+  width: 100%;
+  overflow: visible;
+}
+.drawB {
+  stroke-dasharray: 1;
+  animation: lineB 1s ease-out;
+}
+@keyframes lineB {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes barB {
+  from {
+    transform: scaleX(0);
+  }
+}
+.dashB {
+  margin-top: 38px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #f0f1f4;
+}
+.dashB iframe {
+  width: 100%;
+  height: 78svh;
+  border: none;
+}
+.projectB {
+  margin-top: 1vh;
+}
+.journeyB {
+  max-width: 610px;
+  margin: auto;
+}
+.journeyB:has(.compareB) {
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  margin-top: 2vh;
+  gap: 4vw;
+}
+.journeyB form {
+  margin: 0;
+  display: block;
+  color: inherit;
+}
+.progressB,
+.progressB button {
+  font-size: 0.9rem;
+  color: #d3cdea;
+}
+.trackB {
+  background: #ffffff15;
+  margin: 12px 0 26px;
+  height: 4px;
+  border-radius: 10px;
+}
+.trackB i {
+  display: block;
+  height: 100%;
+  background: #cbbeff;
+  border-radius: inherit;
+  transition: width 0.4s;
+}
+.sceneB {
+  animation: riseB 0.4s both;
+  display: grid;
+  gap: 17px;
+}
+.sceneB h1 {
+  font-size: clamp(32px, 3.65vw, 52px);
+  margin: 0 0 8px;
+  outline: none;
+}
+.pairB,
+.goalsB {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.sceneB :is(label, .pairB) {
+  margin: 0;
+  min-width: 0;
+}
+.sceneB label {
+  font-size: 0.94rem;
+  font-weight: 500;
+  display: block;
+}
+.sceneB label span {
+  color: #b5b1cd;
+  margin-left: 4px;
+  font-weight: 400;
+}
+.brimB .sceneB :is(input, select, textarea) {
+  font: inherit;
+  font-size: 16px;
+  color: var(--paper);
+  background: #0e0f179e;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 12px 14px;
+  min-height: 46px;
+  margin: 6px 0 0;
+  width: 100%;
+  max-width: 100%;
+  outline-offset: 2px;
+}
+.brimB .sceneB input[type="hidden"] {
+  display: none;
+}
+.sceneB input::placeholder,
+.sceneB textarea::placeholder {
+  color: #a3a5b3;
+}
+.sceneB .choicesB {
+  margin-top: 8px;
+}
+.sceneB .choicesB button {
+  padding: 9px 14px;
+}
+.sceneB p,
+.sceneB small {
+  font-size: 0.91rem;
+  margin: 0;
+}
+.sceneB p[role="alert"] {
+  color: #ffc4aa;
+}
+.sceneB .primeB {
+  width: 100%;
+  margin: 0;
+}
+.selectB {
+  position: relative;
+}
+.selectB svg {
+  position: absolute;
+  top: calc(50% - 8px);
+  right: 12px;
+  pointer-events: none;
+  width: 18px;
+}
+.brimB .sceneB select {
+  padding-right: 30px;
+  background: #141522;
+}
+.goalsB button {
+  background: #ffffff07;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  font-size: 1rem;
+  padding: 17px;
+  min-height: 90px;
+  transition: 0.2s;
+}
+.goalsB button:hover,
+.goalsB [aria-pressed="true"] {
+  background: #3d3852;
+  border-color: #bdaff9;
+}
+.emailB {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  color: #d6cff8;
+  font-size: 0.94rem;
+}
+.compareB {
+  min-width: 0;
+  align-self: center;
+}
+.frameB {
+  height: clamp(330px, 52vh, 560px);
+  overflow: hidden;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: #222438;
+  margin: 16px 0;
+  isolation: isolate;
+  position: relative;
+}
+.frameB iframe,
+.frameB img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #edecec;
+  border: none;
+  position: absolute;
+  inset: 0;
+}
+.frameB iframe[title^="Current"] {
+  pointer-events: none;
+}
+.frameB p {
+  padding: 26px;
+  font-size: 1rem;
+}
+.compareB small {
+  margin-top: 10px;
+}
+.shotB {
+  position: relative;
+  display: inline-block;
+  padding: 8px 14px;
+  background: #ffffff0d;
+  border-radius: 15px;
+  overflow: hidden;
+}
+.shotB:focus-within {
+  outline: 2px solid white;
+}
+.shotB input[type="file"] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.thanksB {
+  text-align: center;
+  padding-top: 16vh;
+}
+.thanksB p {
+  margin: 22px auto;
+}
+@media (max-width: 860px) {
+  .routeB,
+  .journeyB:has(.compareB) {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .journeyB:has(.compareB) {
+    max-width: 600px;
+  }
+  .growLinkB span {
+    display: none;
+  }
+  .growLinkB {
+    font-size: 1rem;
+    padding: 18px;
+  }
+  .choicesB button {
+    font-size: 0.9rem;
+    padding: 8px 12px;
+  }
+  .bodyB {
+    max-width: 650px;
+  }
+  .growthB .routeB {
+    margin-top: 0;
+  }
+  .brimB .projectB {
+    margin-top: 8px;
+  }
+  .frameB {
+    height: 370px;
+  }
+  .pairB {
+    grid-template-columns: 1fr;
+  }
+  .goalsB button {
+    padding: 12px;
+    min-height: 72px;
+    font-size: 0.94rem;
+  }
+  .growthB .choicesB button {
+    font-size: 0.83rem;
+    padding: 8px;
+  }
+  .growthB .choicesB svg {
+    display: none;
+  }
+  .sceneB {
+    gap: 14px;
+  }
+  .cashB input[type="number"] {
+    width: 68px;
+  }
+  .journeyB form {
+    padding: 20px;
+  }
+  .bodyB .duoB a {
+    font-size: 0.93rem;
+    padding: 11px 15px;
+  }
+  .projectB .sceneB h1 {
+    font-size: 35px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brimB * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.comparePrices {
+  border: 1px solid var(--edge);
+  background: #ffffff05;
+  border-radius: 14px;
+  margin-top: 24px;
+  padding: 0 20px;
+}
+.comparePrices summary {
+  font:
+    560 1rem/1.4 "DM Sans Variable",
+    sans-serif;
+  letter-spacing: -0.02em;
+  padding: 17px 0;
+  cursor: pointer;
+  gap: 10px;
+  display: flex;
+  justify-content: start;
+}
+.comparePrices summary:after {
+  content: "+";
+  margin-left: auto;
+  font-size: 21px;
+}
+.comparePrices[open] summary:after {
+  content: "−";
+}
+.comparePrices summary span {
+  font-size: 0.86rem;
+  color: #c8c0dc;
+}
+.comparePrices > div {
+  overflow: auto;
+}
+.comparePrices table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.comparePrices th,
+.comparePrices td {
+  padding: 12px;
+  border-top: 1px solid var(--edge);
+  font-size: 0.96rem;
+}
+.comparePrices tbody tr:first-child {
+  background: #8a74f226;
+}
+.comparePrices a,
+.legalB a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.comparePrices small {
+  margin: 16px 0;
+}
+.legalB {
+  max-width: 760px;
+  padding-bottom: 22px;
+}
+.legalB h2 {
+  font-size: 1.7rem;
+  margin-top: 34px;
+}
+.legalB p {
+  font-size: 1.07rem;
+  line-height: 1.6;
+}
+.policyB {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  align-items: center;
+  padding: 12px 0 22px;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.policyB a:hover {
+  text-decoration: underline;
+}
+.jumpB {
+  font-size: 1.4rem;
+  min-width: 180px;
+}
+.brimB .compass dialog:not(:has(iframe)) {
+  width: min(420px, 92vw);
+  max-height: 90svh;
+}
+.insideB .sceneB select option {
+  background: #141522;
+  color: white;
+}
+.brimB .pitchB small {
+  background: #17172a55;
+  border-radius: 12px;
+  padding: 2px 9px;
+}
+.brimB .comparePrices + .growLinkB {
+  margin-top: 14px;
+}
+@media (max-width: 560px) {
+  .comparePrices {
+    padding: 0 10px;
+  }
+  .comparePrices summary span {
+    display: none;
+  }
+  .comparePrices th,
+  .comparePrices td {
+    font-size: 0.84rem;
+    padding: 10px 4px;
+    line-height: 1.35;
+  }
+  .comparePrices td:nth-child(3) {
+    white-space: nowrap;
+  }
+  .comparePrices th {
+    overflow-wrap: anywhere;
+  }
+  .brimB .pitchB small {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 360px) {
+  .growthLink {
+    font-size: 0.8rem;
+  }
+  .growthLink svg {
+    display: none;
+  }
+  .toolsB {
+    gap: 11px;
+  }
+  .logoB {
+    font-size: 1.6rem;
+    gap: 5px;
+  }
+  .pitchB :is(.primeB, .glassB) {
+    font-size: 0.87rem;
+    padding: 10px 11px;
+  }
+  .pitchB {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .pitchB h1 {
+    font-size: 44px;
+  }
+  .homeB {
+    min-height: max(598px, 100svh);
+  }
+  .pitchB p {
+    font-size: 1rem;
+    max-width: 250px;
+  }
+  .brimB .tileB {
+    flex-basis: 83vw;
+  }
+  .brimB .pitchB small {
+    font-size: 0.78rem;
+  }
+  .captionB span {
+    padding: 5px 7px;
+  }
+  .compass {
+    padding-block: 13px;
+  }
+  .railHead h2 {
+    font-size: 1rem;
+  }
+  .stepB button {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (max-height: 720px) and (min-width: 800px) {
+  .compass {
+    padding-block: 13px;
+  }
+  .pitchB {
+    padding: 6px 20px 16px;
+  }
+  .pitchB h1 {
+    font-size: clamp(54px, 9.6vh, 70px);
+  }
+  .pitchB p {
+    margin: 12px 0 16px;
+  }
+  .railB {
+    padding-block: 14px 6px;
+  }
+  .brimB .tileB {
+    flex-basis: min(29vw, 48vh);
+  }
+  .homeB {
+    min-height: max(635px, 100svh);
+  }
+}
+
+.brimB .frameB iframe {
+  width: 100%;
+  height: 100%;
+}
+.brimB .sceneB .goalsB button[aria-pressed="true"] {
+  border-color: #c5acff;
+}
+.brimB .shotB {
+  color: white;
+}
+.brimB .sceneB input[type="hidden"] {
+  display: none;
+}
+.concept .brandline strong,
+.concept .formemark {
+  overflow-wrap: anywhere;
+  max-width: 55%;
+}
+
+.comparePrices th:nth-child(2){white-space:nowrap}
+@media(max-width:540px){.comparePrices td:nth-child(2){white-space:nowrap}.comparePrices td,.comparePrices th{padding:10px 3px}.choicesB{gap:6px}.bodyB .choicesB button{font-size:.875rem;padding:8px 10px}.routeB h2{font-size:36px}.routeB h2 span{font-size:17px}.mathB h2{font-size:26px}.routeB{margin-top:22px}.routeB p{margin:12px 0}.bodyB>h1{font-size:36px}.bodyB .growLinkB{gap:7px}.growLinkB b{font-size:.84rem}.insideB .projectB .journeyB:has(.compareB){grid-template-columns:minmax(0,1fr)}.goalsB{grid-template-columns:repeat(2,minmax(0,1fr))}.sceneB{grid-template-columns:minmax(0,1fr)}.sceneB p,.sceneB small{overflow-wrap:anywhere}}
+
+.sceneB .choicesB{margin-top:8px}.frameB iframe[title^="Current"]{pointer-events:none}

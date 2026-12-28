@@ -752,24 +752,24 @@ function Local({ s }: { s: Site }) {
     </div>
   );
 }
-export function Concept({ s }: { s: Site }) {
+export function Concept({ s,embedded=false }: { s: Site,embedded?:boolean }) {
   return (
     <main className={"concept " + s.key} style={theme(s)}>
-      <div className="demohead">
+      {!embedded&&<div className="demohead">
         <a href="/work">
           <ChevronLeft size={16} /> Brim
         </a>
         Concept site · All actions simulated
-      </div>
+      </div>}
       {["garden", "detail", "barber"].includes(s.key) ? (
         <Local s={s} />
       ) : (
         <Extra s={s} />
       )}
-      <footer>
+      {!embedded&&<footer>
         {s.name} · {identity.location}{" "}
         <a href={"/start?style=" + s.key}>Request a site like this</a>
-      </footer>
+      </footer>}
     </main>
   );
 }

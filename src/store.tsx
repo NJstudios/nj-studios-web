@@ -300,7 +300,7 @@ export function Store({ s }: { s: Site }) {
           <>
             <div>
               <small>Plan a visit</small>
-              <h2>A seat at Mallow</h2>
+              <h2>A seat at {s.name}</h2>
             </div>
             <div>
               <p>
@@ -390,7 +390,7 @@ export function Store({ s }: { s: Site }) {
                 <div className="promise">
                   {!cafe && <Truck size={16} />}
                   {cafe
-                    ? "Pickup at Mallow · order simulation"
+                    ? "Pickup at "+s.name+" · order simulation"
                     : "Free shipping from $100 · 30-day returns"}
                 </div>
               </div>

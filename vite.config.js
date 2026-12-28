@@ -1,4 +1,5 @@
 import { submit } from "./worker/index.js";
+import { inspectSite } from "./worker/preview.js";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 export default {
@@ -25,6 +26,12 @@ export default {
               "utf8",
             ),
           );
+        server.middlewares.use("/api/preview",async(req,res)=>{
+          let body='';
+          for await(const chunk of req) {body+=chunk;if(body.length>600){res.writeHead(413);res.end();return}}
+          const r=await inspectSite(new Request("http://"+req.headers.host+"/api/preview",{method:req.method,headers:req.headers,body:req.method==='POST'?body:undefined}))
+          res.writeHead(r.status,{"content-type":"application/json"});res.end(await r.text())
+        });
         server.middlewares.use("/api/inquiry", async (req, res) => {
           let body = "";
           for await (const chunk of req) body += chunk;

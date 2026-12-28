@@ -1,0 +1,531 @@
+import { useState, useRef, useEffect } from "react";
+import { Check, ChevronLeft, ExternalLink, ChevronDown } from "lucide-react";
+import { sites, findSite } from "./catalog";
+import { options } from "./offers";
+import { Dialog } from "./concept";
+const goals = [
+  "Get more quote requests",
+  "Take bookings",
+  "Sell online",
+  "Improve one thing",
+  "Publish my work",
+  "Organize clients",
+];
+const styles: Record<string, string> = {
+  shop: "Online store",
+  detail: "Vehicle booking",
+  barber: "Appointments",
+  garden: "Local services",
+  build: "Contractor",
+  photo: "Portfolio",
+  journal: "Blog",
+  cafe: "Food & pickup",
+};
+const normalize = (s: string) => {
+  if (!s.trim()) return "";
+  try {
+    const u = new URL(
+      /^https?:\/\//i.test(s.trim()) ? s.trim() : "https://" + s.trim(),
+    );
+    if (
+      u.username ||
+      u.password ||
+      u.port ||
+      !/^([a-z0-9-]+\.)+[a-z]{2,24}$/.test(u.hostname)
+    )
+      throw Error();
+    return "https://" + u.hostname + "/";
+  } catch {
+    return null;
+  }
+};
+type Scan = {
+  url: string;
+  title: string;
+  category: string;
+  embeddable: boolean;
+};
+export function Journey({ params }: { params: URLSearchParams }) {
+  const preferred = options.findIndex((o) => o.name === params.get("package")),
+    preset = findSite(params.get("style") || "")?.key;
+  const [step, go] = useState(0),
+    [name, n] = useState(""),
+    [email, e] = useState(""),
+    [company, c] = useState(""),
+    [website, w] = useState(""),
+    [goal, g] = useState(
+      preferred === 4 ? 5 : preferred === 3 ? 2 : preferred === 0 ? 3 : -1,
+    ),
+    [style, s] = useState(preset || ""),
+    [plan, p] = useState(preferred),
+    [time, t] = useState("Flexible"),
+    [notes, note] = useState(""),
+    [msg, tell] = useState(""),
+    [busy, b] = useState(false),
+    [scan, save] = useState<Scan>(),
+    [state, set] = useState(""),
+    [view, show] = useState(false),
+    [shot, upload] = useState(""),
+    [expanded, expand] = useState(false);
+  const focus = useRef<HTMLHeadingElement>(null),
+    manual = useRef(!!preset),
+    last = useRef("");
+  useEffect(() => {
+    if (step) focus.current?.focus({ preventScroll: true });
+    if (step) window.scrollTo(0, 0);
+  }, [step]);
+  useEffect(
+    () => () => {
+      if (shot) URL.revokeObjectURL(shot);
+    },
+    [shot],
+  );
+  const url = normalize(website);
+  useEffect(() => {
+    if (!step || !url || step > 2 || last.current === url) return;
+    const ctrl = new AbortController(),
+      timer = setTimeout(() => ctrl.abort(), 5500);
+    set("Reading the public homepage…");
+    fetch("/api/preview", {
+      method: "POST",
+      signal: ctrl.signal,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ website: url }),
+    })
+      .then(async (r) => {
+        if (!r.ok) throw Error();
+        const result: Scan = await r.json();
+        if (ctrl.signal.aborted) return;
+        last.current = url;
+        save(result);
+        if (result.category && !manual.current) s(result.category);
+        set(
+          result.category
+            ? "Suggested from your homepage. Change it anytime."
+            : "Choose the closest match.",
+        );
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted || ctrl.signal.reason?.name === "AbortError")
+          set("We couldn’t read this page. Pick a style or add a screenshot.");
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort("left");
+    };
+  }, [step > 0 && step <= 2, url]);
+  const byGoal = goal === 2 ? (style === 'cafe' ? 'cafe' : 'shop') :
+    goal === 1 ? (style === 'detail' ? 'detail' : 'barber') :
+    goal === 4 ? (style === 'journal' ? 'journal' : 'photo') :
+    goal === 0 && !['build','garden','detail'].includes(style) ? 'build' : ''
+  const formStyle = (manual.current && style) || byGoal || style || 'build';
+  const site = findSite(formStyle)!,
+    o = options[plan] || options[1];
+  const demo =
+    "/concept/" +
+    site.key +
+    "/#preview=" +
+    encodeURIComponent(company.trim().slice(0, 60));
+  const next = (j: number) => {
+    tell("");
+    go(j);
+  };
+  const send = async (ev: React.FormEvent<HTMLFormElement>) => {
+    ev.preventDefault();
+    if (step === 0) {
+      if (
+        !name.trim() ||
+        !company.trim() ||
+        !/^\S+@[^@\s]+\.[^@\s]+$/.test(email.trim())
+      )
+        return tell("Add your name, business and a complete email.");
+      if (url === null)
+        return tell("Use a public website like example.com or leave it blank.");
+      return next(1);
+    }
+    if (step < 3) return;
+    if (busy) return;
+    b(true);
+    tell("");
+    try {
+      const r = await fetch("/api/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          company: company.trim(),
+          email: email.trim(),
+          website: url || "",
+          project: o.name,
+          style: site.name + " / " + styles[site.key],
+          budget:
+            o.price + " " + o.period + (plan === 1 ? " ($474 minimum)" : ""),
+          timeline: time,
+          notes: "Goal: " + goals[goal] + ". " + notes.trim(),
+          fax: String(new FormData(ev.currentTarget).get("fax") || ""),
+        }),
+      });
+      if (r.status === 201) {
+        next(4);
+        window.dispatchEvent(new Event("brim:inquiry-saved"));
+      } else
+        tell(
+          r.status === 429
+            ? "Please wait before trying again."
+            : "Couldn’t save this request. Check the fields or email Noah.",
+        );
+    } catch {
+      tell(
+        "No confirmation received. Please check with Noah before resending.",
+      );
+    } finally {
+      b(false);
+    }
+  };
+  if (step === 4)
+    return (
+      <div className="bodyB thanksB" role="status">
+        <Check size={42} />
+        <h1>Thanks, {name.split(" ")[0]}.</h1>
+        <p>
+          Noah will confirm the scope and price by email. Nothing has been
+          charged.
+        </p>
+        <a className="glassB" href="/">
+          Back to Brim
+        </a>
+      </div>
+    );
+  return (
+    <div className="bodyB projectB">
+      <div className="journeyB">
+        <form
+          onSubmit={send}
+          onKeyDown={(ev) => {
+            if (
+              ev.key === "Enter" &&
+              step === 3 &&
+              ev.target instanceof HTMLInputElement
+            )
+              ev.preventDefault();
+          }}
+        >
+          <div className="progressB">
+            <button
+              type="button"
+              disabled={!step}
+              onClick={() => next(step - 1)}
+            >
+              <ChevronLeft size={17} /> Back
+            </button>
+            <span>Step {step + 1} of 4</span>
+          </div>
+          <div className="trackB">
+            <i style={{ width: 25 * (step + 1) + "%" }} />
+          </div>
+          <div key={step} className="sceneB">
+            <h1 ref={focus} tabIndex={-1}>
+              {
+                [
+                  "Let’s meet.",
+                  "What should your site do?",
+                  "Make it yours.",
+                  "Look good?",
+                ][step]
+              }
+            </h1>
+            {step === 0 && (
+              <>
+                <div className="pairB">
+                  <label>
+                    Your name
+                    <input
+                      required
+                      name="name"
+                      autoComplete="name"
+                      maxLength={80}
+                      value={name}
+                      onChange={(ev) => n(ev.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Business
+                    <input
+                      required
+                      name="company"
+                      autoComplete="organization"
+                      maxLength={100}
+                      value={company}
+                      onChange={(ev) => c(ev.target.value)}
+                    />
+                  </label>
+                </div>
+                <label>
+                  Work email
+                  <input
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    maxLength={254}
+                    value={email}
+                    onChange={(ev) => e(ev.target.value)}
+                    required
+                  />
+                </label>
+                <label>
+                  Current website <span>Optional</span>
+                  <input
+                    name="website"
+                    inputMode="url"
+                    placeholder="example.com"
+                    maxLength={400}
+                    value={website}
+                    onChange={(ev) => {
+                      w(ev.target.value);
+                      last.current = "";
+                      save(undefined);
+                      show(false);
+                      upload("");
+                      set("");
+                      if (!preset) {
+                        manual.current = false;
+                        s("");
+                      }
+                    }}
+                  />
+                </label>
+                <small>
+                  Continue to analyze your public homepage. We only check the
+                  domain. Use a site you manage. Contact details stay here until
+                  submission.
+                </small>
+                <button type="submit" className="primeB">
+                  Continue
+                </button>
+              </>
+            )}
+            {step === 1 && (
+              <div className="goalsB">
+                {goals.map((label, i) => (
+                  <button
+                    key={label}
+                    aria-pressed={goal === i}
+                    type="button"
+                    onClick={() => {
+                      g(i);
+                      p(
+                        i === 5
+                          ? 4
+                          : i === 3
+                            ? 0
+                            : i === 2
+                              ? 3
+                              : preferred === 2 || i === 1
+                                ? 2
+                                : 1,
+                      );
+                      if (!preset) {manual.current=false;s(scan?.category || '');}
+                      next(2);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {step === 2 && (
+              <>
+                <label>
+                  Style direction
+                  <div className="selectB">
+                    <select
+                      value={formStyle}
+                      onChange={(ev) => {
+                        manual.current = true;
+                        s(ev.target.value);
+                        show(false);
+                      }}
+                    >
+                      {sites.map((site) => (
+                        <option key={site.key} value={site.key}>
+                          {styles[site.key]} · {site.name}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown />
+                  </div>
+                </label>
+                <div>
+                  Timing
+                  <div className="choicesB">
+                    {["Soon", "This month", "Flexible"].map((label) => (
+                      <button
+                        type="button"
+                        aria-pressed={time === label}
+                        key={label}
+                        onClick={() => t(label)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <label>
+                  What’s missing today? <span>Optional</span>
+                  <textarea
+                    rows={2}
+                    placeholder="I keep having to call people back for…"
+                    value={notes}
+                    maxLength={1000}
+                    onChange={(ev) => note(ev.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="primeB"
+                  onClick={() => next(3)}
+                >
+                  Review my project
+                </button>
+              </>
+            )}
+            {step === 3 && (
+              <>
+                <p>
+                  {company} · {goals[goal]} · {time}
+                </p>
+                <label>
+                  Starting point
+                  <div className="selectB">
+                    <select
+                      name="project"
+                      value={plan}
+                      onChange={(ev) => p(+ev.target.value)}
+                    >
+                      {options.map((x, i) => (
+                        <option key={x.name} value={i}>
+                          {x.short} · {x.price} {x.period}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown />
+                  </div>
+                </label>
+                <p>{o.details}</p>
+                <small>{o.terms} Domains and paid tools are separate.</small>
+                <small>
+                  Noah will reply to {email} with scope and next steps. Approve
+                  the agreement before paying by invoice. No charge today.
+                </small>
+                <input type="hidden" name="fax" value="" />
+                <button className="primeB" disabled={busy}>
+                  {busy ? "Sending…" : "Request my proposal"}
+                </button>
+              </>
+            )}
+            {msg && <p role="alert">{msg}</p>}
+          </div>
+          <a className="emailB" href="mailto:noah@madebybrim.com">
+            noah@madebybrim.com
+          </a>
+        </form>
+        {step > 0 && (
+          <div className="compareB">
+            <div className="choicesB">
+              <button
+                type="button"
+                aria-pressed={!view}
+                onClick={() => show(false)}
+              >
+                Brim concept
+              </button>
+              {url && (
+                <button
+                  type="button"
+                  aria-pressed={view}
+                  onClick={() => show(true)}
+                >
+                  Current site
+                </button>
+              )}
+            </div>
+            <div className="frameB">
+              {view ? (
+                shot ? (
+                  <img src={shot} alt="Your uploaded homepage" />
+                ) : scan?.embeddable ? (
+                  <iframe
+                    title="Current public homepage"
+                    tabIndex={-1}
+                    sandbox="allow-scripts"
+                    referrerPolicy="no-referrer"
+                    src={scan.url}
+                    {...{ credentialless: "" }}
+                  />
+                ) : (
+                  <p>
+                    {state.startsWith("Reading")
+                      ? state
+                      : "Live view unavailable. Choose a screenshot below."}
+                  </p>
+                )
+              ) : (
+                <iframe
+                  key={demo}
+                  title="Personalized design concept"
+                  src={demo}
+                />
+              )}
+            </div>
+            {view ? (
+              <>
+                <label className="shotB">
+                  Use a screenshot instead
+                  <input
+                    aria-label="Choose current homepage screenshot"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(ev) => {
+                      const f = ev.target.files?.[0];
+                      if (
+                        f &&
+                        ["image/jpeg", "image/png", "image/webp"].includes(
+                          f.type,
+                        ) &&
+                        f.size < 10000000
+                      ) {
+                        upload(URL.createObjectURL(f));
+                        tell("");
+                      } else if (f)
+                        tell("Choose a PNG, JPEG or WebP under 10 MB.");
+                    }}
+                  />
+                </label>
+                <small>
+                  If the page blocks framing, choose a screenshot. It stays on
+                  your device.
+                </small>
+              </>
+            ) : (
+              <>
+                <button type="button" onClick={() => expand(true)}>
+                  Explore preview <ExternalLink size={16} />
+                </button>
+                <small aria-live="polite">
+                  {scan?.category ? 'Homepage match: '+styles[scan.category]+'. ' : state+' '}Sample imagery and content.
+                </small>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+      {expanded && (
+        <Dialog close={() => expand(false)}>
+          <div className="lookB">Design concept</div>
+          <iframe title="Explore sample website" src={demo} />
+        </Dialog>
+      )}
+    </div>
+  );
+}

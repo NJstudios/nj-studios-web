@@ -1,6 +1,6 @@
 # Brim
 
-Public marketing site, eight fictional service experiences and the compiled synthetic StudioOS demo. React, TypeScript, Vite static prerendering and a Worker backed by a single D1 inquiry table. No real client files belong here.
+Public marketing site, eight fictional service experiences and the compiled synthetic Growth CRM demo. React, TypeScript, Vite static prerendering and a Worker backed by a single D1 inquiry table. No real client files belong here.
 
 ## Development
 

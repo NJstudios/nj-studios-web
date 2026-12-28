@@ -1,3 +1,4 @@
+import {inspectSite} from './preview.js'
 const answer = (status, msg) =>
   Response.json({ msg }, { status, headers: { "Cache-Control": "no-store" } });
 export async function submit(req, db) {
@@ -60,6 +61,7 @@ export async function submit(req, db) {
 export default {
   async fetch(req, env) {
     let u = new URL(req.url);
+    if (u.pathname === "/api/preview") return inspectSite(req);
     if (u.pathname === "/api/inbox") {
       const t = req.headers.get("x-nj-time"),
         sig = req.headers.get("x-nj-signature");

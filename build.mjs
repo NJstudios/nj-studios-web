@@ -1,6 +1,13 @@
 import fs from "node:fs";
 fs.mkdirSync("dist/server", { recursive: true });
-fs.cpSync("worker/index.js", "dist/server/index.js");
+fs.writeFileSync(
+  "dist/server/index.js",
+  fs
+    .readFileSync("worker/index.js", "utf8")
+    .replace("import {inspectSite} from './preview.js'", () =>
+      fs.readFileSync("worker/preview.js", "utf8"),
+    ),
+);
 fs.cpSync(".openai/hosting.json", "dist/.openai/hosting.json");
 fs.cpSync("drizzle", "dist/.openai/drizzle", { recursive: true });
 let html = fs.readFileSync("dist/client/index.html", "utf8");
@@ -10,6 +17,10 @@ import { page, sites } from "./.local/render/main.js";
 for (const path of [
   "",
   "work",
+  "privacy",
+  "terms",
+  "offers",
+  "growth",
   "about",
   "pricing",
   "services",
@@ -22,8 +33,8 @@ for (const path of [
   const site = sites.find((s) => "concept/" + s.key === path);
   const title = site
     ? site.name + " · " + site.industry + " concept"
-    : path === "studioos"
-      ? "StudioOS"
+    : path === "studioos" || path === "growth"
+      ? "Growth CRM"
       : path.charAt(0).toUpperCase() + path.slice(1);
   const escapeHtml = (x) =>
     x
@@ -38,6 +49,43 @@ for (const path of [
   );
   if (title)
     doc = doc.replace("<title>", "<title>" + escapeHtml(title) + " · ");
+  const primary =
+    {
+      about: "",
+      work: "",
+      pricing: "offers",
+      services: "offers",
+      studioos: "growth",
+      contact: "start",
+    }[path] ?? path;
+  const canonical = "https://madebybrim.com/" + (primary ? primary + "/" : "");
+  const description = {
+    offers:
+      "Compare Brim’s website plans, a $99 single fix and local pricing. See how many new customers would cover your investment.",
+    growth:
+      "Explore Growth CRM with interactive sales charts, project tracking and invoices using fictional sample records.",
+    start:
+      "Preview a direction for your business website. Request a custom scope from Noah Morris in Atlanta with no payment today.",
+    review:
+      "Try a quote request for a service business, then see what the owner receives. Ask Noah for a free website review.",
+    privacy:
+      "How Brim handles public website previews, inquiries and contact information.",
+    terms:
+      "Brim website terms, project estimates, payment plans and cancellation.",
+  }[primary];
+  if (description)
+    doc = doc.replace(
+      /name="description"\s+content="[^"]+"/,
+      'name="description" content="' + escapeHtml(description) + '"',
+    );
+  doc = doc.replace(
+    "</head>",
+    '<link rel="canonical" href="' +
+      canonical +
+      '"/><meta property="og:url" content="' +
+      canonical +
+      '"/></head>',
+  );
   if (site)
     doc = doc
       .replace(
@@ -55,3 +103,28 @@ for (const path of [
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(dir + "/index.html", doc);
 }
+
+const paths = [
+  "",
+  "offers/",
+  "growth/",
+  "start/",
+  "review/",
+  "privacy/",
+  "terms/",
+  ...sites.map((s) => "concept/" + s.key + "/"),
+];
+fs.writeFileSync(
+  "dist/client/sitemap.xml",
+  '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    paths
+      .map(
+        (path) => "<url><loc>https://madebybrim.com/" + path + "</loc></url>",
+      )
+      .join("") +
+    "</urlset>",
+);
+fs.writeFileSync(
+  "dist/client/robots.txt",
+  "User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://madebybrim.com/sitemap.xml\n",
+);

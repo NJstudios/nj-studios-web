@@ -25,3 +25,5 @@ for (let [file, n] of [
     root + "proof/studio" + n + ".png",
     "public/" + file + ".png",
   );
+
+for(const f of ['public/studio/index.html',...fs.readdirSync('public/studio/assets').filter(n=>n.endsWith('.js')).map(n=>'public/studio/assets/'+n)])fs.writeFileSync(f,fs.readFileSync(f,'utf8').replaceAll('StudioOS','Growth'));

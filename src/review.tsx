@@ -194,7 +194,7 @@ export function Review({ trade }: { trade: string | null }) {
           </p>
           <strong>Noah Morris · Free review · No mailing list</strong>
           <p>
-            <a className="fulldemo" href="/pricing">
+            <a className="fulldemo" href="/offers/">
               See website pricing <ArrowRight size={17} />
             </a>
           </p>
