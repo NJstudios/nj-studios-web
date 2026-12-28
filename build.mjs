@@ -5,6 +5,7 @@ fs.writeFileSync(
   fs
     .readFileSync("worker/index.js", "utf8")
     .replace("import {recordTraffic,trafficReport,trafficLabels,saveTraffic} from './traffic.js'",()=>fs.readFileSync("worker/traffic.js","utf8"))
+    .replace("import {callCalendar} from './calls.js'",()=>fs.readFileSync("worker/calls.js","utf8"))
     .replace("import {design} from './design.js'",()=>fs.readFileSync("worker/design.js","utf8"))
     .replace("import {commerce} from './commerce.js'",()=>fs.readFileSync("worker/commerce.js","utf8"))
     .replace("import {inspectSite} from './preview.js'", () =>
@@ -41,7 +42,7 @@ for (const path of [
     ? site.name + " · " + site.industry + " concept"
     : path === "studioos" || path === "growth"
       ? "Growth CRM"
-      : path === "preview" ? "Industry comparison" : path.charAt(0).toUpperCase() + path.slice(1);
+      : path === "preview" ? "Book a free call" : path.charAt(0).toUpperCase() + path.slice(1);
   const escapeHtml = (x) =>
     x
       .replaceAll("&", "&amp;")
@@ -73,7 +74,7 @@ for (const path of [
       "Compare Brim’s website plans, a $19.99 single fix and local pricing. See how many new customers would cover your investment.",
     growth:
       "Explore Growth CRM with interactive sales charts, project tracking and invoices using fictional sample records.",
-    preview: "Compare results with industry benchmarks. Explore what a change in bookings, quote wins or online sales could mean for your business.",
+    preview: "Tell Noah what your website should do. Choose a time for a free 15-minute call with Brim.",
     start:
       "Preview a direction for your business website. Request a custom scope from Noah Morris in Atlanta with no payment today.",
     review:

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import {callSlots} from '../worker/calls.js'
 import worker from "../worker/index.js";
 import {dispatchAlert} from "../worker/index.js";
 import {DatabaseSync} from "node:sqlite";
@@ -31,7 +32,7 @@ function fixture() {
       BRIM_ALERT_ACCOUNT:"a".repeat(32), BRIM_ALERT_TO:"owner@example.com", BRIM_ALERT_TOKEN:"test",
       DB: { prepare(sql) {
         const stmt=db.prepare(sql);
-        return {bind:(...args)=>({run:()=>({meta:stmt.run(...args)}),first:()=>stmt.get(...args)})};
+        return {bind:(...args)=>({all:()=>({results:stmt.all(...args)}),run:()=>({meta:stmt.run(...args)}),first:()=>stmt.get(...args)})};
       }},
     },
   };
@@ -157,3 +158,46 @@ test("Deny anonymous and stale requests and accept correctly signed inbox retrie
   }
   assert.equal((await worker.fetch(request("inbox", {}), env)).status, 403);
 });
+
+test("Brim calendar uses 15-minute business slots, 24h minimum and Eastern DST",()=>{
+ for(const [date,first] of [["2027-01-03T17:00:00Z",17],["2027-07-11T16:00:00Z",16],["2027-03-12T15:00:00Z",16],["2027-11-05T15:00:00Z",17]]){
+   const now=Date.parse(date)
+   const slots=callSlots(now)
+   assert.equal(new Date(slots[0]).getUTCHours(),first)
+   assert.equal(slots[7]-slots[0],7*900000)
+   assert(slots.every(t=>t>=now+86400000&&![0,6].includes(new Date(t).getUTCDay())))
+   const at=new Date(slots[0])
+   assert.equal(callSlots(+at-86400000)[0],+at)
+   assert.equal(callSlots(+at-86400000+1)[0],+at+900000)
+ }
+})
+test("A slot is reserved exactly once and cancelled only with its private link",async t=>{
+ const {env,brief,db}=fixture()
+ const alerts=[]
+ t.mock.method(globalThis,"fetch",async(url,opt)=>{
+   alerts.push(JSON.parse(opt.body))
+   return Response.json({success:true,result:{message_id:"id",delivered:[env.BRIM_ALERT_TO]}})
+ })
+ const list=async()=> (await (await worker.fetch(new Request("https://nj.example/api/calls"),env)).json()).slots
+ const slot=(await list())[1]
+ const post=payload=>worker.fetch(request("calls",payload),env)
+ const b={slot,name:"Test",email:"test@example.com",phone:"4045550101",goal:"Book more visits",industry:"Landscaping",message:"Private text"}
+ assert.equal((await post({...b,slot:Date.now()})).status,409)
+ assert.equal((await post({...b,phone:""})).status,400)
+ assert.equal((await worker.fetch(request("inquiry",{...info,_call:slot}),env)).status,400)
+ const results=await Promise.all([post(b),post({...b,email:"second@example.com"})])
+ assert.deepEqual(results.map(x=>x.status).sort(),[201,409])
+ const {manage,reference}=await results.find(x=>x.status===201).json()
+ assert.equal(db.prepare("select count(*) as n from inquiries").get().n,1)
+ assert.equal(brief()._call,slot)
+ assert.match(brief().notes,/Private text/)
+ assert(!JSON.stringify(alerts).includes("Private text"))
+ assert(alerts[0].subject.includes(reference))
+ assert(!(await list()).includes(slot))
+ assert.equal((await post({cancel:crypto.randomUUID()})).status,404)
+ assert.equal((await post({cancel:manage})).status,200)
+ assert((await list()).includes(slot))
+ assert.equal((await post({cancel:manage})).status,404)
+ assert.equal(brief().project,"Cancelled call")
+ assert.equal((await post(b)).status,201)
+})

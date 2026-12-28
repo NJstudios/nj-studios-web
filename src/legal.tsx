@@ -18,8 +18,8 @@ export function Legal({ privacy }: { privacy: boolean }) {
           </p>
           <h2>Website analytics</h2>
           <p>On public pages we use Cloudflare Web Analytics for page views, referral and performance reports. Brim also uses a random ID in this tab’s session storage to count visits, traffic sources, entry pages, preview steps and successful requests. It resets after 30 minutes of inactivity. Our separate analytics records exclude form contents, typed website addresses and contact details. We report the last 30 days and remove older records as visits or reports arrive. We skip these measurements when your browser signals Do Not Track or Global Privacy Control.</p>
-          <h2>When you compare your business</h2>
-          <p>Calculations run in your browser. Requesting a proposal sends Brim the selected industry, scenario, recommendation, contact details and any completed pair of monthly counts. We use these to respond to your request. Published benchmarks describe the source samples. Examples are hypothetical.</p>
+          <h2>When you book a call</h2><p>We store your name, phone, email, request and appointment time to arrange the call and follow up. A private cancellation link is included in the calendar download. Keep it private. Cancelling frees the time and marks the request cancelled in our records.</p><h2>When you compare your business</h2>
+          <p>Calculations run in your browser. Booking a call sends Brim your selected goal, industry and any completed pair of monthly counts for that comparison along with its scenario. Financial estimates stay on your device. We use these to respond to your request. Published benchmarks describe the source samples. Examples are hypothetical.</p>
           <h2>When you preview a site</h2>
           <p>
             When you continue with a website, we send its domain to our server,

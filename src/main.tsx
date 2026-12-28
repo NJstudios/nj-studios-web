@@ -54,7 +54,7 @@ function Compass() {
           <div className="jumpB">
             {[
               ["Customer tools", "/showcase/"],
-              ["Industry comparison", "/preview/"],
+              ["Book a call", "/preview/"],
               ["What we offer", "/offers/"],
               ["Growth CRM", "/growth/"],
               ["Contact", "/contact/"],
@@ -387,7 +387,7 @@ function Showcase() {
     <div>
       <h1>Let customers try it.</h1>
       <p>Build a request, then open Owner view to see the job details and a suggested reply.</p>
-      <a className="primeB" href="/preview/">Compare my business</a>
+      <a className="primeB" href="/preview/">Book a free call</a>
       <div className="spotLinks">
         {demos.map(([id,label,task])=><a key={id} href={"/examples/"+id+".html"}>
           <img src={"/examples/"+id+".jpg"} alt="" />
@@ -403,16 +403,16 @@ function Home() {
     <>
       <div className="pitchB">
         <h1>Turn visits into customers.</h1>
-        <p>See how your business compares and what could bring in more bookings or sales.</p>
+        <p>Websites that help people book, buy and get a quote.</p>
         <div className="duoB">
           <a href="/preview/" className="primeB">
-            Compare my business
+            Book a free call
           </a>
           <a href="/offers/" className="glassB">
             What we offer
           </a>
         </div>
-        <small>Free comparison · Websites from $49.99/mo · Custom tools quoted separately</small>
+        <small>Websites from $49.99/mo · Custom tools quoted separately</small>
       </div>
       <Gallery />
     </>

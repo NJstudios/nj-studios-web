@@ -1,6 +1,6 @@
 import { design } from "./worker/design.js";
 import {recordTraffic} from "./worker/traffic.js";
-import { submit } from "./worker/index.js";
+import worker,{ submit } from "./worker/index.js";
 import { inspectSite } from "./worker/preview.js";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -30,7 +30,11 @@ export default {
           );
         if(!db.prepare("SELECT 1 FROM sqlite_master WHERE name='traffic'").get())
           db.exec(fs.readFileSync("drizzle/0003_traffic.sql","utf8"));
-        const localDb={prepare:q=>({bind:(...args)=>({run:()=>({meta:db.prepare(q).run(...args)})})})};
+        const localDb={prepare:q=>({bind:(...args)=>({all:()=>({results:db.prepare(q).all(...args)}),first:()=>db.prepare(q).get(...args),run:()=>({meta:db.prepare(q).run(...args)})})})};
+        server.middlewares.use("/api/calls",async(req,res)=>{
+          const r=await worker.fetch(new Request("http://"+req.headers.host+"/api/calls",{method:req.method,headers:req.headers,...(req.method==="POST"?{body:req,duplex:"half"}:{})}),{DB:localDb});
+          res.writeHead(r.status,Object.fromEntries(r.headers));res.end(await r.text())
+        })
         server.middlewares.use("/api/traffic",async(req,res)=>{
           const r=await recordTraffic(new Request("http://"+req.headers.host+"/api/traffic",{method:req.method,headers:req.headers,...(req.method==="POST"?{body:req,duplex:"half"}:{})}),localDb);
           res.writeHead(r.status);res.end();

@@ -138,6 +138,7 @@ export function startTraffic(path: string) {
     window.top !== window ||
     ["/offer", "/billing", "/payment", "/delivery"].includes(path) ||
     location.hash.startsWith("#preview=") ||
+    location.hash.startsWith("#cancel=") ||
     new URLSearchParams(location.search).has("sample") ||
     navigator.doNotTrack === "1" ||
     Reflect.get(navigator, "globalPrivacyControl")

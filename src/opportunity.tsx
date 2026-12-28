@@ -1,24 +1,39 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Call, CancelCall } from "./Call";
+import { useState, useEffect, useRef } from "react";
 import {
   ArrowRight,
-  ArrowLeft,
   ArrowUpRight,
-  Check,
   ChevronDown,
+  ChartNoAxesColumn,
+  ArrowLeft,
+  CalendarDays,
 } from "lucide-react";
-import { track, visitInfo } from "./traffic";
+import { track } from "./traffic";
+import { Dialog } from "./concept";
 import {
   industries,
   trades,
   example,
   metrics,
-  labels,
   evidence,
   playbook,
   type Metric,
 } from "./benchmarks";
 import "./opportunity.css";
-
+const goals = {
+  booking: "Book more visits",
+  ads: "Get more leads",
+  quotes: "Win more quotes",
+  checkout: "Sell more online",
+  online: "Take bookings online",
+};
+const hints = {
+  booking: "I’d like customers to choose a time without calling.",
+  ads: "I want more ad clicks to turn into inquiries.",
+  quotes: "Make it easy to approve a quote on a phone.",
+  checkout: "I want a faster checkout with shipping costs up front.",
+  online: "Let customers reschedule without calling.",
+};
 const num = (n: number) =>
   n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 const pct = (n: number) => num(n) + "%";
@@ -113,14 +128,17 @@ export function Opportunity({ params }: { params: URLSearchParams }) {
     Record<string, ReturnType<typeof defaults>>
   >({});
   const [plan, setPlan] = useState(false);
-  const [busy, send] = useState(false);
-  const [error, warn] = useState("");
-  const [confirmation, done] = useState("");
-  const [contact, setContact] = useState({
-    company: "",
-    website: "",
-    email: "",
-  });
+
+  const [note, write] = useState("");
+  const [compare, toggle] = useState(false);
+  const [cancel, manage] = useState("");
+  useEffect(() => {
+    const read = () =>
+      manage(location.hash.match(/^#cancel=([a-f0-9-]{36})$/)?.[1] || "");
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
   const heading = useRef<HTMLHeadingElement>(null);
   const events = useRef(new Set<string>());
   function once(event: string) {
@@ -187,10 +205,8 @@ export function Opportunity({ params }: { params: URLSearchParams }) {
       : []),
     ["What if", future, "target"],
   ];
-  const [title, idea, originalMeasure] = playbook(field, metric, method);
-  const measure = calls
-    ? "Track bookings from calls and the website together. Compare total attended visits and paid jobs before and after, so a switch from phone to web doesn’t count as growth."
-    : originalMeasure;
+
+  const [title, idea] = playbook(field, metric, method);
   const sample = edited !== 3;
   const changeText = share
     ? "+" + lift + " percentage points online"
@@ -209,110 +225,40 @@ export function Opportunity({ params }: { params: URLSearchParams }) {
     " → " +
     pct(future);
   const scenarios = metrics(field);
-  function advance(next: boolean) {
-    if (next) {
-      once("goal");
-      once("design");
-      once("review");
-    }
-    setPlan(next);
-    warn("");
-    requestAnimationFrame(() => {
-      heading.current?.focus({ preventScroll: true });
-      window.scrollTo(0, 0);
-    });
-  }
-  async function request(e: FormEvent) {
-    e.preventDefault();
-    if (busy || !valid) return;
-    let website = contact.website.trim();
-    if (website) {
-      if (!/^https?:\/\//i.test(website)) website = "https://" + website;
-      try {
-        const u = new URL(website);
-        if (!u.hostname.includes(".") || u.username || u.password)
-          throw Error();
-        website = u.origin + u.pathname;
-      } catch {
-        return warn(
-          "Enter a public website like mybusiness.com or leave it blank.",
-        );
-      }
-    }
-    send(true);
-    warn("");
-    try {
-      const notes = [
-        field + " / " + labels[metric],
-        metric === "booking" ? "Booking option shown · " + method : "",
-        title,
-        idea,
-        measure,
-        sample
-          ? "Illustration only. No confirmed customer counts."
-          : "Owner inputs and scenario for one month · " + summary,
-        "Hypothesis only · " +
-          changeText +
-          " · modeled +" +
-          delta +
-          " " +
-          units +
-          ". Confirm capacity, scope and baseline.",
-      ]
-        .filter(Boolean)
-        .join("\n");
-      const resp = await fetch("/api/inquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: contact.email.trim(),
-          name: "Website contact",
-          company: contact.company.trim() || field,
-          website,
-          project: "Growth plan",
-          style: labels[metric] + " / " + field,
-          notes,
-          budget: "Confirm scope first",
-          timeline: "Flexible",
-          fax: "",
-          visit: visitInfo(),
-        }),
-      });
-      const receipt = await resp.json();
-      if (!resp.ok || !receipt.reference) throw Error();
-      done(receipt.reference);
-    } catch {
-      warn(
-        "No confirmation received. Please retry or email noah@madebybrim.com.",
-      );
-    } finally {
-      send(false);
-    }
-  }
-  if (confirmation)
+
+  const [custom, other] = useState(false);
+  const goal = custom ? "" : goals[metric];
+  if (cancel) return <CancelCall token={cancel} />;
+  if (plan)
     return (
-      <section className="oppWrap oppThanks" role="status">
-        <Check size={42} />
-        <h1>Request received.</h1>
-        <p>
-          Noah will reply to {contact.email} about your {field.toLowerCase()}{" "}
-          project.
-        </p>
-        <p>Reference {confirmation}</p>
-        <a href="/">Back to Brim</a>
-      </section>
+      <Call
+        industry={field}
+        goal={goal}
+        message={note.trim()}
+        scenario={
+          custom || sample || !valid
+            ? ""
+            : "Monthly inputs & example · " + summary + " · " + changeText
+        }
+        back={() => {
+          setPlan(false);
+          requestAnimationFrame(() => heading.current?.focus());
+        }}
+      />
     );
+  function forward() {
+    once("goal");
+    once("design");
+    once("review");
+    setPlan(true);
+  }
   return (
-    <section className="oppWrap">
-      <div className="oppTop">
-        <h1 ref={heading} tabIndex={-1}>
-          {plan ? "Here’s what to try first." : "What could you gain?"}
-        </h1>
-        {plan ? (
-          <button disabled={busy} onClick={() => advance(false)}>
-            <ArrowLeft size={17} /> Edit numbers
-          </button>
-        ) : (
+    <section className="oppWrap askWrap">
+      <div className="oppGrid">
+        <div className="askLeft">
+          <h1 ref={heading} tabIndex={-1}>
+            What should your site do?
+          </h1>
           <label className="oppField">
             Industry
             <select
@@ -321,6 +267,7 @@ export function Opportunity({ params }: { params: URLSearchParams }) {
               onChange={(e) => {
                 const v = e.target.value;
                 setField(v);
+                other(false);
                 setMetric(metrics(v)[0]);
                 update({});
                 setMethod(methods[0]);
@@ -333,135 +280,132 @@ export function Opportunity({ params }: { params: URLSearchParams }) {
             </select>
             <ChevronDown size={17} />
           </label>
-        )}
-      </div>
-      {plan ? (
-        <div className="oppGrid">
-          <div className="oppInfo">
-            <span className="oppTag">
-              {field} / {labels[metric]}
-            </span>
-            <h2>{title}</h2>
-            <p>{idea}</p>
-            <h3>How to test it</h3>
-            <p>{measure}</p>
-            <div className="oppRecap">
-              {sample ? "Example" : "Your inputs"} · {summary}
-              <br />
-              Scenario · {changeText} · +{delta} {units}
-            </div>
-            {possible > c && (
-              <ValueEstimate metric={metric} extra={possible - c} />
-            )}
-          </div>
-          <form className="oppPanel oppForm" onSubmit={request}>
-            <h2>Get a free proposal</h2>
-            <p>
-              Noah will review this idea and email you a scope and price. Custom
-              features are quoted separately.
-            </p>
-            {(["email", "company", "website"] as const).map((k) => (
-              <label key={k}>
-                {k === "email"
-                  ? "Your email"
-                  : k === "company"
-                    ? "Business name · optional"
-                    : "Website · optional"}
-                <input
-                  name={k}
-                  type={k === "email" ? "email" : "text"}
-                  required={k === "email"}
-                  disabled={busy}
-                  autoComplete={
-                    k === "company"
-                      ? "organization"
-                      : k === "website"
-                        ? "url"
-                        : "email"
-                  }
-                  maxLength={k === "website" ? 350 : k === "email" ? 254 : 100}
-                  value={contact[k]}
-                  onChange={(e) =>
-                    setContact({ ...contact, [k]: e.target.value })
-                  }
-                />
-              </label>
+
+          <div className="oppChoices" role="group" aria-label="Choose a goal">
+            {scenarios.map((m) => (
+              <button
+                key={m}
+                aria-pressed={!custom && m === metric}
+                onClick={() => {
+                  setMetric(m);
+                  other(false);
+                  once("goal");
+                }}
+              >
+                {goals[m]}
+              </button>
             ))}
-            <small>
-              Shares your contact details, selected plan and scenario
-              {!sample ? " including both counts" : ""} with Brim.{" "}
-              <a href="/privacy/" target="_blank" rel="noreferrer">
-                Privacy
-              </a>
-            </small>
-            {error && <p role="alert">{error}</p>}
-            <button className="oppGo" disabled={busy}>
-              {busy ? "Sending…" : "Request my proposal"}
-              <ArrowRight size={18} />
+            <button
+              aria-pressed={custom}
+              onClick={() => {
+                other(true);
+                once("goal");
+                document.getElementById("wish")?.focus();
+              }}
+            >
+              Something else
             </button>
-          </form>
+          </div>
+          <label className="askNote">
+            Tell us what you need{!custom && <span> · Optional</span>}
+            <textarea
+              id="wish"
+              maxLength={600}
+              rows={3}
+              placeholder={custom ? "I’d love a way to…" : hints[metric]}
+              value={note}
+              onChange={(e) => {
+                write(e.target.value);
+                once("goal");
+              }}
+            />
+          </label>
+          <button
+            className="oppGo"
+            disabled={custom && !note.trim()}
+            onClick={forward}
+          >
+            <CalendarDays size={18} /> Book a free call <ArrowRight size={18} />
+          </button>
+          <small>15 minutes with Noah</small>
         </div>
-      ) : (
-        <>
-          <div className="oppGrid">
-            <div className="oppInfo">
-              {scenarios.length > 1 && (
-                <div
-                  className="oppChoices"
-                  role="group"
-                  aria-label="Compare a metric"
-                >
-                  {scenarios.map((m) => (
-                    <button
-                      key={m}
-                      aria-pressed={metric === m}
-                      onClick={() => {
-                        setMetric(m);
-                        once("goal");
-                      }}
-                    >
-                      {labels[m]}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {data ? (
-                <div key={field + metric} className="oppStory">
-                  <span className="oppStat">{data.value}</span>
-                  <h2>{data.copy}</h2>
-                  <p>{data.scope}</p>
-                  <a target="_blank" rel="noreferrer" href={data.url}>
-                    {data.source} <ArrowUpRight size={15} />
-                  </a>
-                </div>
-              ) : (
-                <div className="oppStory">
-                  <h2>How many inquiries turn into visits?</h2>
-                  <p>
-                    Use one month of inquiries and the visits they led to. We
-                    don’t have a matching industry rate for this step.
-                  </p>
-                </div>
-              )}
-              {metric === "booking" && (
-                <div className="oppIdea">
-                  <span>Change to test</span>
-                  {title}
-                </div>
-              )}
-              {metric === "booking" && trades[field] && (
-                <button
-                  className="oppCross"
-                  onClick={() => {
-                    setMetric("ads");
-                    once("goal");
-                  }}
-                >
-                  Compare {field.toLowerCase()} ads ·{" "}
-                  {trades[field][0].toFixed(2)}% <ArrowRight size={15} />
-                </button>
-              )}
+        <div className="askArt" aria-live="polite">
+          {!custom && data ? (
+            <div key={field + metric} className="askEvidence">
+              <div className="askRing">
+                <svg viewBox="0 0 260 260" aria-hidden="true">
+                  <circle
+                    cx="130"
+                    cy="130"
+                    r="117"
+                    pathLength="100"
+                    strokeDasharray=".36 .64"
+                    stroke="#878499"
+                    strokeWidth="5"
+                    fill="none"
+                  />
+                  <circle
+                    cx="130"
+                    cy="130"
+                    r="100"
+                    strokeWidth="13"
+                    stroke="#ffffff14"
+                    fill="none"
+                  />
+                  <circle
+                    className="askArc"
+                    cx="130"
+                    cy="130"
+                    r="100"
+                    pathLength="100"
+                    strokeWidth="13"
+                    stroke="currentColor"
+                    fill="none"
+                    strokeDasharray={
+                      parseFloat(data.value.replace(">", "")) + " 100"
+                    }
+                    transform="rotate(-90 130 130)"
+                  />
+                </svg>
+                <strong>{data.value}</strong>
+              </div>
+              <div className="askCopy">
+                <h2>{data.copy}</h2>
+                <a href={data.url} target="_blank" rel="noreferrer">
+                  {data.source} <ArrowUpRight size={14} />
+                </a>
+              </div>
             </div>
+          ) : (
+            <div className="askCopy">
+              <CalendarDays size={52} />
+              <h2>
+                {custom
+                  ? "Bring your idea. We’ll map out the next step."
+                  : title}
+              </h2>
+            </div>
+          )}
+          {!custom && (
+            <button
+              className="askCalc"
+              onClick={() => {
+                toggle(true);
+                once("goal");
+                once("design");
+              }}
+            >
+              <ChartNoAxesColumn size={16} /> Compare my numbers
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="oppBottom">
+        <a href="/start/?live=1">Open the design editor ↗</a>
+      </div>
+      {compare && (
+        <Dialog close={() => toggle(false)}>
+          <div className="askCompare">
             <div className="oppPanel">
               <div className="oppLine">
                 <h2>One month</h2>
@@ -593,20 +537,21 @@ export function Opportunity({ params }: { params: URLSearchParams }) {
                       ? "Same appointment count. Only the booking channel changes."
                       : "Illustrative relative change. No lift is guaranteed."}
               </small>
-              <button
-                disabled={!valid}
-                className="oppGo"
-                onClick={() => advance(true)}
-              >
-                See what to change <ArrowRight size={18} />
+
+              {data?.scope && <small>{data.scope}</small>}
+              {valid && possible > c && (
+                <ValueEstimate metric={metric} extra={possible - c} />
+              )}
+              <div className="oppInfo">
+                <h3>{title}</h3>
+                <p>{idea}</p>
+              </div>
+              <button className="oppGo" onClick={() => toggle(false)}>
+                <ArrowLeft size={17} /> Back to my request
               </button>
             </div>
           </div>
-          <div className="oppBottom">
-            Adjust the examples above. No email required.{" "}
-            <a href="/start/?live=1">Open the design editor ↗</a>
-          </div>
-        </>
+        </Dialog>
       )}
     </section>
   );

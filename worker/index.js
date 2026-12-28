@@ -1,4 +1,5 @@
 import {recordTraffic,trafficReport,trafficLabels,saveTraffic} from './traffic.js'
+import {callCalendar} from './calls.js'
 import {design} from './design.js'
 import {commerce} from './commerce.js'
 import {inspectSite} from './preview.js'
@@ -10,7 +11,7 @@ const inquiryRef = id => id.slice(0,8).toUpperCase();
 export async function ownerAlert(env, row, transport = fetch) {
   const to = env.BRIM_ALERT_TO;
   const ref = inquiryRef(row.id);
-  const kind = row.project === "Preview request" ? "preview request" : "project request";
+  const kind = row.callTime ? "call booked" : row.cancelled ? "call cancelled" : row.project === "Preview request" ? "preview request" : "project request";
   const response = await transport(
     "https://api.cloudflare.com/client/v4/accounts/" + env.BRIM_ALERT_ACCOUNT + "/email/sending/send",
     {
@@ -19,9 +20,9 @@ export async function ownerAlert(env, row, transport = fetch) {
       body: JSON.stringify({
         from: "alerts@madebybrim.com", to,
         subject: "Brim " + kind + " " + ref,
-        text: "Hi Noah,\n\nBrim saved a " + kind + " at " + new Date(row.received).toISOString() +
-          ".\n\nOpen Website inbox in Fieldbook to review request " + ref +
-          " and reply to the business.\n\nBrim",
+        text: "Hi Noah,\n\n" + (row.callTime ? "A visitor booked a call" : row.cancelled ? "A call was cancelled" : "Brim saved a " + kind) + " at " + new Date(row.received).toISOString() +
+          ".\n" + (row.callTime ? "\n15-minute call · " + new Date(row.callTime).toLocaleString("en-US",{timeZone:"America/New_York",timeZoneName:"short"}) + "\n" : "") + "\nOpen Website inbox in Fieldbook to review request " + ref +
+          (row.callTime ? " for the callback number." : row.cancelled ? " for details." : " and reply to the business.") + "\n\nBrim",
       }),
     },
   );
@@ -51,7 +52,7 @@ export async function dispatchAlert(env, transport = fetch) {
       ) AND json_extract(brief,'$._attempt') BETWEEN 0 AND 2
       ORDER BY received LIMIT 1
     ) AND (SELECT count(*) FROM inquiries WHERE received>? AND json_extract(brief,'$._tried')>?)<15
-    RETURNING id,received,json_extract(brief,'$.project') AS project,json_extract(brief,'$._attempt') AS attempt
+    RETURNING id,received,json_extract(brief,'$.project') AS project,json_extract(brief,'$._call') AS callTime,json_extract(brief,'$._cancelled') AS cancelled,json_extract(brief,'$._attempt') AS attempt
   `).bind(now, now-86400000, now-300000, now-86400000, now-3600000).first();
   if (!row) return;
   let status = await ownerAlert(env, row, transport).catch(() => "unknown");
@@ -80,7 +81,7 @@ export async function submit(req, db, env = {}, ctx) {
     if (
       !data ||
       typeof data !== "object" ||
-      data.fax ||
+      data.fax || ["_call","_manage","_cancelled"].some(k=>Object.hasOwn(data,k)) ||
       JSON.stringify(data).length > 6000 ||
       Object.values(data).some(
         (v) => typeof v !== "string" || v.length > 1800,
@@ -134,6 +135,7 @@ export default {
   async fetch(req, env, ctx) {
     let u = new URL(req.url);
     if (["/api/desk","/api/share","/api/receipt","/api/stripe/webhook"].includes(u.pathname))return commerce(req,env);
+    if (u.pathname === "/api/calls") return callCalendar(req,env,ctx,{answer,notifyOwner,inquiryRef,trafficLabels,saveTraffic});
     if (u.pathname === "/api/design") return design(req);
     if (u.pathname === "/api/preview") return inspectSite(req);
     if (u.pathname === "/api/traffic") return recordTraffic(req,env.DB);
@@ -174,7 +176,7 @@ export default {
       if(reporting)return trafficReport(env.DB);
       await notifyOwner(env,ctx).catch(() => {});
       const ret = await env.DB.prepare(
-        "SELECT id,email,received,brief FROM inquiries ORDER BY received DESC LIMIT 100",
+        "SELECT id,email,received,brief FROM inquiries ORDER BY CASE WHEN json_extract(brief,'$._call')>unixepoch()*1000-900000 THEN json_extract(brief,'$._call') ELSE 9999999999999 END, received DESC LIMIT 200",
       ).all();
       return Response.json(ret.results, {
         headers: { "Cache-Control": "private, no-store" },
