@@ -793,3 +793,143 @@
     grid-template-columns: 19px repeat(4, 1fr) 19px;
   }
 }
+
+/* A confirmed time should read as a single appointment, even on small phones. */
+.insideB:has(.callReceipt)::before {
+  height: 92%;
+  max-height: none;
+  opacity: .53;
+  mask-image: linear-gradient(#000 58%, #000b 82%, transparent);
+}
+.callReceipt {
+  width: min(426px, calc(100% - 36px));
+  margin: auto;
+  padding: 14px 0 clamp(20px,6dvh,76px);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.callSeal {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  margin: 0 auto 18px;
+  background: #d9d1ff;
+  color: #211b37;
+  box-shadow: 0 0 0 7px #dacdff11, 0 0 44px #bb9cff30;
+}
+.brimB .callReceipt h1 {
+  font-size: clamp(36px,5vw,50px);
+  line-height: 1.1;
+  letter-spacing: -.055em;
+}
+.brimB .callReceipt p {
+  margin: 10px 0 clamp(22px,4vh,32px);
+  font-size: clamp(15px, 2vw, 17px);
+  color: #d6d4e2;
+  text-wrap: balance;
+}
+.callReceipt bdi { color: #fcfaff; white-space: nowrap; }
+.callTicket {
+  padding: clamp(18px, 4vw, 26px);
+  background: linear-gradient(125deg, #272638ed, #191927ef);
+  border: 1px solid #ffffff26;
+  border-radius: 24px;
+  box-shadow: 0 16px 55px #08071342;
+  text-align: left;
+}
+.callWhen, .callLength, .callAdd, .callReceipt nav {
+  display: flex;
+  align-items: center;
+}
+.callWhen { gap: clamp(13px,4vw,19px); }
+.callDate {
+  flex: 0 0 60px;
+  background: #f0edf9;
+  color: #1c192b;
+  text-align: center;
+  border-radius: 13px;
+  overflow: hidden;
+}
+.callDate span {
+  display: block;
+  background: #c2b6fa;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  padding: 3px 0;
+}
+.callDate strong { font-size: 26px; font-weight: 650; line-height: 1.55; }
+.brimB .callReceipt h2 {
+  font-size: clamp(18px, 4.8vw, 21px);
+  letter-spacing: -.035em;
+  font-weight: 600;
+  line-height: 1.23;
+  margin-bottom: 4px;
+}
+.callWhen time { color: #d3d0e4; font-size: clamp(14px,3.6vw,16px); }
+.callLength {
+  flex-wrap: wrap;
+  gap: 6px;
+  border-top: 1px solid #ffffff1c;
+  margin: 20px 0;
+  padding-top: 16px;
+  color: #d6d2e5;
+  font-size: 14px;
+}
+.callLength small { margin-left: auto; color: #b6b1c8; font-size: 12px; }
+.callAdd {
+  justify-content: center;
+  gap: 9px;
+  background: #e1dbff;
+  color: #1e1b2d;
+  border-radius: 30px;
+  min-height: 48px;
+  font-weight: 650;
+  transition: background .18s;
+}
+.callAdd:hover { background: #f0ebff; }
+.callReceipt nav { justify-content: center; margin-top: 12px; font-size: 14px; color: #d1cedf; }
+.callReceipt nav a { padding: 12px 0; }
+.callReceipt nav a:hover { color: white; text-decoration: underline; text-underline-offset: 4px; }
+.callReceipt nav a + a::before {
+  content: "";
+  display:inline-block;
+  height: 12px;
+  width: 1px;
+  margin-inline: 15px;
+  vertical-align: middle;
+  background: #ffffff45;
+}
+@media (max-width:390px) {
+  .callLength { font-size:13px; }
+  .callLength small {font-size:11px;}
+  .callDate {flex-basis: 51px;}
+  .callWhen {gap:11px;}
+  .callReceipt nav a + a::before { margin-inline:10px; }
+}
+@media (max-height:690px) {
+  .callReceipt {padding-block: 8px;}
+  .callSeal {width:42px;height:42px;margin-bottom:12px;}
+  .callLength { margin:14px 0; padding-top:12px; }
+  .callReceipt nav {margin-top:4px;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .callSeal {animation: receiptIn .38s ease-out;}
+  @keyframes receiptIn { from { opacity:0;transform:scale(.75); } }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .insideB:has(.callReceipt)::before {
+    height: 76%;
+    background-size: 125% 75%;
+    background-position: center bottom;
+    mask-image: linear-gradient(transparent 25%, #000 48%, #000 78%, transparent);
+  }
+}
+@media (max-width: 359px) {
+  .callLength { justify-content: center; }
+  .callLength small { margin: 0; text-align: center; width:100%; }
+}

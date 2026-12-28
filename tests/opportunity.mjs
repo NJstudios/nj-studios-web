@@ -13,6 +13,7 @@ try {
     requests = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.setDefaultTimeout(8000);
+  await p.route("**/api/engagement", (r) => r.fulfill({ status: 204 }));
   await p.route("**/api/traffic", (r) => {
     events.push(r.request().postDataJSON());
     return r.fulfill({ status: 204 });
@@ -162,7 +163,14 @@ try {
   await click("12:15 PM");
   await click("Confirm my call");
   await p.getByText("Reference TEST-PLAN").waitFor();
+  assert.match(await text(".callReceipt"), /\(404\) 555-0100/);
+  assert.equal(await text(".callWhen time"), "12:15 PM – 12:30 PM EST");
   await see("confirmed");
+  await p.setViewportSize({width:390,height:844});
+  await see("confirmed-phone");
+  await p.setViewportSize({width:320,height:568});
+  await see("confirmed-small");
+  await p.setViewportSize({ width: 1366, height: 768 });
   assert.match(requests[1].scenario, /100 · Booked visits 25/);
   assert.equal(requests[1].message, "I need recurring visits");
   assert(!requests[1].scenario.includes("137"));

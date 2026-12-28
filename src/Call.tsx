@@ -2,6 +2,7 @@ import { useState, useEffect, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
+  Clock3,
   Check,
   CalendarPlus,
   ChevronLeft,
@@ -64,6 +65,54 @@ function eventFile({ slot, reference, manage }: Receipt) {
     )
   );
 }
+function callbackNumber(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  const us = digits.match(/^(1)?(\d{3})(\d{3})(\d{4})$/);
+  if (!us || (phone.trim().startsWith("+") && !us[1])) return phone;
+  return (us[1] ? "+1 " : "") + "(" + us[2] + ") " + us[3] + "-" + us[4];
+}
+
+function Confirmation({ receipt, phone }: { receipt: Receipt; phone: string }) {
+  const { slot, reference, manage } = receipt;
+  const end = slot + 15 * 60000;
+  const date = format(slot, { weekday: "long", month: "long", day: "numeric" });
+  const endTime = format(end, { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  return (
+    <section className="callReceipt" aria-labelledby="booked-title">
+      <div role="status">
+        <span className="callSeal" aria-hidden="true"><Check size={28} strokeWidth={2.4} /></span>
+        <h1 id="booked-title">You’re booked.</h1>
+        <p>Noah will call you at <bdi>{callbackNumber(phone)}</bdi>.</p>
+      </div>
+      <div className="callTicket">
+        <div className="callWhen">
+          <div className="callDate" aria-hidden="true">
+            <span>{format(slot, { month: "short" })}</span>
+            <strong>{format(slot, { day: "numeric" })}</strong>
+          </div>
+          <div>
+            <h2>{date}</h2>
+            <time dateTime={new Date(slot).toISOString()}>
+              {time(slot)} – {endTime}
+            </time>
+          </div>
+        </div>
+        <div className="callLength">
+          <Clock3 size={15} aria-hidden="true" />15-minute intro call
+          <small>Reference {reference}</small>
+        </div>
+        <a className="callAdd" download="Brim-call.ics" href={eventFile(receipt)}>
+          <CalendarPlus size={18} aria-hidden="true" /> Add to calendar
+        </a>
+      </div>
+      <nav aria-label="After booking">
+        <a href="/">Back to Brim</a>
+        <a href={management(manage)}>Cancel appointment</a>
+      </nav>
+    </section>
+  );
+}
+
 export function CancelCall({ token }: { token: string }) {
   const [state, set] = useState("");
   async function cancel() {
@@ -189,24 +238,7 @@ export function Call({
       send(false);
     }
   }
-  if (receipt)
-    return (
-      <section className="oppWrap oppThanks" role="status">
-        <Check size={44} />
-        <h1>You’re booked.</h1>
-        <h2>{full(receipt.slot)}</h2>
-        <p>Noah will call {phone} · 15 minutes</p>
-        <a className="oppGo" download="Brim-call.ics" href={eventFile(receipt)}>
-          <CalendarPlus size={18} /> Add to calendar
-        </a>
-        <p>Save this event for your cancellation link.</p>
-        <small>Reference {receipt.reference}</small>
-        <div>
-          <a href={management(receipt.manage)}>Cancel appointment</a> ·{" "}
-          <a href="/">Back to Brim</a>
-        </div>
-      </section>
-    );
+  if (receipt) return <Confirmation receipt={receipt} phone={phone} />;
   return (
     <section className="oppWrap callWrap">
       <button className="callBack" onClick={back} disabled={busy}>
