@@ -45,7 +45,25 @@ type Scan = {
   category: string;
   embeddable: boolean;
 };
+function Miniature({ children }: { children: React.ReactNode }) {
+  const container = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = container.current!;
+    const resize = () =>
+      el.style.setProperty("--ratio", String(el.clientWidth / 1280));
+    const ro = new ResizeObserver(resize);
+    ro.observe(el);
+    resize();
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div className="frameB" ref={container}>
+      <div className="desktopCanvas">{children}</div>
+    </div>
+  );
+}
 export function Journey({ params }: { params: URLSearchParams }) {
+  const needsDomain = params.get("domain") === "yes";
   const preferred = options.findIndex((o) => o.name === params.get("package")),
     preset = findSite(params.get("style") || "")?.key;
   const [step, go] = useState(0),
@@ -115,11 +133,47 @@ export function Journey({ params }: { params: URLSearchParams }) {
       ctrl.abort("left");
     };
   }, [step > 0 && step <= 2, url]);
-  const byGoal = goal === 2 ? (style === 'cafe' ? 'cafe' : 'shop') :
-    goal === 1 ? (style === 'detail' ? 'detail' : 'barber') :
-    goal === 4 ? (style === 'journal' ? 'journal' : 'photo') :
-    goal === 0 && !['build','garden','detail'].includes(style) ? 'build' : ''
-  const formStyle = (manual.current && style) || byGoal || style || 'build';
+  const food =
+    /\b(caf[eé]|coffee|bakery|cater(?:er|ing)?|kitchen|diner|bistro|restaurant|pastry|pizz(?:a|eria)|grill|taco|barbecue)\b/i.test(
+      company,
+    );
+  const hint = food
+    ? "cafe"
+    : /garden|landscap|yard|lawn|horticulture|tree service|mowing/i.test(
+          company,
+        )
+      ? "garden"
+      : /barber|salon/i.test(company)
+        ? "barber"
+        : /auto|detail|car wash/i.test(company)
+          ? "detail"
+          : /photo|portrait/i.test(company)
+            ? "photo"
+            : "";
+  const byGoal =
+    goal === 2
+      ? style === "cafe" || food
+        ? "cafe"
+        : "shop"
+      : goal === 1
+        ? style === "detail" || hint === "detail"
+          ? "detail"
+          : "barber"
+        : goal === 4
+          ? style === "journal"
+            ? "journal"
+            : "photo"
+          : goal === 0 && !["build", "garden", "detail"].includes(style)
+            ? hint === "garden" || hint === "detail"
+              ? hint
+              : "build"
+            : "";
+  const formStyle =
+    (manual.current && style) ||
+    byGoal ||
+    style ||
+    hint ||
+    (goal === -1 ? "photo" : "build");
   const site = findSite(formStyle)!,
     o = options[plan] || options[1];
   const demo =
@@ -159,10 +213,16 @@ export function Journey({ params }: { params: URLSearchParams }) {
           website: url || "",
           project: o.name,
           style: site.name + " / " + styles[site.key],
-          budget:
-            o.price + " " + o.period + (plan === 1 ? " ($474 minimum)" : ""),
+          budget: o.price + " " + o.period,
           timeline: time,
-          notes: "Goal: " + goals[goal] + ". " + notes.trim(),
+          notes:
+            "Goal: " +
+            goals[goal] +
+            ". " +
+            (needsDomain && plan > 0 && plan < 4
+              ? "Needs a .com domain. "
+              : "") +
+            notes.trim(),
           fax: String(new FormData(ev.currentTarget).get("fax") || ""),
         }),
       });
@@ -296,9 +356,8 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   />
                 </label>
                 <small>
-                  Continue to analyze your public homepage. We only check the
-                  domain. Use a site you manage. Contact details stay here until
-                  submission.
+                  Use a site you manage. We’ll check its public homepage.
+                  Contact details stay here until submission.
                 </small>
                 <button type="submit" className="primeB">
                   Continue
@@ -325,7 +384,10 @@ export function Journey({ params }: { params: URLSearchParams }) {
                                 ? 2
                                 : 1,
                       );
-                      if (!preset) {manual.current=false;s(scan?.category || '');}
+                      if (!preset && goal !== i) {
+                        manual.current = false;
+                        s(scan?.category || "");
+                      }
                       next(2);
                     }}
                   >
@@ -375,7 +437,11 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   What’s missing today? <span>Optional</span>
                   <textarea
                     rows={2}
-                    placeholder="I keep having to call people back for…"
+                    placeholder={
+                      goal === 2
+                        ? "I need online pickup."
+                        : "I miss calls after hours."
+                    }
                     value={notes}
                     maxLength={1000}
                     onChange={(ev) => note(ev.target.value)}
@@ -394,6 +460,12 @@ export function Journey({ params }: { params: URLSearchParams }) {
               <>
                 <p>
                   {company} · {goals[goal]} · {time}
+                  <small>
+                    {site.name} · {url ? new URL(url).hostname : "New site"}
+                  </small>
+                  {notes.trim() && (
+                    <small className="briefNotes">{notes}</small>
+                  )}
                 </p>
                 <label>
                   Starting point
@@ -405,18 +477,33 @@ export function Journey({ params }: { params: URLSearchParams }) {
                     >
                       {options.map((x, i) => (
                         <option key={x.name} value={i}>
-                          {x.short} · {x.price} {x.period}
+                          {x.short} · {x.price}{" "}
+                          {x.period
+                            .replace("/ month", "/mo")
+                            .replace("+ $125 /mo", "+ $125/mo")}
                         </option>
                       ))}
                     </select>
                     <ChevronDown />
                   </div>
                 </label>
-                <p>{o.details}</p>
-                <small>{o.terms} Domains and paid tools are separate.</small>
+                <p>
+                  {o.details}
+                  {plan === 1 &&
+                    " Custom estimators and booking tools are extra."}
+                </p>
+                <small>
+                  {o.terms}{" "}
+                  {plan > 0 &&
+                    plan < 4 &&
+                    (needsDomain
+                      ? "Your .com estimate is $11.81/year, paid separately."
+                      : "Optional .com about $12/year.")}{" "}
+                  Paid tools extra.
+                </small>
                 <small>
                   Noah will reply to {email} with scope and next steps. Approve
-                  the agreement before paying by invoice. No charge today.
+                  the agreement before payment. No charge today.
                 </small>
                 <input type="hidden" name="fax" value="" />
                 <button className="primeB" disabled={busy}>
@@ -431,7 +518,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
           </a>
         </form>
         {step > 0 && (
-          <div className="compareB">
+          <div className={"compareB step" + step}>
             <div className="choicesB">
               <button
                 type="button"
@@ -450,17 +537,24 @@ export function Journey({ params }: { params: URLSearchParams }) {
                 </button>
               )}
             </div>
-            <div className="frameB">
+            <Miniature>
               {view ? (
                 shot ? (
                   <img src={shot} alt="Your uploaded homepage" />
                 ) : scan?.embeddable ? (
                   <iframe
                     title="Current public homepage"
+                    scrolling="no"
                     tabIndex={-1}
-                    sandbox="allow-scripts"
+                    sandbox={
+                      scan.url === "https://madebybrim.com/"
+                        ? undefined
+                        : "allow-scripts"
+                    }
                     referrerPolicy="no-referrer"
-                    src={scan.url}
+                    src={
+                      scan.url === "https://madebybrim.com/" ? "/" : scan.url
+                    }
                     {...{ credentialless: "" }}
                   />
                 ) : (
@@ -472,16 +566,28 @@ export function Journey({ params }: { params: URLSearchParams }) {
                 )
               ) : (
                 <iframe
+                  scrolling="no"
                   key={demo}
                   title="Personalized design concept"
+                  tabIndex={-1}
                   src={demo}
                 />
               )}
-            </div>
+            </Miniature>
             {view ? (
               <>
+                {scan && (
+                  <a
+                    className="visitB"
+                    href={scan.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open current site <ExternalLink size={15} />
+                  </a>
+                )}
                 <label className="shotB">
-                  Use a screenshot instead
+                  Add screenshot
                   <input
                     aria-label="Choose current homepage screenshot"
                     type="file"
@@ -503,8 +609,7 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   />
                 </label>
                 <small>
-                  If the page blocks framing, choose a screenshot. It stays on
-                  your device.
+                  PNG, JPEG or WebP under 10 MB. Stays on this device.
                 </small>
               </>
             ) : (
@@ -513,7 +618,16 @@ export function Journey({ params }: { params: URLSearchParams }) {
                   Explore preview <ExternalLink size={16} />
                 </button>
                 <small aria-live="polite">
-                  {scan?.category ? 'Homepage match: '+styles[scan.category]+'. ' : state+' '}Sample imagery and content.
+                  {manual.current
+                    ? "Selected style: " + site.name + ". "
+                    : scan?.category && site.key === scan.category
+                      ? "Homepage match: " + styles[scan.category] + ". "
+                      : scan
+                        ? "Based on your goal. "
+                        : state + " "}
+                  {goal === 2
+                    ? "Sample products. Hosted checkout included in Store. Processing fees extra."
+                    : "Sample content. Custom tools cost extra."}
                 </small>
               </>
             )}

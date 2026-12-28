@@ -51,8 +51,8 @@
   font-size: 0.9375rem;
   transition: 0.25s;
 }
-.choicesB button[aria-pressed="true"],
-.choicesB button:hover {
+.choicesB button:hover{background:#ffffff1c}
+.choicesB button[aria-pressed="true"] {
   background: #ddd6ff;
   color: #1a1825;
 }

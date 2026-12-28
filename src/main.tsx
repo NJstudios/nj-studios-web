@@ -21,6 +21,7 @@ import { Review } from "./review";
 import { Offers, Growth } from "./offers";
 import { Journey } from "./journey";
 import "./brim.css";
+import "./polish.css";
 export { sites };
 const params = new URLSearchParams(import.meta.env.SSR ? "" : location.search);
 function Compass() {
@@ -69,30 +70,116 @@ function Compass() {
 }
 const order = [
   "detail",
-  "photo",
   "cafe",
-  "build",
+  "photo",
   "shop",
   "garden",
-  "journal",
+  "build",
   "barber",
+  "journal",
 ].map((k) => findSite(k)!);
+const views: Record<string, [string, string]> = {
+  detail: ["Packages", "services"],
+  garden: ["Estimator", "services"],
+  barber: ["Barbers", "look"],
+  cafe: ["Menu", "collection"],
+  shop: ["Shop", "collection"],
+  photo: ["Series", "collection"],
+  journal: ["Articles", "collection"],
+  build: ["Projects", "collection"],
+};
 function WindowArt({ s }: { s: Site }) {
+  const image = (id: number) => (
+    <img src={"/p" + id + ".jpg"} alt="" draggable={false} key={id} />
+  );
   return (
-    <div className={"miniB " + s.key}>
-      <img src={"/p" + s.photo + ".jpg"} alt="" draggable={false} />
-      <div className="miniTop">
-        <strong>{s.name}</strong>
-        <span>
-          Overview &nbsp;&nbsp;&nbsp; {s.key === "cafe" ? "Menu" : "Explore"}{" "}
-          &nbsp;&nbsp;&nbsp; Contact
-        </span>
-        <Menu />
-      </div>
-      <div className="miniType">
-        <b>{s.title}</b>
-        <span>{s.cta}</span>
-      </div>
+    <div className={"artB " + s.key} aria-hidden="true">
+      {s.key === "detail" ? (
+        <>
+          {image(36)}
+          <b>APEX</b>
+          <strong>
+            Beyond
+            <br />
+            clean.
+          </strong>
+          <i>Book a detail</i>
+        </>
+      ) : s.key === "cafe" ? (
+        <>
+          <b>Mallow</b>
+          <em>Fresh from the counter</em>
+          <div>
+            {s.gallery.slice(0, 3).map((p, i) => (
+              <span key={p}>
+                {image(p)}
+                {s.items[i]} · ${s.prices[i]}
+              </span>
+            ))}
+          </div>
+        </>
+      ) : s.key === "photo" ? (
+        <>
+          {image(26)}
+          <strong>
+            Somewhere
+            <br />
+            still
+          </strong>
+          <em>I R I S &nbsp; L A N E</em>
+        </>
+      ) : s.key === "shop" ? (
+        <>
+          <b>Forme</b>
+          <em>SHOP ALL &nbsp; / &nbsp; BAG (0)</em>
+          <div>
+            {s.gallery.slice(0, 2).map((p, i) => (
+              <span key={p}>
+                {image(p)}
+                {s.items[i]} <i>${s.prices[i]}</i>
+              </span>
+            ))}
+          </div>
+        </>
+      ) : s.key === "garden" ? (
+        <>
+          {image(7)}
+          <b>Verdant</b>
+          <strong>
+            Garden
+            <br />
+            estimate
+          </strong>
+          <small>Seasonal care</small>
+          <i>Get a quote</i>
+        </>
+      ) : s.key === "build" ? (
+        <>
+          <b>Framecraft</b>
+          <em>SELECTED WORK</em>
+          {image(29)}
+          <strong>Courtyard house</strong>
+        </>
+      ) : s.key === "barber" ? (
+        <>
+          <b>Crown &amp; Co.</b>
+          <strong>Meet the team</strong>
+          <div>{s.gallery.map(image)}</div>
+        </>
+      ) : (
+        <>
+          <b>Outside Hours</b>
+          {image(32)}
+          <strong>
+            A night
+            <br />
+            close to
+            <br />
+            home
+          </strong>
+          <em>FIELD NOTES</em>
+        </>
+      )}
     </div>
   );
 }
@@ -101,6 +188,7 @@ function Gallery() {
     [index, set] = useState(0),
     [selected, select] = useState<Site>(),
     [mobile, size] = useState(false);
+  const [interior, setInterior] = useState(false);
   const [edges, edge] = useState([true, false]);
   useEffect(() => {
     const r = rail.current!;
@@ -144,7 +232,7 @@ function Gallery() {
   return (
     <div className="shelfB">
       <div className="railHead">
-        <h2>Selected concepts</h2>
+        <h2>Explore the demos</h2>
         <div className="stepB">
           <button
             aria-label="Previous concept"
@@ -176,6 +264,7 @@ function Gallery() {
             aria-label={"Preview " + s.name}
             onClick={() => {
               size(false);
+              setInterior(!["detail", "photo"].includes(s.key));
               select(s);
             }}
           >
@@ -205,17 +294,69 @@ function Gallery() {
       {selected && (
         <Dialog close={() => select(undefined)}>
           <div className="lookB">
+            <div className="switchB">
+              {["Home", views[selected.key][0]].map((label, n) => (
+                <button
+                  key={label}
+                  aria-pressed={interior === !!n}
+                  onClick={() => setInterior(!!n)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
             <button className="device" onClick={() => size(!mobile)}>
               {mobile ? <Monitor size={18} /> : <Smartphone size={18} />}
               {mobile ? "Desktop" : "Mobile"}
             </button>
-            <a href={"/concept/" + selected.key + "/"}>Open demo</a>
-            <a href={"/start/?style=" + selected.key}>Use this style</a>
+            <a
+              className="openDemo"
+              href={
+                "/concept/" +
+                selected.key +
+                "/" +
+                (interior ? "#" + views[selected.key][1] : "")
+              }
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open demo
+            </a>
+            <a
+              className="pickDemoB"
+              href={
+                "/start/?style=" +
+                selected.key +
+                "&package=" +
+                encodeURIComponent(
+                  ["cafe", "shop"].includes(selected.key)
+                    ? "Online store"
+                    : ["detail", "barber"].includes(selected.key)
+                      ? "Website Plus"
+                      : "Launch website",
+                )
+              }
+            >
+              Use this style{" "}
+              <small>
+                {["cafe", "shop"].includes(selected.key)
+                  ? "Store from $900 + $125/mo"
+                  : ["detail", "barber"].includes(selected.key)
+                    ? "Booking from $495 + $125/mo"
+                    : "Launch from $49.99/mo"}
+              </small>
+            </a>
           </div>
           <iframe
             title={selected.name}
             className={mobile ? "mobile" : ""}
-            src={"/concept/" + selected.key + "/"}
+            key={String(interior)}
+            src={
+              "/concept/" +
+              selected.key +
+              "/?sample=1" +
+              (interior ? "#" + views[selected.key][1] : "")
+            }
           />
         </Dialog>
       )}
@@ -227,7 +368,7 @@ function Home() {
     <>
       <div className="pitchB">
         <h1>Your future is online.</h1>
-        <p>Custom websites for $79 a month. No setup fee.</p>
+        <p>Custom websites from $49.99 a month.</p>
         <div className="duoB">
           <a href="/start/" className="primeB">
             Start a project
@@ -236,7 +377,7 @@ function Home() {
             What we offer
           </a>
         </div>
-        <small>Six months · $474 total · Free preview</small>
+        <small>Launch · $0 setup · Cancel anytime</small>
       </div>
       <Gallery />
     </>
@@ -254,7 +395,7 @@ export function page(path: string) {
     return (
       <Concept
         s={brand ? { ...concept, name: brand } : concept}
-        embedded={!!brand}
+        embedded={!!brand || params.has("sample")}
       />
     );
   }
@@ -269,6 +410,20 @@ export function page(path: string) {
         <Home />
       ) : path === "/terms" || path === "/privacy" ? (
         <Legal privacy={path === "/privacy"} />
+      ) : path === "/payment" ? (
+        <article className="bodyB thanksB">
+          <h1>
+            {params.has("cancelled") ? "Checkout closed" : "Back from Stripe"}
+          </h1>
+          <p>
+            {params.has("cancelled")
+              ? "Contact Noah if you need a new checkout link."
+              : "Noah will confirm your payment status in Stripe and email your next steps. Please check with him before paying again."}
+          </p>
+          <a className="primeB" href="mailto:noah@madebybrim.com">
+            Contact Noah
+          </a>
+        </article>
       ) : review ? (
         <div className="wrap agency">
           <Review trade={params.get("trade")} />

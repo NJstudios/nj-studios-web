@@ -753,6 +753,12 @@ function Local({ s }: { s: Site }) {
   );
 }
 export function Concept({ s,embedded=false }: { s: Site,embedded?:boolean }) {
+  useEffect(()=>{
+    const anchor=location.hash.slice(1)
+    if(!["collection","look","services"].includes(anchor)) return;
+    const jump=()=>document.getElementById(anchor)?.scrollIntoView({behavior:"instant"});
+    jump();const id=requestAnimationFrame(jump);return ()=>cancelAnimationFrame(id);
+  },[s.key]);
   return (
     <main className={"concept " + s.key} style={theme(s)}>
       {!embedded&&<div className="demohead">

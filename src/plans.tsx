@@ -4,9 +4,9 @@ const plans = [
     label: "Launch",
     who: "For a local business that needs calls and quote requests.",
     price: 0,
-    monthly: 79,
+    monthly: 49.99,
     features: [
-      "Six months · $474 total",
+      "Month to month · cancel anytime",
       "Up to 3 pages and one inquiry form",
       "Static export after six paid months",
       "One revision round",
@@ -58,10 +58,12 @@ export function Plans() {
         ))}
       </div>
       <p>
-        Launch starts with $79 at kickoff for the first month of hosting from publication. Five more monthly payments follow. After six months, continue monthly only by opting in. Plus bills setup upfront and runs month to month from launch. Both include hosting, SSL, a contact form and upkeep. Edit time expires
-        each month. Additional approved work costs $60/hour in 15-minute
-        increments. Domains and paid tools are separate. Timing starts after
-        payment, materials and access are in place.
+        Launch costs $49.99 per month from publication. Cancel before renewal.
+        Plus bills setup upfront and runs month to month from launch. Both
+        include hosting, SSL, a contact form and upkeep. Edit time expires each
+        month. Additional approved work costs $60/hour in 15-minute increments.
+        Domains and paid tools are separate. Timing starts after payment,
+        materials and access are in place.
       </p>
     </section>
   );

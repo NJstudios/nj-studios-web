@@ -23,13 +23,13 @@ export const options = [
   {
     name: "Launch website",
     short: "Launch",
-    price: "$79",
+    price: "$49.99",
     period: "/ month",
-    cost: 474,
+    cost: 49.99,
     details:
       "Up to three pages, an inquiry form, hosting and 30 minutes of edits a month. One revision round.",
     terms:
-      "$79 at kickoff covers month one. Five more payments after launch. $474 total. Continue only by opting in. Static export available after six paid months.",
+      "No setup fee. Pay monthly from launch. Cancel before renewal and keep a static copy.",
   },
   {
     name: "Website Plus",
@@ -65,28 +65,40 @@ export const options = [
   },
 ];
 const money = (n: number) =>
-  "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  "$" +
+  n.toLocaleString("en-US", {
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
 export function Offers() {
   const [i, pick] = useState(1),
+    [payback, showMath] = useState(false),
+    [domain, setDomain] = useState(false),
     [profit, set] = useState("500"),
     [jobs, count] = useState(1);
   const o = options[i],
     per = Math.max(0, Number(profit)),
-    gain = per * jobs,
-    net = gain - o.cost,
-    max = Math.max(gain, o.cost),
+    gain = Math.round(per * jobs * 100) / 100,
+    cost = o.cost + (domain && i > 0 && i < 4 ? 11.81 : 0),
+    net = Math.round((gain - cost) * 100) / 100,
+    max = Math.max(gain, cost),
     valid = per > 0 && per <= 1000000;
   return (
-    <div className="bodyB">
-      <h1>What we offer</h1>
+    <div className="bodyB offerB">
       <div className="routeB">
         <div>
+          <h1>What we offer</h1>
           <div className="choicesB">
             {options.map((x, j) => (
               <button
                 key={x.name}
                 aria-pressed={j === i}
-                onClick={() => pick(j)}
+                onClick={() => {
+                  pick(j);
+                  showMath(j !== 1);
+                  set(j === 3 ? "25" : "500");
+                  count(1);
+                }}
               >
                 {x.short}
               </button>
@@ -96,101 +108,181 @@ export function Offers() {
             {o.price} <span>{o.period}</span>
           </h2>
           <p>{o.details}</p>
-          <p className="dimB">{o.terms} Domains and paid tools are extra.</p>
+          <p className="dimB">{o.terms}</p>
+          {i > 0 && i < 4 && (
+            <div className="domainB">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={domain}
+                  onChange={(e) => setDomain(e.target.checked)}
+                />
+                I need a .com <b>+$11.81/year</b>
+              </label>
+              <small>
+                {domain ? (
+                  <>
+                    {i === 1
+                      ? "First month + domain"
+                      : i === 2
+                        ? "Setup + first month + domain"
+                        : "Setup + first month + domain from"}{" "}
+                    <b>{money(cost)}</b> ·{" "}
+                  </>
+                ) : null}
+                You own it and pay the{" "}
+                <a
+                  href="https://porkbun.com/products/domains"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  registrar
+                </a>
+                . Example renewal $11.81. Prices vary.
+              </small>
+            </div>
+          )}
           <a
             className="primeB"
-            href={"/start/?package=" + encodeURIComponent(o.name)}
+            href={
+              "/start/?package=" +
+              encodeURIComponent(o.name) +
+              (domain && i > 0 && i < 4 ? "&domain=yes" : "")
+            }
           >
             Start a project
           </a>
         </div>
         <div className="mathB">
-          <h2>Could one customer cover it?</h2>
-          <label>
-            What’s left per job after direct costs?
-            <div className="cashB">
-              $
-              <input
-                type="number"
-                min="1"
-                max="1000000"
-                value={profit}
-                onChange={(e) => set(e.target.value)}
-              />
-            </div>
-          </label>
-          <div className="changeB">
-            Extra customers
-            <div>
-              <button
-                aria-label="One fewer customer"
-                disabled={jobs <= 1}
-                onClick={() => count(jobs - 1)}
-              >
-                <Minus size={17} />
-              </button>
-              {jobs}
-              <button
-                aria-label="One more customer"
-                disabled={jobs >= 999}
-                onClick={() => count(jobs + 1)}
-              >
-                <Plus size={17} />
-              </button>
-            </div>
-          </div>
-          {valid ? (
-            <div aria-live="polite">
-              {[
-                [
-                  [
-                    "One-time fee",
-                    "Full six months",
-                    "Setup + first month",
-                    "Starting cost + month one",
-                    "Starting price",
-                  ][i],
-                  o.cost,
-                ],
-                ["Extra contribution", gain],
-              ].map(([title, value], j) => (
-                <div className="meterB" key={j}>
-                  <span>
-                    {title}
-                    <b>{money(+value)}</b>
-                  </span>
-                  <div>
-                    <i style={{ width: (+value / max) * 100 + "%" }} />
-                  </div>
-                </div>
+          {i === 1 && (
+            <div className="switchB">
+              {["Compare prices", "Break-even"].map((text, j) => (
+                <button
+                  key={text}
+                  aria-pressed={payback === !!j}
+                  onClick={() => showMath(!!j)}
+                >
+                  {text}
+                </button>
               ))}
-              <strong>
-                {net >= 0 ? (
-                  <>
-                    <Check size={21} />
-                    {money(net)} left after the {i > 1 ? "cost shown" : "fee"}
-                  </>
-                ) : (
-                  money(-net) +
-                  " to go · " +
-                  Math.ceil(o.cost / per) +
-                  " customers to break even"
-                )}
-              </strong>
             </div>
-          ) : (
-            <p>Enter an amount between $1 and $1,000,000.</p>
           )}
-          <small>
-            Illustration only. Actual bookings vary. Excludes tax and extras.
-          </small>
+          {!payback && i === 1 ? (
+            <>
+              <h2>How Launch compares</h2>
+              {["Brim Launch", "3 Atlanta-area plans, on average"].map(
+                (label, j) => (
+                  <div className={"meterB row" + j} key={j}>
+                    <span>
+                      {label}
+                      <b>{j ? "$126" : "$49.99"}/mo</b>
+                    </span>
+                    <div>
+                      <i style={{ width: j ? "100%" : "39.67%" }} />
+                    </div>
+                  </div>
+                ),
+              )}
+              <strong>$76.01 less per month</strong>
+              <small>
+                $0 setup for all four plans. Pages, terms and support vary.
+                Taxes, domains and add-ons excluded.
+              </small>
+              <Compare />
+            </>
+          ) : (
+            <>
+              <h2>
+                {i === 3
+                  ? "How many orders cover it?"
+                  : "Could one customer cover it?"}
+              </h2>
+              <label>
+                What’s left per {i === 3 ? "order" : "job"} after direct costs?
+                <div className="cashB">
+                  $
+                  <input
+                    type="number"
+                    min="1"
+                    max="1000000"
+                    value={profit}
+                    onChange={(e) => set(e.target.value)}
+                  />
+                </div>
+              </label>
+              <div className="changeB">
+                {i === 3 ? "Extra orders" : "Extra customers"}
+                <div>
+                  <button
+                    aria-label="One fewer customer"
+                    disabled={jobs <= 1}
+                    onClick={() => count(jobs - 1)}
+                  >
+                    <Minus size={17} />
+                  </button>
+                  {jobs}
+                  <button
+                    aria-label="One more customer"
+                    disabled={jobs >= 999}
+                    onClick={() => count(jobs + 1)}
+                  >
+                    <Plus size={17} />
+                  </button>
+                </div>
+              </div>
+              {valid ? (
+                <div aria-live="polite">
+                  {[
+                    [
+                      [
+                        "One-time fee",
+                        "First month",
+                        "Setup + first month",
+                        "Starting cost + month one",
+                        "Starting price",
+                      ][i] + (cost > o.cost ? " + domain" : ""),
+                      cost,
+                    ],
+                    ["Extra contribution", gain],
+                  ].map(([title, value], j) => (
+                    <div className="meterB" key={j}>
+                      <span>
+                        {title}
+                        <b>{money(+value)}</b>
+                      </span>
+                      <div>
+                        <i style={{ width: (+value / max) * 100 + "%" }} />
+                      </div>
+                    </div>
+                  ))}
+                  <strong>
+                    {net >= 0 ? (
+                      <>
+                        <Check size={21} />
+                        {money(net)} left after the{" "}
+                        {i > 1 ? "cost shown" : "fee"}
+                      </>
+                    ) : (
+                      money(-net) +
+                      " to go · " +
+                      Math.ceil(cost / per) +
+                      (i === 3
+                        ? " orders to break even"
+                        : " customers to break even")
+                    )}
+                  </strong>
+                </div>
+              ) : (
+                <p>Enter an amount between $1 and $1,000,000.</p>
+              )}
+              <small>
+                Illustration only. Actual bookings vary. Excludes tax and
+                extras.
+              </small>
+            </>
+          )}
         </div>
       </div>
-      <Compare />
-      <a className="growLinkB" href="/growth/">
-        <ChartNoAxesCombined /> Growth CRM <span>A better way to business</span>
-        <b>Explore Growth</b>
-      </a>
     </div>
   );
 }
@@ -312,16 +404,11 @@ export function Growth() {
                 </g>
               ))}
             </svg>
-            <small>Sample data · Explore the working dashboard below.</small>
+            <small>
+              Sample data · Select Try Growth to explore the dashboard.
+            </small>
           </div>
         </div>
-      </div>
-      <div className="dashB">
-        <iframe
-          title="Growth interactive CRM with fictional records"
-          src="/studio/"
-          loading="lazy"
-        />
       </div>
     </div>
   );

@@ -17,6 +17,7 @@ import { page, sites } from "./.local/render/main.js";
 for (const path of [
   "",
   "work",
+  "payment",
   "privacy",
   "terms",
   "offers",

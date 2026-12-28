@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Dialog } from "./concept";
 export function Legal({ privacy }: { privacy: boolean }) {
   return (
     <article className="bodyB legalB">
@@ -35,8 +37,9 @@ export function Legal({ privacy }: { privacy: boolean }) {
             information you submit in a hosted database. Noah may import the
             request into a private business workspace, reply using email
             providers and use your information to prepare a proposal or deliver
-            a project. A request does not sign you up for a mailing list. We do
-            not sell your details.
+            a project. If you pay through Stripe, Stripe processes your billing
+            details and sends us payment status. A request does not sign you up
+            for a mailing list. We do not sell your details.
           </p>
           <p>
             We keep information as needed for follow-up, service, recordkeeping
@@ -75,13 +78,13 @@ export function Legal({ privacy }: { privacy: boolean }) {
           </p>
           <h2>Changes and cancellation</h2>
           <p>
-            The $99 fix covers one agreed change and one revision. Launch
-            requires six $79 payments from publication, with the first prepaid
-            at kickoff. It ends after six months unless you opt in. If you
-            cancel before launch, completed work may cost up to $79 plus
-            approved extras. A static export is available after six paid months
-            if requested within 30 days of service ending. Hosting, forms and
-            outside integrations do not transfer automatically.
+            The $99 fix covers one agreed change and one revision. Launch costs
+            $49.99 monthly with no setup fee or minimum term. Billing starts at
+            publication after written approval. Cancel by email before the next
+            payment. Hosting and edits end at the end of the paid month. No
+            early termination or export fee. Request a static copy within 30
+            days after service ends. Forms, hosting and outside integrations
+            need separate setup.
           </p>
           <p>
             Plus is $495 upfront and $125 monthly from launch. Cancel by email
@@ -109,92 +112,101 @@ export function Legal({ privacy }: { privacy: boolean }) {
   );
 }
 export function Compare() {
+  const [open, set] = useState(false);
   return (
-    <details className="comparePrices">
-      <summary>
-        Compare website prices <span>Atlanta area</span>
-      </summary>
-      <div>
-        <table>
-          <thead>
-            <tr>
-              <th>Provider</th>
-              <th>Pages</th>
-              <th>Rate</th>
-              <th>Term</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Brim Launch</th>
-              <td>Up to 3</td>
-              <td>$79/mo</td>
-              <td>6 months · $474</td>
-            </tr>
-            <tr>
-              <th>
-                <a
-                  href="https://grippycode.com/website-design-atlanta"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Grippy Code
-                </a>
-              </th>
-              <td>1</td>
-              <td>$79/mo</td>
-              <td>Month to month</td>
-            </tr>
-            <tr>
-              <th>
-                <a
-                  href="https://wiseguystechnologies.com/website-plans/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Wise Guys
-                </a>
-              </th>
-              <td>Up to 5</td>
-              <td>$149/mo</td>
-              <td>12 months · $1,788</td>
-            </tr>
-            <tr>
-              <th>
-                <a
-                  href="https://www.dunwoodywebdesigns.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Dunwoody Web Designs
-                </a>
-              </th>
-              <td>5</td>
-              <td>$150/mo</td>
-              <td>12 months · $1,800</td>
-            </tr>
-            <tr>
-              <th>
-                <a
-                  href="https://honesttreads.net/web-design-woodstock-ga"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Honest Treads
-                </a>
-              </th>
-              <td>1</td>
-              <td>$99</td>
-              <td>One-time build</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <small>
-        Advertised offers checked December 27, 2026. Hosting, support and
-        ownership differ. Select a provider for current terms. Totals exclude
-        taxes and extras.
-      </small>
-    </details>
+    <>
+      <button className="sourcesB" onClick={() => set(true)}>
+        See plans &amp; sources
+      </button>
+      {open && (
+        <Dialog close={() => set(false)}>
+          <div className="comparePrices">
+            <h2>Atlanta-area plans</h2>
+            <div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Provider</th>
+                    <th>Pages</th>
+                    <th>Rate</th>
+                    <th>Term</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>Brim Launch</th>
+                    <td>Up to 3</td>
+                    <td>$49.99/mo</td>
+                    <td>Month to month</td>
+                  </tr>
+                  <tr>
+                    <th>
+                      <a
+                        href="https://grippycode.com/website-design-atlanta"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Grippy Code
+                      </a>
+                    </th>
+                    <td>1</td>
+                    <td>$79/mo</td>
+                    <td>Month to month</td>
+                  </tr>
+                  <tr>
+                    <th>
+                      <a
+                        href="https://wiseguystechnologies.com/website-plans/"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Wise Guys
+                      </a>
+                    </th>
+                    <td>Up to 5</td>
+                    <td>$149/mo</td>
+                    <td>12 months · $1,788</td>
+                  </tr>
+                  <tr>
+                    <th>
+                      <a
+                        href="https://www.dunwoodywebdesigns.com/"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Dunwoody Web Designs
+                      </a>
+                    </th>
+                    <td>5</td>
+                    <td>$150/mo</td>
+                    <td>12 months · $1,800</td>
+                  </tr>
+                  <tr>
+                    <th>
+                      <a
+                        href="https://honesttreads.net/web-design-woodstock-ga"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Honest Treads
+                      </a>
+                    </th>
+                    <td>1</td>
+                    <td>$99</td>
+                    <td>One-time build</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <small>
+              The first three outside subscriptions advertise zero down. Honest
+              Treads is a separate one-time example. Advertised offers checked
+              December 27, 2026. Hosting, support and ownership differ. Select a
+              provider for current terms. Totals exclude taxes and extras.
+            </small>
+          </div>
+        </Dialog>
+      )}
+    </>
   );
 }
