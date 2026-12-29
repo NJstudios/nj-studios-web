@@ -37,6 +37,29 @@ try {
   await p.goto(base + "/examples/paint.html");
   await p.locator("footer a[href*='demo=paint']").click();
   assert.equal(await p.getByLabel("Industry").inputValue(), "Painting");
+  const a = "a".repeat(32),
+    b = "b".repeat(32);
+  const tagged =
+    base + "/review/?trade=garden&utm_source=bulko&utm_campaign=outreach#b=";
+  await p.goto(tagged + a);
+  await p.waitForLoadState("networkidle");
+  assert.equal(logs.at(-1).business, a);
+  assert(!p.url().includes(a));
+  const firstID = logs.at(-1).sid;
+  await p.locator('.trial a[href*="demo=garden"]').first().click();
+  await p.waitForLoadState("networkidle");
+  assert.equal(logs.at(-1).business, a);
+  assert.equal(logs.at(-1).sid, firstID);
+  await p.goto(base + "/work/");
+  await p.waitForLoadState("networkidle");
+  assert.equal(logs.at(-1).business, undefined);
+  await p.goto(tagged + b);
+  await p.waitForLoadState("networkidle");
+  assert.equal(logs.at(-1).business, b);
+  assert.notEqual(logs.at(-1).sid, firstID);
+  await p.goto(base + "/work/?utm_source=bulko&utm_campaign=outreach");
+  await p.waitForLoadState("networkidle");
+  assert.equal(logs.at(-1).business, undefined);
   await p.goto(base + "/privacy/#measurement");
   await p.getByRole("button", { name: /Exclude this browser/ }).click();
   const n = logs.length;

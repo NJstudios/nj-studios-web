@@ -188,7 +188,12 @@ const allowedClicks = new Set([
   "journal",
 ]);
 function cleanSnapshot(d) {
-  const { seconds, seq, signal, clicks, trail, page } = d;
+  const { seconds, seq, signal, clicks, trail, page, business } = d;
+  if (
+    business !== undefined &&
+    (typeof business !== "string" || !/^[0-9a-f]{32}$/.test(business))
+  )
+    return;
   if (
     !Number.isInteger(seconds) ||
     seconds < 0 ||
@@ -210,7 +215,15 @@ function cleanSnapshot(d) {
     )
   )
     return;
-  return JSON.stringify({ seconds, seq, signal, clicks, trail, page });
+  return JSON.stringify({
+    seconds,
+    seq,
+    signal,
+    clicks,
+    trail,
+    page,
+    business,
+  });
 }
 export async function recordTraffic(req, db, key) {
   const pulse = new URL(req.url).pathname === "/api/engagement";
@@ -270,7 +283,8 @@ export async function recordTraffic(req, db, key) {
       VALUES (?,?,?,?,?,0,0,0,0,0,0,0,0,?,?,?,?)
       ON CONFLICT(sid) DO UPDATE SET browser=coalesce(browser,excluded.browser),network=coalesce(network,excluded.network),
       activity=excluded.activity,seen=excluded.seen
-      WHERE activity IS NULL OR json_extract(activity,'$.seq') < json_extract(excluded.activity,'$.seq')`,
+      WHERE activity IS NULL OR (json_extract(activity,'$.seq') < json_extract(excluded.activity,'$.seq')
+        AND json_extract(activity,'$.business') IS json_extract(excluded.activity,'$.business'))`,
       )
       .bind(
         labels.sid,

@@ -4,6 +4,7 @@ type Visit = {
   campaign: string;
   entry: string;
   last: number;
+  business?: string;
 };
 const storeKey = "brim-visit-v1";
 let enabled = false,
@@ -156,17 +157,55 @@ export function startTraffic(path: string) {
     Reflect.get(navigator, "globalPrivacyControl")
   )
     return;
+  // A link identifies an invitation, never an authenticated person. Keep it out of
+  // the landing page request and remove it from the address bar before loading the beacon.
+  const incoming = location.hash.match(/^#b=([a-f0-9]{32})$/)?.[1];
+  const tagged = location.hash.startsWith("#b=");
+  if (tagged) {
+    try {
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+    } catch {}
+  }
+  window.addEventListener("hashchange", () => {
+    if (location.hash.startsWith("#b=")) location.reload();
+  });
   try {
     const { source, campaign, newSource } = context();
     const previous = JSON.parse(sessionStorage.getItem(storeKey) || "null");
+    const internal =
+      document.referrer &&
+      new URL(document.referrer).origin === location.origin;
+    const reload =
+      (
+        performance.getEntriesByType(
+          "navigation",
+        )[0] as PerformanceNavigationTiming
+      )?.type === "reload";
     if (
       previous &&
+      !tagged &&
+      (!previous.business || (!newSource && internal) || reload) &&
       Date.now() - previous.last < 1800000 &&
       (!newSource ||
         (source === previous.source && campaign === previous.campaign))
     )
       current = previous;
   } catch {}
+  if (incoming) {
+    const { source, entry, campaign } = context();
+    current = {
+      sid: crypto.randomUUID(),
+      source,
+      entry,
+      campaign,
+      last: Date.now(),
+      business: incoming,
+    };
+  }
   enabled = true;
   track("visit");
   try {
@@ -336,6 +375,7 @@ function observe() {
       headers: { "Content-Type": "application/json", "X-Brim-Visit": "1" },
       body: JSON.stringify({
         ...info,
+        business: current?.business,
         browser: browserToken(),
         page,
         seq,
@@ -381,6 +421,14 @@ function observe() {
   });
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) {
+      // Back/forward navigation must not reattach an earlier page to another link.
+      try {
+        const stored = JSON.parse(sessionStorage.getItem(storeKey) || "null");
+        if (stored?.sid !== current?.sid) {
+          enabled = false;
+          return;
+        }
+      } catch {}
       data = read(session().sid);
       focusChange();
       flush(true);

@@ -220,3 +220,33 @@ test("Anonymous network comparisons, idempotent snapshots and confirmed outcomes
   const missing = await (await trafficReport(DB)).json();
   assert(!missing.networkCheck && !missing.visits.some((x) => x.same));
 });
+
+test("Business codes are optional, strictly validated and bound to the original session", async () => {
+  const { DB } = database();
+  const a = "a".repeat(32),
+    b = "b".repeat(32);
+  const send = (business, seq = 1) =>
+    worker.fetch(
+      request("engagement", {
+        ...v,
+        business,
+        seq,
+        page: "home",
+        trail: [],
+        clicks: {},
+        seconds: seq,
+        signal: false,
+        browser: null,
+      }),
+      { DB },
+    );
+  for (const bad of ["someone@example.com", "bad", [a], { id: a }])
+    assert.equal((await send(bad)).status, 400);
+  assert.equal((await send(a)).status, 204);
+  await send(b, 2);
+  await send(a, 3);
+  await send(b, 4);
+  const data = await (await trafficReport(DB)).json();
+  assert.equal(data.visits[0].business, a);
+  assert.equal(data.visits[0].seconds, 3);
+});
